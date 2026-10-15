@@ -1,0 +1,1041 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/grammar.schema.json",
+  "name": "powershell",
+  "rules": {
+    "source_file": {
+      "type": "REPEAT",
+      "content": {
+        "type": "SYMBOL",
+        "name": "expression"
+      }
+    },
+    "identifier": {
+      "type": "PATTERN",
+      "value": "[\\p{L}\\p{Nd}_]+",
+      "flags": "u"
+    },
+    "expression": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "type"
+        }
+      ]
+    },
+    "dot_qualified_path": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "qualifier",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "identifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "dot_qualified_path"
+              }
+            ]
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "."
+        },
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        }
+      ]
+    },
+    "assembly_attribute": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "="
+        },
+        {
+          "type": "FIELD",
+          "name": "value",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "TOKEN",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "\\d+(\\.\\d+)*"
+                  }
+                },
+                "named": true,
+                "value": "assembly_version"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "identifier"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "assembly_qualified_type_identifier": {
+      "type": "PREC_LEFT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_type_identifier"
+            },
+            "named": true,
+            "value": "type_identifier"
+          },
+          {
+            "type": "STRING",
+            "value": ","
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "identifier"
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "identifier"
+                    },
+                    {
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "."
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "identifier"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "named": true,
+            "value": "assembly_name"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": ","
+                  },
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "assembly_attribute"
+                      },
+                      {
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "SEQ",
+                          "members": [
+                            {
+                              "type": "STRING",
+                              "value": ","
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "assembly_attribute"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "type_argument_count_specifier": {
+      "type": "IMMEDIATE_TOKEN",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "`"
+          },
+          {
+            "type": "PATTERN",
+            "value": "[1-9]\\d*"
+          }
+        ]
+      }
+    },
+    "type_argument_list": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "["
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_type_identifier"
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "["
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "assembly_qualified_type_identifier"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "]"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": ","
+                  },
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_type_identifier"
+                      },
+                      {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "["
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "assembly_qualified_type_identifier"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "]"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": "]"
+        }
+      ]
+    },
+    "nested_type_specifier": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "+"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "identifier"
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "type_argument_count_specifier"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": "+"
+                  },
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "identifier"
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "type_argument_count_specifier"
+                          },
+                          {
+                            "type": "BLANK"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "qualified_type_identifier": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "identifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "dot_qualified_path"
+                }
+              ]
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "type_argument_count_specifier"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "nested_type_specifier"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "type_argument_list"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        }
+      ]
+    },
+    "_type_identifier": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "identifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "qualified_type_identifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "array_type_identifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "type_accelerator_identifier"
+        }
+      ]
+    },
+    "type_accelerator_identifier": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "PATTERN",
+              "value": "(?i)adsi"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)adsisearcher"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)Alias"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)AllowEmptyCollection"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)AllowEmptyString"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)AllowNull"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)ArgumentCompleter"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)ArgumentCompletions"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)array"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)bigint"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)bool"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)byte"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)char"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)cimclass"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)cimconverter"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)ciminstance"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)CimSession"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)cimtype"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)CmdletBinding"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)cultureinfo"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)datetime"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)decimal"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)double"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)DscLocalConfigurationManager"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)DscProperty"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)DscResource"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)ExperimentAction"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)Experimental"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)ExperimentalFeature"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)float"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)guid"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)hashtable"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)initialsessionstate"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)int"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)int16"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)int32"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)int64"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)ipaddress"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)IPEndpoint"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)long"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)mailaddress"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)NoRunspaceAffinity"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)NullString"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)ObjectSecurity"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)ordered"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)OutputType"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)Parameter"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)PhysicalAddress"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)powershell"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)psaliasproperty"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)pscredential"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)pscustomobject"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)PSDefaultValue"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)pslistmodifier"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)psmoduleinfo"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)psnoteproperty"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)psobject"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)psprimitivedictionary"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)pspropertyexpression"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)psscriptmethod"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)psscriptproperty"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)PSTypeNameAttribute"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)psvariable"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)psvariableproperty"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)ref"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)regex"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)runspace"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)runspacefactory"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)sbyte"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)scriptblock"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)securestring"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)semver"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)short"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)single"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)string"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)SupportsWildcards"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)switch"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)timespan"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)type"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)uint"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)uint16"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)uint32"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)uint64"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)ulong"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)uri"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)ushort"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)ValidateCount"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)ValidateDrive"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)ValidateLength"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)ValidateNotNull"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)ValidateNotNullOrEmpty"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)ValidateNotNullOrWhiteSpace"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)ValidatePattern"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)ValidateRange"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)ValidateScript"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)ValidateSet"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)ValidateTrustedData"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)ValidateUserDrive"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)version"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)void"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)WildcardPattern"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)wmi"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)wmiclass"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)wmisearcher"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)X500DistinguishedName"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)X509Certificate"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(?i)xml"
+            }
+          ]
+        }
+      }
+    },
+    "type_accelerator_literal": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "["
+        },
+        {
+          "type": "SYMBOL",
+          "name": "type_accelerator_identifier"
+        },
+        {
+          "type": "STRING",
+          "value": "]"
+        }
+      ]
+    },
+    "base_type_literal": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "["
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_type_identifier"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "assembly_qualified_type_identifier"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": "]"
+        }
+      ]
+    },
+    "type": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "base_type_literal"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "array_type_literal"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "type_accelerator_literal"
+        }
+      ]
+    },
+    "array_rank_specifier": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "["
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "STRING",
+            "value": ","
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "]"
+        }
+      ]
+    },
+    "array_type_identifier": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "element_type",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_type_identifier"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "rank",
+          "content": {
+            "type": "SYMBOL",
+            "name": "array_rank_specifier"
+          }
+        }
+      ]
+    },
+    "array_type_literal": {
+      "type": "PREC",
+      "value": 1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "["
+          },
+          {
+            "type": "SYMBOL",
+            "name": "array_type_identifier"
+          },
+          {
+            "type": "STRING",
+            "value": "]"
+          }
+        ]
+      }
+    }
+  },
+  "extras": [
+    {
+      "type": "PATTERN",
+      "value": "\\s"
+    }
+  ],
+  "conflicts": [
+    [
+      "_type_identifier",
+      "qualified_type_identifier"
+    ],
+    [
+      "qualified_type_identifier"
+    ],
+    [
+      "type_accelerator_literal",
+      "_type_identifier"
+    ]
+  ],
+  "precedences": [],
+  "externals": [],
+  "inline": [],
+  "supertypes": [
+    "type",
+    "expression"
+  ],
+  "reserved": {}
+}

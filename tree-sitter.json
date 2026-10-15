@@ -1,0 +1,40 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "powershell",
+      "camelcase": "PowerShell",
+      "title": "PowerShell",
+      "scope": "source.powershell",
+      "file-types": [
+        "powershell"
+      ],
+      "injection-regex": "^powershell$",
+      "class-name": "TreeSitterPowershell"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "Powershell grammar for tree-sitter",
+    "authors": [
+      {
+        "name": "sharpchen",
+        "email": "rui.chen.sharp@gmail.com"
+      }
+    ],
+    "links": {
+      "repository": "https://github.com/sharpchen/tree-sitter-powershell"
+    }
+  },
+  "bindings": {
+    "c": true,
+    "go": true,
+    "java": false,
+    "node": true,
+    "python": true,
+    "rust": true,
+    "swift": true,
+    "zig": false
+  }
+}

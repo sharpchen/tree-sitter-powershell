@@ -1,0 +1,306 @@
+============
+simple: type
+============
+
+[List]
+
+---
+
+(source_file
+  (base_type_literal
+    (identifier)))
+
+============
+simple: type accelerator
+============
+
+[string]
+
+---
+
+(source_file
+  (type_accelerator_literal
+    (type_accelerator_identifier)))
+
+==========================
+simple: dot qualified type
+==========================
+
+[System.String]
+
+---
+
+(source_file
+  (base_type_literal
+    (qualified_type_identifier
+      (dot_qualified_path
+        (identifier)
+        (identifier)))))
+
+========================================
+simple: assembly qualified type - minmal
+========================================
+
+[System.Int32, mscorlib]
+
+---
+
+(source_file
+  (base_type_literal
+    (assembly_qualified_type_identifier
+      (type_identifier
+        (qualified_type_identifier
+          (dot_qualified_path
+            (identifier)
+            (identifier))))
+      (assembly_name))))
+
+======================================
+simple: assembly qualified type - full
+======================================
+
+[System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]
+
+---
+
+(source_file
+  (base_type_literal
+    (assembly_qualified_type_identifier
+      (type_identifier
+        (qualified_type_identifier
+          (dot_qualified_path
+            (identifier)
+            (identifier))))
+      (assembly_name)
+      (assembly_attribute
+        (identifier)
+        (assembly_version))
+      (assembly_attribute
+        (identifier)
+        (identifier))
+      (assembly_attribute
+        (identifier)
+        (identifier)))))
+
+======================================
+simple: nested
+======================================
+
+[A.B.C+D+E]
+
+---
+
+(source_file
+  (base_type_literal
+    (qualified_type_identifier
+      (dot_qualified_path
+        (dot_qualified_path
+          (identifier)
+          (identifier))
+        (identifier))
+      (nested_type_specifier
+        (identifier)
+        (identifier)))))
+
+======================================
+generic: simple
+======================================
+
+[System.Collections.Generic.Dictionary[string, int]]
+
+---
+
+(source_file
+  (base_type_literal
+    (qualified_type_identifier
+      (dot_qualified_path
+        (dot_qualified_path
+          (dot_qualified_path
+            (identifier)
+            (identifier))
+          (identifier))
+        (identifier))
+      (type_argument_list
+        (type_accelerator_identifier)
+        (type_accelerator_identifier)))))
+
+======================================
+generic: with `n
+======================================
+
+[System.Collections.Generic.Dictionary`2[string, int]]
+
+---
+
+(source_file
+  (base_type_literal
+    (qualified_type_identifier
+      (dot_qualified_path
+        (dot_qualified_path
+          (dot_qualified_path
+            (identifier)
+            (identifier))
+          (identifier))
+        (identifier))
+      (type_argument_count_specifier)
+      (type_argument_list
+        (type_accelerator_identifier)
+        (type_accelerator_identifier)))))
+
+======================================
+generic: nested with `n
+======================================
+
+[A.B.C+D`1+E`2+F`2[string, int, long, short,bool]]
+
+---
+
+(source_file
+  (base_type_literal
+    (qualified_type_identifier
+      (dot_qualified_path
+        (dot_qualified_path
+          (identifier)
+          (identifier))
+        (identifier))
+      (nested_type_specifier
+        (identifier)
+        (type_argument_count_specifier)
+        (identifier)
+        (type_argument_count_specifier)
+        (identifier)
+        (type_argument_count_specifier))
+      (type_argument_list
+        (type_accelerator_identifier)
+        (type_accelerator_identifier)
+        (type_accelerator_identifier)
+        (type_accelerator_identifier)
+        (type_accelerator_identifier)))))
+
+=========================================
+generic: assembly-qualified type argument
+=========================================
+
+[System.Collections.Generic.Dictionary`2[[System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089], [System.String, mscorlib]]]
+
+---
+
+(source_file
+  (base_type_literal
+    (qualified_type_identifier
+      (dot_qualified_path
+        (dot_qualified_path
+          (dot_qualified_path
+            (identifier)
+            (identifier))
+          (identifier))
+        (identifier))
+      (type_argument_count_specifier)
+      (type_argument_list
+        (assembly_qualified_type_identifier
+          (type_identifier
+            (qualified_type_identifier
+              (dot_qualified_path
+                (identifier)
+                (identifier))))
+          (assembly_name)
+          (assembly_attribute
+            (identifier)
+            (assembly_version))
+          (assembly_attribute
+            (identifier)
+            (identifier))
+          (assembly_attribute
+            (identifier)
+            (identifier)))
+        (assembly_qualified_type_identifier
+          (type_identifier
+            (qualified_type_identifier
+              (dot_qualified_path
+                (identifier)
+                (identifier))))
+          (assembly_name))))))
+
+===
+array: multi-dim
+===
+
+[string[,,,,,,,]]
+
+---
+
+(source_file
+  (array_type_literal
+    (array_type_identifier
+      (type_accelerator_identifier)
+      (array_rank_specifier))))
+
+===
+array: jagged
+===
+
+[string[,,,,,,,][,,][,][,]]
+
+---
+
+(source_file
+  (array_type_literal
+    (array_type_identifier
+      (array_type_identifier
+        (array_type_identifier
+          (array_type_identifier
+            (type_accelerator_identifier)
+            (array_rank_specifier))
+          (array_rank_specifier))
+        (array_rank_specifier))
+      (array_rank_specifier))))
+
+===
+array: generic element type
+===
+
+[System.Collections.Generic.Dictionary`2[,,,,]]
+
+---
+
+(source_file
+  (array_type_literal
+    (array_type_identifier
+      (qualified_type_identifier
+        (dot_qualified_path
+          (dot_qualified_path
+            (dot_qualified_path
+              (identifier)
+              (identifier))
+            (identifier))
+          (identifier))
+        (type_argument_count_specifier))
+      (array_rank_specifier))))
+
+===
+array: nested element type
+===
+
+[System.Collections.Generic.Dictionary`2+Enumerator[,,][][]]
+
+---
+
+(source_file
+  (array_type_literal
+    (array_type_identifier
+      (array_type_identifier
+        (array_type_identifier
+          (qualified_type_identifier
+            (dot_qualified_path
+              (dot_qualified_path
+                (dot_qualified_path
+                  (identifier)
+                  (identifier))
+                (identifier))
+              (identifier))
+            (type_argument_count_specifier)
+            (nested_type_specifier
+              (identifier)))
+          (array_rank_specifier))
+        (array_rank_specifier))
+      (array_rank_specifier))))
