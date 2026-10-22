@@ -65,7 +65,7 @@ const PREC = {
   SPLIT_UNARY: 18,
   JOIN_UNARY: 17,
   // TODO: is there precedence difference between COMMA_UNARY and COMMA_BINARY?
-  COMMA_UNARY: 16, // ,1,2,3 => [[1], 2, 3]
+  COMMA_UNARY: 17, // ,1,2,3 => [[1], 2, 3]
   COMMA_BINARY: 16, // binary comma operator 1,2,3
   INC_DEC: 15, // prefix or postfix ++/--, e.g. ++$a; $b--;
   UNARY_NEGATE: 14, // ! -not
@@ -224,9 +224,7 @@ export default grammar({
 
     // new line is not extra in pwsh
     // see: https://learn.microsoft.com/en-us/powershell/scripting/lang-spec/chapter-15?view=powershell-7.6#b11-line-terminators
-    _new_line: $ => NEW_LINE,
-
-    _terminator: $ => choice($._new_line, ';'),
+    _terminator: $ => choice(NEW_LINE, ';'),
 
     identifier: $ => SIMPLE_NAME_PATTERN,
 
@@ -237,7 +235,10 @@ export default grammar({
         $.type_literal,
         $.literal,
         $.variable,
-        // $.binary_expression,
+        $.binary_expression,
+        $.postfix_unary_expression,
+        $.prefix_unary_expression,
+        $.assignment_expression,
       ),
 
     // NOTE: recursive rule must not be hidden otherwise nodes are flattened.
@@ -438,7 +439,7 @@ export default grammar({
     expandable_here_string: $ =>
       seq(
         new RegExp(`@[${DOUBLE_QUOTES.join('')}]`),
-        $._new_line,
+        NEW_LINE,
         choice(
           seq(
             repeat(
@@ -488,7 +489,7 @@ export default grammar({
     verbatim_here_string: $ =>
       seq(
         new RegExp(`@[${SINGLE_QUOTES.join('')}]`),
-        $._new_line,
+        NEW_LINE,
         choice(
           seq(
             repeat(
@@ -515,6 +516,162 @@ export default grammar({
           token.immediate(new RegExp(`[${SINGLE_QUOTES.join('')}]@`)),
         ),
       ),
+
+    /**
+     * Expressions
+     */
+
+    // expressions can only appear on left side of assignment operator
+    _location_value_expression: $ =>
+      choice(
+        $.variable,
+        // TODO:
+        // $foo.bar
+        // $a, $b = ...
+        // $a[0] = ...
+      ),
+
+    assignment_expression: $ =>
+      seq(
+        field('left', $._location_value_expression),
+        field(
+          'operator',
+          choice(
+            '=',
+            '+=',
+            token(widen_dash('-=', { insensitive: false })),
+            '*=',
+            '/=',
+            '%=',
+            '??=',
+          ),
+        ),
+        optional(NEW_LINE), // new line continues line
+        field('right', $.expression),
+      ),
+
+    postfix_unary_expression: $ =>
+      choice(
+        ...[
+          ['--', PREC.INC_DEC],
+          ['++', PREC.INC_DEC],
+        ].map(([operator, precedence]) => {
+          return prec.right(
+            precedence,
+            seq(
+              $._location_value_expression,
+              field(
+                'operator',
+                // @ts-ignore
+                operator.includes('-')
+                  ? // @ts-ignore
+                    token(widen_dash(operator, { insensitive: false }))
+                  : operator,
+              ),
+            ),
+          );
+        }),
+      ),
+
+    prefix_unary_expression: $ =>
+      choice(
+        ...[
+          ['-not', PREC.UNARY_NEGATE],
+          ['-bnot', PREC.UNARY_NEGATE],
+
+          ['-', PREC.UNARY_NEGATIVE],
+          ['+', PREC.UNARY_NEGATIVE],
+
+          ['--', PREC.INC_DEC],
+          ['++', PREC.INC_DEC],
+
+          ['-join', PREC.JOIN_UNARY],
+          ['-split', PREC.SPLIT_UNARY],
+
+          [',', PREC.COMMA_UNARY],
+        ].map(([operator, precedence]) => {
+          return prec.right(
+            precedence,
+            seq(
+              field(
+                'operator',
+                // @ts-ignore
+                operator.includes('-')
+                  ? // @ts-ignore
+                    token(widen_dash(operator))
+                  : operator,
+              ),
+              optional(NEW_LINE), // new line continues line
+              $.expression,
+            ),
+          );
+        }),
+      ),
+
+    binary_expression: $ => {
+      const choices = [
+        ...[
+          ['-and', PREC.LOGICAL_BINARY],
+          ['-or', PREC.LOGICAL_BINARY],
+          ['-xor', PREC.LOGICAL_BINARY],
+
+          ['-band', PREC.BITWISE_BINARY],
+          ['-bxor', PREC.BITWISE_BINARY],
+          ['-bor', PREC.BITWISE_BINARY],
+          ['-shr', PREC.BITWISE_BINARY],
+          ['-shl', PREC.BITWISE_BINARY],
+
+          ['-f', PREC.FORMAT_OPERATOR],
+          ['..', PREC.RANGE_OPERATOR],
+          [',', PREC.COMMA_BINARY],
+
+          ['+', PREC.BINARY_ADDITIVE],
+          ['-', PREC.BINARY_ADDITIVE],
+
+          ['*', PREC.MULTIPLICATIVE_BINARY],
+          ['/', PREC.MULTIPLICATIVE_BINARY],
+          ['%', PREC.MULTIPLICATIVE_BINARY],
+
+          ['??', PREC.COALESCING_BINARY],
+        ].map(([operator, precedence]) => {
+          return prec.left(
+            precedence,
+            seq(
+              field('left', $.expression),
+              field(
+                'operator',
+                // @ts-ignore
+                operator.includes('-')
+                  ? // @ts-ignore
+                    token(widen_dash(operator))
+                  : operator,
+              ),
+              optional(NEW_LINE),
+              field('right', $.expression),
+            ),
+          );
+        }),
+
+        ...STRING_CASE_AWARED_BINARY_OPERATORS.concat(
+          '-join',
+          '-is',
+          '-isnot',
+          '-as',
+        ).map(operator => {
+          return prec.left(
+            PREC.COMPARISON,
+            seq(
+              field('left', $.expression),
+              field('operator', token(widen_dash(operator))),
+              optional(NEW_LINE), // new line continues line
+              field('right', $.expression),
+            ),
+          );
+        }),
+      ];
+
+      return choice(...choices);
+    },
 
     /**
      * Types
@@ -661,6 +818,7 @@ function insensitive(word) {
 /**
  * pwsh supports 4 variants of dash character
  * widen -(U+002D) to all variants when you are confident it should
+ * @warning This function does not escape the input string
  * @param {string} str
  * @param {{insensitive: boolean}} [opts]
  * @returns {RustRegex}
