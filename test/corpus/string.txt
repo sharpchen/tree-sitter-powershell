@@ -1,0 +1,151 @@
+===
+expandable
+===
+
+"foo"
+
+---
+
+(source_file
+  (expandable_string))
+
+===
+expandable: escape
+===
+
+"foo""`n"
+
+---
+
+(source_file
+  (expandable_string
+    (escaped_character)
+    (escaped_character)))
+
+===
+expandable: interpolated
+===
+
+"foo$bar"
+"foo$local:bar"
+"foo${local:bar}"
+
+---
+
+(source_file
+  (expandable_string
+    (simple_variable
+      (variable_name)))
+  (expandable_string
+    (simple_variable
+      (variable_scope)
+      (variable_name)))
+  (expandable_string
+    (braced_variable
+      (variable_scope)
+      (variable_name))))
+
+===
+expandable here string - empty
+===
+
+@"
+"@
+
+---
+
+(source_file
+  (expandable_here_string))
+
+===
+expandable here string - escap & expand
+===
+
+            @"
+    ${local:foo}
+    foo ""
+    bar `u{0060}
+"@
+
+---
+
+(source_file
+  (expandable_here_string
+    (braced_variable
+      (variable_scope)
+      (variable_name))
+    (escaped_character)))
+
+===
+expandable here string - non-adjacent closing mark
+===
+
+@"
+
+    "@
+
+---
+
+(source_file
+  (ERROR))
+
+===
+verbatim string - escape
+===
+
+'`n$foo$(foo bar)'
+
+---
+
+(source_file
+  (verbatim_string))
+
+===
+verbatim string - escape
+===
+
+''''
+
+---
+
+(source_file
+  (verbatim_string
+    (escaped_character)))
+
+===
+verbatim here string - empty
+===
+
+@'
+'@
+
+---
+
+(source_file
+  (verbatim_here_string))
+
+===
+verbatim here string
+===
+
+@'
+'''' $foo
+'@
+
+---
+
+(source_file
+  (verbatim_here_string))
+
+===
+verbatim here string - non-adjacent closing mark
+===
+
+@'
+'''' $foo
+   '@
+
+---
+
+(source_file
+  (ERROR))

@@ -4,13 +4,51 @@
     "named": true,
     "subtypes": [
       {
-        "type": "type",
+        "type": "literal",
+        "named": true
+      },
+      {
+        "type": "type_literal",
+        "named": true
+      },
+      {
+        "type": "variable",
         "named": true
       }
     ]
   },
   {
-    "type": "type",
+    "type": "literal",
+    "named": true,
+    "subtypes": [
+      {
+        "type": "expandable_here_string",
+        "named": true
+      },
+      {
+        "type": "expandable_string",
+        "named": true
+      },
+      {
+        "type": "integer_literal",
+        "named": true
+      },
+      {
+        "type": "real_literal",
+        "named": true
+      },
+      {
+        "type": "verbatim_here_string",
+        "named": true
+      },
+      {
+        "type": "verbatim_string",
+        "named": true
+      }
+    ]
+  },
+  {
+    "type": "type_literal",
     "named": true,
     "subtypes": [
       {
@@ -23,6 +61,20 @@
       },
       {
         "type": "type_accelerator_literal",
+        "named": true
+      }
+    ]
+  },
+  {
+    "type": "variable",
+    "named": true,
+    "subtypes": [
+      {
+        "type": "braced_variable",
+        "named": true
+      },
+      {
+        "type": "simple_variable",
         "named": true
       }
     ]
@@ -185,6 +237,42 @@
     }
   },
   {
+    "type": "braced_variable",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "variable_name",
+            "named": true
+          }
+        ]
+      },
+      "namespace": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "variable_namespace",
+            "named": true
+          }
+        ]
+      },
+      "scope": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "variable_scope",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "dot_qualified_path",
     "named": true,
     "fields": {
@@ -212,6 +300,44 @@
           }
         ]
       }
+    }
+  },
+  {
+    "type": "expandable_here_string",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "escaped_character",
+          "named": true
+        },
+        {
+          "type": "variable",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "expandable_string",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "escaped_character",
+          "named": true
+        },
+        {
+          "type": "variable",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -262,6 +388,42 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "simple_variable",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "variable_name",
+            "named": true
+          }
+        ]
+      },
+      "namespace": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "variable_namespace",
+            "named": true
+          }
+        ]
+      },
+      "scope": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "variable_scope",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -354,6 +516,69 @@
     }
   },
   {
+    "type": "variable_name",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "escaped_character",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "verbatim_here_string",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "verbatim_string",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "escaped_character",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "\"",
+    "named": false
+  },
+  {
+    "type": "$",
+    "named": false
+  },
+  {
+    "type": "$$",
+    "named": false
+  },
+  {
+    "type": "$?",
+    "named": false
+  },
+  {
+    "type": "$^",
+    "named": false
+  },
+  {
+    "type": "${",
+    "named": false
+  },
+  {
+    "type": "'",
+    "named": false
+  },
+  {
     "type": "+",
     "named": false
   },
@@ -366,7 +591,15 @@
     "named": false
   },
   {
+    "type": ";",
+    "named": false
+  },
+  {
     "type": "=",
+    "named": false
+  },
+  {
+    "type": "@",
     "named": false
   },
   {
@@ -382,7 +615,19 @@
     "named": true
   },
   {
+    "type": "escaped_character",
+    "named": true
+  },
+  {
     "type": "identifier",
+    "named": true
+  },
+  {
+    "type": "integer_literal",
+    "named": true
+  },
+  {
+    "type": "real_literal",
     "named": true
   },
   {
@@ -392,5 +637,45 @@
   {
     "type": "type_argument_count_specifier",
     "named": true
+  },
+  {
+    "type": "variable_namespace",
+    "named": true
+  },
+  {
+    "type": "variable_scope",
+    "named": true
+  },
+  {
+    "type": "}",
+    "named": false
+  },
+  {
+    "type": "‘",
+    "named": false
+  },
+  {
+    "type": "’",
+    "named": false
+  },
+  {
+    "type": "‚",
+    "named": false
+  },
+  {
+    "type": "‛",
+    "named": false
+  },
+  {
+    "type": "“",
+    "named": false
+  },
+  {
+    "type": "”",
+    "named": false
+  },
+  {
+    "type": "„",
+    "named": false
   }
 ]

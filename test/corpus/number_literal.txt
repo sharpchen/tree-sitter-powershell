@@ -1,0 +1,84 @@
+===
+integer: decimal
+===
+
+000123kb
+000123ukb
+
+---
+
+(source_file
+  (integer_literal)
+  (integer_literal))
+
+===
+integer: binary
+===
+
+0x0aFB0CLGb
+
+---
+
+(source_file
+  (integer_literal))
+
+===
+integer: hexadecimal
+===
+
+0b0100100utb
+
+---
+
+(source_file
+  (integer_literal))
+
+===
+integer: implicit with real base
+===
+
+.1Lkb
+1.2N
+.1e3uGB
+
+---
+
+(source_file
+  (integer_literal)
+  (integer_literal)
+  (integer_literal))
+
+===
+real: suffix
+===
+
+1d
+1dKb
+
+---
+
+(source_file
+  (real_literal)
+  (real_literal))
+
+===
+real: omit dot
+===
+
+.123DGb
+
+---
+
+(source_file
+  (real_literal))
+
+===
+real: exponent
+===
+
+.123e+3DGb
+
+---
+
+(source_file
+  (real_literal))

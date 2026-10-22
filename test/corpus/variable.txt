@@ -1,0 +1,119 @@
+===
+simple
+===
+
+$foo
+
+---
+
+(source_file
+  (simple_variable
+    (variable_name)))
+
+===
+simple: scoped
+===
+
+$local:foo
+$env:foo
+
+---
+
+(source_file
+  (simple_variable
+    (variable_scope)
+    (variable_name))
+  (simple_variable
+    (variable_namespace)
+    (variable_name)))
+
+===
+simple: splatted
+===
+
+@foo
+@local:foo
+@env:foo
+
+---
+
+(source_file
+  (simple_variable
+    (variable_name))
+  (simple_variable
+    (variable_scope)
+    (variable_name))
+  (simple_variable
+    (variable_namespace)
+    (variable_name)))
+
+===
+braced
+===
+
+${foo}
+
+---
+
+(source_file
+  (braced_variable
+    (variable_name)))
+
+===
+braced: any name
+===
+
+${foo bar}
+${foo`bar}
+${foo `u{0000}`}}
+
+---
+
+(source_file
+  (braced_variable
+    (variable_name))
+  (braced_variable
+    (variable_name
+      (escaped_character)))
+  (braced_variable
+    (variable_name
+      (escaped_character)
+      (escaped_character))))
+
+===
+braced: scoped
+===
+
+${env:foo}
+
+${env:foo    }
+
+${env:foo bar}
+
+---
+
+(source_file
+  (braced_variable
+    (variable_namespace)
+    (variable_name))
+  (braced_variable
+    (variable_namespace)
+    (variable_name))
+  (braced_variable
+    (variable_namespace)
+    (variable_name)))
+
+===
+braced: scope-like but no scope
+===
+
+${ local:foo }
+${ local:foo}
+
+---
+
+(source_file
+  (braced_variable
+    (variable_name))
+  (braced_variable
+    (variable_name)))

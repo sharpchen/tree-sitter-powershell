@@ -9,12 +9,81 @@
 
 // see: https://learn.microsoft.com/en-us/powershell/scripting/lang-spec/chapter-15?view=powershell-7.6#b110-simple-names
 // for bare tokens like unquoted strings
-const simpleNamePattern = /[\p{L}\p{Nd}_]+/u;
+const SIMPLE_NAME_PATTERN = /[\p{L}\p{Nd}_]+/u;
+const VARIABLE_NAME_REGEX = /[\p{L}\p{Nd}_?]+/u;
 const firstIdentifierCharPattern = /[\p{L}_]/u;
 
 // first char of command parameter, e.g. -?
 const firstCommandParameterCharPattern = '[\\p{L}\\p{Nd}_?]';
 const restCommandParameterCharPattern = '';
+
+const MULTIPLIER_SUFFIXES = ['kb', 'mb', 'gb', 'tb', 'pb'];
+const INTEGER_LITERAL_SUFFIXES = ['y', 'uy', 's', 'us', 'l', 'u', 'ul', 'n'];
+
+// choice(...DOUBLE_QUOTES) generates visible anonymous node
+const DOUBLE_QUOTES = ['"', '\u201C', '\u201D', '\u201E'];
+// regex is not visible at all
+const DOUBLE_QUOTE_REGEX = /["\u201C\u201D\u201E]/;
+
+const SINGLE_QUOTES = ["'", '\u2018', '\u2019', '\u201A', '\u201B'];
+const SINGLE_QUOTE_REGEX = /['\u2018\u2019\u201A\u201B]/;
+
+const DASHES = ['-', '\u2013', '\u2014', '\u2015'];
+const DASH_REGEX = /[-\u2013\u2014\u2015]/;
+
+// see: https://learn.microsoft.com/en-us/powershell/scripting/lang-spec/chapter-15?view=powershell-7.6#b13-white-space
+const WHITESPACE_TEMPLATE = String.raw`\p{Zs}\p{Zl}\p{Zp}\u0009\u000B\u000C`;
+const WHITESPACE_REGEX = new RegExp(`[${WHITESPACE_TEMPLATE}]`, 'u');
+
+const NEW_LINE = /(\r?\n|\r)/;
+
+// TODO: line continuation
+// the core problem: should the parser continue or not?(reduce or not?)
+// 1. Trailing operator: -and, + etc
+//    - however command -flag before new line doesn't: ... | where name -eq \n (does not continue!)
+// 2. dot accessor (.) and pipe (|)
+
+// oxfmt-ignore
+/** @type {string[]} */
+const STRING_CASE_AWARED_BINARY_OPERATORS = [
+  '-split', '-eq', '-ne', '-gt',
+  '-ge', '-lt', '-le', '-like',
+  '-notlike', '-match', '-notmatch', '-in',
+  '-notin', '-contains', '-notcontains', '-replace',
+].reduce((acc, op) => {
+  const op_name = op.substring(1);
+  // @ts-ignore
+  acc.push(op, `-i${op_name}`, `-c${op_name}`);
+  return acc;
+}, []);
+
+// see: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_operator_precedence?view=powershell-7.6#long-description
+// see: https://github.com/PowerShell/PowerShell/blob/b58ff3b8eae8d8a2ea25f510535dc3ce86589bb9/src/System.Management.Automation/engine/parser/token.cs#L608-L652
+const PREC = {
+  INVOCATION: 20,
+  CAST: 19,
+  SPLIT_UNARY: 18,
+  JOIN_UNARY: 17,
+  // TODO: is there precedence difference between COMMA_UNARY and COMMA_BINARY?
+  COMMA_UNARY: 16, // ,1,2,3 => [[1], 2, 3]
+  COMMA_BINARY: 16, // binary comma operator 1,2,3
+  INC_DEC: 15, // prefix or postfix ++/--, e.g. ++$a; $b--;
+  UNARY_NEGATE: 14, // ! -not
+  RANGE_OPERATOR: 0xd, // ..
+  FORMAT_OPERATOR: 0xc, // $fmt -f $args
+  UNARY_NEGATIVE: 11, // -$x
+  MULTIPLICATIVE_BINARY: 0xa, // * / %
+  BINARY_ADDITIVE: 0x9, // + -
+
+  COALESCING_BINARY: 0x7, // a ?? b
+  COMPARISON: 0x5, // -eq, -like etc.
+
+  BITWISE_BINARY: 0x2, // -band -bor -bxor etc.
+  LOGICAL_BINARY: 0x1, // -and -or -xor
+
+  CONDITIONAL: 0, // a ? b : c
+  ASSIGNMENT: 0,
+};
 
 // https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_type_accelerators
 const TYPE_ACCELERATORS = [
@@ -130,23 +199,46 @@ const TYPE_ACCELERATORS = [
 export default grammar({
   name: 'powershell',
 
+  // see: https://learn.microsoft.com/en-us/powershell/scripting/lang-spec/chapter-15?view=powershell-7.6#b13-white-space
+  extras: $ => [WHITESPACE_REGEX, /\u0060\r?\n/],
+
+  externals: $ => [$._dollar_left_brace_adjacent_extern],
+
   conflicts: $ => [
     [$._type_identifier, $.qualified_type_identifier],
     [$.qualified_type_identifier],
     [$.type_accelerator_literal, $._type_identifier],
+    [$.source_file],
   ],
 
-  supertypes: $ => [$.type, $.expression],
+  supertypes: $ => [$.type_literal, $.expression, $.literal, $.variable],
+
+  inline: $ => [$._terminator],
 
   rules: {
-    source_file: $ => repeat($.expression),
+    // invalid: $foo $bar
+    // valid: $foo; $bar
+    // valid: $foo\n $bar
+    source_file: $ =>
+      repeat(seq(optional($.expression), repeat1($._terminator))),
 
-    // _statement: _ => '',
+    // new line is not extra in pwsh
+    // see: https://learn.microsoft.com/en-us/powershell/scripting/lang-spec/chapter-15?view=powershell-7.6#b11-line-terminators
+    _new_line: $ => NEW_LINE,
 
-    identifier: $ => simpleNamePattern,
+    _terminator: $ => choice($._new_line, ';'),
 
-    expression: $ => choice($.type),
-    // if_expression: $ => '',
+    identifier: $ => SIMPLE_NAME_PATTERN,
+
+    literal: $ => choice($.integer_literal, $.real_literal, $._string_literal),
+
+    expression: $ =>
+      choice(
+        $.type_literal,
+        $.literal,
+        $.variable,
+        // $.binary_expression,
+      ),
 
     // NOTE: recursive rule must not be hidden otherwise nodes are flattened.
     // A.B.C
@@ -156,6 +248,272 @@ export default grammar({
         field('qualifier', choice($.identifier, $.dot_qualified_path)),
         '.',
         field('name', $.identifier),
+      ),
+
+    /**
+     * Number Literals
+     */
+
+    integer_literal: $ => {
+      const suffix = INTEGER_LITERAL_SUFFIXES.map(insensitive);
+      const multiplier = MULTIPLIER_SUFFIXES.map(insensitive);
+      const exponent = /[eE][+-]?[0-9]+/;
+      const digits = /[0-9]+/;
+
+      return token(
+        choice(
+          seq(
+            choice(/[0-9]+/, /0[xX][0-9a-fA-F]+/, /0[bB][01]+/),
+            // number type suffix and be combined with multiplier suffix, e.g. 1ukb
+            optional(choice(...suffix)),
+            optional(choice(...multiplier)),
+          ),
+          seq(
+            // .123L, 0.123e3ukb are also valid integers
+            seq(optional(digits), '.', digits),
+            optional(exponent),
+            choice(...suffix),
+            optional(choice(...multiplier)),
+          ),
+        ),
+      );
+    },
+
+    real_literal: $ => {
+      const suffix = /[dD]/;
+      const exponent = /[eE][+-]?[0-9]+/;
+      const digits = /[0-9]+/;
+      const multiplier = MULTIPLIER_SUFFIXES.map(insensitive);
+
+      return token(
+        seq(
+          choice(
+            // without dot, suffix makes it a float
+            seq(digits, suffix), // 1d
+            seq(
+              digits,
+              exponent, // without dot, exponent makes it a float
+              optional(suffix),
+            ), // 1e3 1e3kb 1e3dkb
+            seq(
+              optional(digits), // 0 can be elided
+              '.',
+              digits,
+              optional(exponent),
+              optional(suffix),
+            ), // .123e2d 1.2e+3d 1.2e-3kb
+          ),
+          optional(choice(...multiplier)),
+        ),
+      );
+    },
+
+    /**
+     * Variable
+     */
+
+    variable: $ => choice($.simple_variable, $.braced_variable),
+
+    variable_scope: $ =>
+      token(
+        // prec against variable_namespace
+        prec(
+          10,
+          // oxfmt-ignore
+          choice(...['global:', 'local:', 'private:', 'script:', 'using:'].map(insensitive)),
+        ),
+      ),
+
+    escaped_character: $ =>
+      // should be immediate otherwise it can include whitespace on left(?)
+      token.immediate(
+        choice(
+          /\u0060./, // every char can be escaped in pwsh, silently fails when invalid with original character
+          seq('\u0060u{', /[0-9a-fA-F]{1,6}/, '}'),
+        ),
+      ),
+
+    // NOTE: ${ foo:bar } is in fact not a namespace-qualified variable
+    // the qualified variable name must be adjacent between ${ and }
+    _left_brace_adjacent_variable_expr: $ =>
+      seq(
+        $._dollar_left_brace_adjacent_extern, // adjacent ${
+        seq(
+          optional(
+            choice(
+              field('scope', $.variable_scope),
+              field(
+                'namespace',
+                alias(
+                  token.immediate(seq(VARIABLE_NAME_REGEX, ':')),
+                  $.variable_namespace,
+                ), // any variable namespace e.g. env:, function:
+              ),
+            ),
+          ),
+          field(
+            'name',
+            alias(
+              repeat1(choice(/[^}\u0060]/, $.escaped_character)),
+              $.variable_name,
+            ),
+          ),
+        ),
+        '}',
+      ),
+
+    braced_variable: $ =>
+      choice(
+        $._left_brace_adjacent_variable_expr,
+        seq(
+          '${',
+          field(
+            'name',
+            alias(
+              repeat1(choice(/[^}\u0060]/, $.escaped_character)),
+              $.variable_name,
+            ),
+          ),
+          '}',
+        ),
+      ),
+
+    simple_variable: $ =>
+      choice(
+        '$$',
+        '$?',
+        '$^',
+        seq(
+          choice('$', '@'),
+          optional(
+            choice(
+              field('scope', $.variable_scope),
+              field(
+                'namespace',
+                alias(
+                  token.immediate(seq(VARIABLE_NAME_REGEX, ':')),
+                  $.variable_namespace,
+                ),
+              ),
+            ),
+          ),
+          field('name', alias(VARIABLE_NAME_REGEX, $.variable_name)),
+        ),
+      ),
+
+    /**
+     * String
+     */
+
+    _string_literal: $ =>
+      choice(
+        $.expandable_string,
+        $.expandable_here_string,
+        $.verbatim_string,
+        $.verbatim_here_string,
+      ),
+
+    expandable_string: $ =>
+      seq(
+        choice(...DOUBLE_QUOTES),
+        repeat(
+          choice(
+            new RegExp(`[^$\u0060${DOUBLE_QUOTES.join('')}]`),
+            $.variable,
+            $.escaped_character,
+            // $.sub_expression,
+            alias(
+              token(
+                new RegExp(
+                  `[${DOUBLE_QUOTES.join('')}][${DOUBLE_QUOTES.join('')}]`,
+                ),
+              ),
+              $.escaped_character,
+            ), // escaped "
+          ),
+        ),
+        choice(...DOUBLE_QUOTES),
+      ),
+
+    expandable_here_string: $ =>
+      seq(
+        new RegExp(`@[${DOUBLE_QUOTES.join('')}]`),
+        $._new_line,
+        choice(
+          seq(
+            repeat(
+              choice(
+                /[^$\r\n\u0060]/,
+                new RegExp(`\\$${NEW_LINE.source}[^${DOUBLE_QUOTES.join('')}]`),
+                new RegExp(
+                  `\\$${NEW_LINE.source}[${DOUBLE_QUOTES.join('')}][^@]`,
+                ),
+                new RegExp(`${NEW_LINE.source}[^${DOUBLE_QUOTES.join('')}]`),
+                new RegExp(`${NEW_LINE.source}[${DOUBLE_QUOTES.join('')}][^@]`),
+                $.variable,
+                $.escaped_character,
+                // $.sub_expression,
+              ),
+            ),
+            token.immediate(
+              new RegExp(`${NEW_LINE.source}[${DOUBLE_QUOTES.join('')}]@`),
+            ),
+          ),
+          // when content is empty,
+          // the opening mark and closing mark share a same new line
+          // hence don't consume new line here
+          token.immediate(new RegExp(`[${DOUBLE_QUOTES.join('')}]@`)),
+        ),
+      ),
+
+    verbatim_string: $ =>
+      seq(
+        choice(...SINGLE_QUOTES),
+        repeat(
+          choice(
+            new RegExp(`[^${SINGLE_QUOTES.join('')}]`),
+            alias(
+              token(
+                new RegExp(
+                  `[${SINGLE_QUOTES.join('')}][${SINGLE_QUOTES.join('')}]`,
+                ),
+              ),
+              $.escaped_character,
+            ), // escaped '
+          ),
+        ),
+        choice(...SINGLE_QUOTES),
+      ),
+
+    verbatim_here_string: $ =>
+      seq(
+        new RegExp(`@[${SINGLE_QUOTES.join('')}]`),
+        $._new_line,
+        choice(
+          seq(
+            repeat(
+              choice(
+                /[^\r\n]/,
+                // official spec doesn't exclude whitespace here
+                // but it's required to get non-adjacent closing mark ERROR
+                // otherwise a newline + space is allowed right before the
+                // closing mark
+                new RegExp(
+                  `${NEW_LINE.source}[^${WHITESPACE_TEMPLATE}${SINGLE_QUOTES.join('')}]`,
+                  'u',
+                ),
+                new RegExp(`${NEW_LINE.source}[${SINGLE_QUOTES.join('')}][^@]`),
+              ),
+            ),
+            token.immediate(
+              new RegExp(`${NEW_LINE.source}[${SINGLE_QUOTES.join('')}]@`),
+            ),
+          ),
+          // when content is empty,
+          // the opening mark and closing mark share same new line
+          // hence don't consume new line here
+          token.immediate(new RegExp(`[${SINGLE_QUOTES.join('')}]@`)),
+        ),
       ),
 
     /**
@@ -236,7 +594,7 @@ export default grammar({
     // NOTE: case-insensitivity come from regex which has lower precedence than literal string rule
     // so we need higher precedence here, otherwise normal identifier would be selected by the parser
     type_accelerator_identifier: $ =>
-      token(prec(1, choice(...TYPE_ACCELERATORS.map(iword)))),
+      token(prec(1, choice(...TYPE_ACCELERATORS.map(insensitive)))),
 
     type_accelerator_literal: $ => seq('[', $.type_accelerator_identifier, ']'),
 
@@ -249,7 +607,7 @@ export default grammar({
 
     // NOTE: this is super type
     // type name with surrounding []
-    type: $ =>
+    type_literal: $ =>
       choice(
         $.base_type_literal,
         $.array_type_literal,
@@ -296,6 +654,19 @@ function comma_sep1(rule) {
  * @param {string} word
  * @returns {RustRegex}
  */
-function iword(word) {
+function insensitive(word) {
   return new RustRegex(`(?i)${word}`);
+}
+
+/**
+ * pwsh supports 4 variants of dash character
+ * widen -(U+002D) to all variants when you are confident it should
+ * @param {string} str
+ * @param {{insensitive: boolean}} [opts]
+ * @returns {RustRegex}
+ */
+function widen_dash(str, opts) {
+  opts = opts ?? { insensitive: true };
+  const widen = str.replaceAll('-', `[${DASHES.join('')}]`);
+  return new RustRegex(`${opts.insensitive ? '(?i)' : ''}${widen}`);
 }
