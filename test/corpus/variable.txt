@@ -117,3 +117,37 @@ ${ local:foo}
     (variable_name))
   (braced_variable
     (variable_name)))
+
+===
+simple: namespace colon lookahead
+===
+
+$foo:bar
+$foo:
+
+---
+
+(source_file
+  (simple_variable
+    (variable_namespace)
+    (variable_name))
+  (simple_variable
+    (variable_name))
+  (ERROR))
+
+===
+simple: unicode qualifiers
+===
+
+$变量:值
+$global:值
+
+---
+
+(source_file
+  (simple_variable
+    (variable_namespace)
+    (variable_name))
+  (simple_variable
+    (variable_scope)
+    (variable_name)))

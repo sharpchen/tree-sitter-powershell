@@ -29,6 +29,7 @@ expandable: interpolated
 "foo$bar"
 "foo$local:bar"
 "foo${local:bar}"
+"foo$(1 + 1 * 2)"
 
 ---
 
@@ -43,7 +44,14 @@ expandable: interpolated
   (expandable_string
     (braced_variable
       (variable_scope)
-      (variable_name))))
+      (variable_name)))
+  (expandable_string
+    (sub_expression
+      (binary_expression
+        (integer_literal)
+        (binary_expression
+          (integer_literal)
+          (integer_literal))))))
 
 ===
 expandable here string - empty
@@ -63,6 +71,7 @@ expandable here string - escap & expand
 
             @"
     ${local:foo}
+    $(1 + 2 * 3)
     foo ""
     bar `u{0060}
 "@
@@ -74,6 +83,12 @@ expandable here string - escap & expand
     (braced_variable
       (variable_scope)
       (variable_name))
+    (sub_expression
+      (binary_expression
+        (integer_literal)
+        (binary_expression
+          (integer_literal)
+          (integer_literal))))
     (escaped_character)))
 
 ===

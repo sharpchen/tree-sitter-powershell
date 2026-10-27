@@ -1,0 +1,86 @@
+===
+hashtable
+===
+
+@{ foo = 'bar' }
+
+@{ foo = 'bar';;; bar = 'foo'
+    baz = 1
+}
+
+@{
+
+    }
+
+---
+
+(source_file
+  (hashtable_literal_expression
+    (hashtable_entry
+      (identifier)
+      (verbatim_string)))
+  (hashtable_literal_expression
+    (hashtable_entry
+      (identifier)
+      (verbatim_string))
+    (hashtable_entry
+      (identifier)
+      (verbatim_string))
+    (hashtable_entry
+      (identifier)
+      (integer_literal)))
+  (hashtable_literal_expression))
+
+===
+hashtable - error
+===
+
+@{
+    foo = 1 bar = 2
+    }
+
+---
+
+(source_file
+  (hashtable_literal_expression
+    (ERROR
+      (hashtable_entry
+        (identifier)
+        (integer_literal)))
+    (hashtable_entry
+      (identifier)
+      (integer_literal))))
+
+===
+hashtable - complex
+===
+
+@{
+    [string]$foo = 1 + 1 * 2
+    @{} = @{ -not $false = $true }
+}
+
+---
+
+(source_file
+  (hashtable_literal_expression
+    (hashtable_entry
+      (cast_expression
+        (type_accelerator_literal
+          (type_accelerator_identifier))
+        (simple_variable
+          (variable_name)))
+      (binary_expression
+        (integer_literal)
+        (binary_expression
+          (integer_literal)
+          (integer_literal))))
+    (hashtable_entry
+      (hashtable_literal_expression)
+      (hashtable_literal_expression
+        (hashtable_entry
+          (prefix_unary_expression
+            (simple_variable
+              (variable_name)))
+          (simple_variable
+            (variable_name)))))))

@@ -1,0 +1,62 @@
+==============================
+parenthesised expression
+==============================
+
+(((1+1*2)))
+
+------------------------------
+
+(source_file
+  (parenthesized_expression
+    (parenthesized_expression
+      (parenthesized_expression
+        (binary_expression
+          (integer_literal)
+          (binary_expression
+            (integer_literal)
+            (integer_literal)))))))
+
+==============================
+array expression
+==============================
+
+@(
+1
+2
+3;
+1,2
+@(1,2,3)
+)
+
+------------------------------
+
+(source_file
+  (array_expression
+    (integer_literal)
+    (integer_literal)
+    (integer_literal)
+    (binary_expression
+      (integer_literal)
+      (integer_literal))
+    (array_expression
+      (binary_expression
+        (binary_expression
+          (integer_literal)
+          (integer_literal))
+        (integer_literal)))))
+
+==============================
+sub expression
+==============================
+
+$(1; 2
+3
+)
+
+------------------------------
+
+(source_file
+  (sub_expression
+    (integer_literal)
+    (integer_literal)
+    (integer_literal)))

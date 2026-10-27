@@ -60,28 +60,27 @@ const STRING_CASE_AWARED_BINARY_OPERATORS = [
 // see: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_operator_precedence?view=powershell-7.6#long-description
 // see: https://github.com/PowerShell/PowerShell/blob/b58ff3b8eae8d8a2ea25f510535dc3ce86589bb9/src/System.Management.Automation/engine/parser/token.cs#L608-L652
 const PREC = {
-  INVOCATION: 20,
-  CAST: 19,
-  SPLIT_UNARY: 18,
-  JOIN_UNARY: 17,
-  // TODO: is there precedence difference between COMMA_UNARY and COMMA_BINARY?
-  COMMA_UNARY: 17, // ,1,2,3 => [[1], 2, 3]
+  INC_DEC_POSTFIX: 18, // $foo++ $bar--
+  MEMBER_ACCESS: 18,
+  INVOCATION: 18,
+  CAST: 17,
+  UNARY: 17,
   COMMA_BINARY: 16, // binary comma operator 1,2,3
-  INC_DEC: 15, // prefix or postfix ++/--, e.g. ++$a; $b--;
-  UNARY_NEGATE: 14, // ! -not
-  RANGE_OPERATOR: 0xd, // ..
-  FORMAT_OPERATOR: 0xc, // $fmt -f $args
-  UNARY_NEGATIVE: 11, // -$x
-  MULTIPLICATIVE_BINARY: 0xa, // * / %
-  BINARY_ADDITIVE: 0x9, // + -
+  RANGE_OPERATOR: 12, // ..
+  FORMAT_OPERATOR: 11, // $fmt -f $args
+  MULTIPLICATIVE_BINARY: 10, // * / %
+  ADDITIVE_BINARY: 9, // + -
 
-  COALESCING_BINARY: 0x7, // a ?? b
-  COMPARISON: 0x5, // -eq, -like etc.
+  COALESCING_BINARY: 8, // a ?? b
+  COMPARISON: 7, // -eq, -like etc.
 
-  BITWISE_BINARY: 0x2, // -band -bor -bxor etc.
-  LOGICAL_BINARY: 0x1, // -and -or -xor
+  BITWISE_BINARY: 6, // -band -bor -bxor etc.
+  LOGICAL_BINARY: 5, // -and -or -xor
 
-  CONDITIONAL: 0, // a ? b : c
+  CONDITIONAL: 4, // a ? b : c
+  REDIRECT: 3,
+  PIPE: 2, // foo | bar
+  PIPELINE_CHAIN: 1, // && ||
   ASSIGNMENT: 0,
 };
 
@@ -202,13 +201,17 @@ export default grammar({
   // see: https://learn.microsoft.com/en-us/powershell/scripting/lang-spec/chapter-15?view=powershell-7.6#b13-white-space
   extras: $ => [WHITESPACE_REGEX, /\u0060\r?\n/],
 
-  externals: $ => [$._dollar_left_brace_adjacent_extern],
+  externals: $ => [
+    $._dollar_left_brace_adjacent_extern,
+    $.variable_namespace,
+    $.variable_scope,
+  ],
 
   conflicts: $ => [
     [$._type_identifier, $.qualified_type_identifier],
     [$.qualified_type_identifier],
     [$.type_accelerator_literal, $._type_identifier],
-    [$.source_file],
+    [$.expression, $._location_value_expression],
   ],
 
   supertypes: $ => [$.type_literal, $.expression, $.literal, $.variable],
@@ -219,8 +222,7 @@ export default grammar({
     // invalid: $foo $bar
     // valid: $foo; $bar
     // valid: $foo\n $bar
-    source_file: $ =>
-      repeat(seq(optional($.expression), repeat1($._terminator))),
+    source_file: $ => sep_tail($.expression, $._terminator),
 
     // new line is not extra in pwsh
     // see: https://learn.microsoft.com/en-us/powershell/scripting/lang-spec/chapter-15?view=powershell-7.6#b11-line-terminators
@@ -229,6 +231,18 @@ export default grammar({
     identifier: $ => SIMPLE_NAME_PATTERN,
 
     literal: $ => choice($.integer_literal, $.real_literal, $._string_literal),
+
+    _value: $ =>
+      choice(
+        $.parenthesized_expression,
+        $.sub_expression,
+        $.array_expression,
+        $.hashtable_literal_expression,
+        $.literal,
+        $.type_literal,
+        $.variable,
+        // $.scriptblock_expression,
+      ),
 
     expression: $ =>
       choice(
@@ -239,6 +253,13 @@ export default grammar({
         $.postfix_unary_expression,
         $.prefix_unary_expression,
         $.assignment_expression,
+        $.parenthesized_expression,
+        $.hashtable_literal_expression,
+        $.cast_expression,
+        $.sub_expression,
+        $.array_expression,
+        $.conditional_expression,
+        $.member_access_expression,
       ),
 
     // NOTE: recursive rule must not be hidden otherwise nodes are flattened.
@@ -315,16 +336,6 @@ export default grammar({
 
     variable: $ => choice($.simple_variable, $.braced_variable),
 
-    variable_scope: $ =>
-      token(
-        // prec against variable_namespace
-        prec(
-          10,
-          // oxfmt-ignore
-          choice(...['global:', 'local:', 'private:', 'script:', 'using:'].map(insensitive)),
-        ),
-      ),
-
     escaped_character: $ =>
       // should be immediate otherwise it can include whitespace on left(?)
       token.immediate(
@@ -343,13 +354,8 @@ export default grammar({
           optional(
             choice(
               field('scope', $.variable_scope),
-              field(
-                'namespace',
-                alias(
-                  token.immediate(seq(VARIABLE_NAME_REGEX, ':')),
-                  $.variable_namespace,
-                ), // any variable namespace e.g. env:, function:
-              ),
+              // any variable namespace e.g. env:, function:
+              field('namespace', $.variable_namespace),
             ),
           ),
           field(
@@ -389,13 +395,7 @@ export default grammar({
           optional(
             choice(
               field('scope', $.variable_scope),
-              field(
-                'namespace',
-                alias(
-                  token.immediate(seq(VARIABLE_NAME_REGEX, ':')),
-                  $.variable_namespace,
-                ),
-              ),
+              field('namespace', $.variable_namespace),
             ),
           ),
           field('name', alias(VARIABLE_NAME_REGEX, $.variable_name)),
@@ -422,7 +422,7 @@ export default grammar({
             new RegExp(`[^$\u0060${DOUBLE_QUOTES.join('')}]`),
             $.variable,
             $.escaped_character,
-            // $.sub_expression,
+            prec(1, $.sub_expression),
             alias(
               token(
                 new RegExp(
@@ -453,7 +453,7 @@ export default grammar({
                 new RegExp(`${NEW_LINE.source}[${DOUBLE_QUOTES.join('')}][^@]`),
                 $.variable,
                 $.escaped_character,
-                // $.sub_expression,
+                prec(1, $.sub_expression),
               ),
             ),
             token.immediate(
@@ -531,6 +531,76 @@ export default grammar({
         // $a[0] = ...
       ),
 
+    // TODO: conditional_access_expression
+    // ${foo}?.bar?.baz
+    // $a[0]?.b?.c
+
+    // NOTE: this requires only one expression, no terminator allowed
+    // TODO: add "pipeline" component
+    parenthesized_expression: $ =>
+      seq('(', seq(repeat(NEW_LINE), $.expression, repeat(NEW_LINE)), ')'),
+
+    sub_expression: $ => seq('$(', sep_tail($.expression, $._terminator), ')'),
+
+    array_expression: $ =>
+      seq('@(', sep_tail($.expression, $._terminator), ')'),
+
+    // scriptblock_expression: $ => 'todo',
+
+    hashtable_entry: $ =>
+      seq(
+        field('key', choice($.identifier, $.expression)),
+        '=',
+        field('value', $.expression),
+      ),
+
+    hashtable_literal_expression: $ =>
+      seq(
+        '@{',
+        repeat(NEW_LINE),
+        optional(head_sep_term($.hashtable_entry, repeat1($._terminator))),
+        '}',
+      ),
+
+    conditional_expression: $ =>
+      prec.right(
+        PREC.CONDITIONAL,
+        seq(
+          field('condition', $.expression),
+          '?',
+          field('consequence', $.expression),
+          ':',
+          field('alternative', $.expression),
+        ),
+      ),
+
+    // NOTE: no spaces allowed BEFORE accessor token
+    // e.g. `[int]::  MaxValue` is valid
+    // NOTE: accessor + new line continues line
+    member_access_expression: $ =>
+      prec(
+        PREC.MEMBER_ACCESS,
+        seq(
+          field('expression', choice($.expression)),
+          token.immediate(choice('.', '::')),
+          optional(NEW_LINE),
+          field(
+            'name',
+            choice($.identifier, $._value, $.prefix_unary_expression),
+          ),
+        ),
+      ),
+
+    // element_access_expression: $ => 'todo',
+
+    // invocation_expression: $ => 'todo',
+
+    cast_expression: $ =>
+      prec(
+        PREC.CAST,
+        seq(field('type', $.type_literal), field('value', $.expression)),
+      ),
+
     assignment_expression: $ =>
       seq(
         field('left', $._location_value_expression),
@@ -553,8 +623,8 @@ export default grammar({
     postfix_unary_expression: $ =>
       choice(
         ...[
-          ['--', PREC.INC_DEC],
-          ['++', PREC.INC_DEC],
+          ['--', PREC.INC_DEC_POSTFIX],
+          ['++', PREC.INC_DEC_POSTFIX],
         ].map(([operator, precedence]) => {
           return prec.right(
             precedence,
@@ -576,19 +646,21 @@ export default grammar({
     prefix_unary_expression: $ =>
       choice(
         ...[
-          ['-not', PREC.UNARY_NEGATE],
-          ['-bnot', PREC.UNARY_NEGATE],
+          ['-not', PREC.UNARY],
+          ['-bnot', PREC.UNARY],
 
-          ['-', PREC.UNARY_NEGATIVE],
-          ['+', PREC.UNARY_NEGATIVE],
+          ['-', PREC.UNARY],
+          ['+', PREC.UNARY],
 
-          ['--', PREC.INC_DEC],
-          ['++', PREC.INC_DEC],
+          ['--', PREC.UNARY],
+          ['++', PREC.UNARY],
 
-          ['-join', PREC.JOIN_UNARY],
-          ['-split', PREC.SPLIT_UNARY],
+          ['-join', PREC.UNARY],
+          ['-split', PREC.UNARY],
+          ['-isplit', PREC.UNARY],
+          ['-csplit', PREC.UNARY],
 
-          [',', PREC.COMMA_UNARY],
+          [',', PREC.UNARY],
         ].map(([operator, precedence]) => {
           return prec.right(
             precedence,
@@ -602,7 +674,10 @@ export default grammar({
                   : operator,
               ),
               optional(NEW_LINE), // new line continues line
-              $.expression,
+              // @ts-ignore
+              ['++', '--'].includes(operator)
+                ? $._location_value_expression
+                : $.expression,
             ),
           );
         }),
@@ -618,15 +693,16 @@ export default grammar({
           ['-band', PREC.BITWISE_BINARY],
           ['-bxor', PREC.BITWISE_BINARY],
           ['-bor', PREC.BITWISE_BINARY],
-          ['-shr', PREC.BITWISE_BINARY],
-          ['-shl', PREC.BITWISE_BINARY],
+
+          ['-shr', PREC.COMPARISON],
+          ['-shl', PREC.COMPARISON],
 
           ['-f', PREC.FORMAT_OPERATOR],
           ['..', PREC.RANGE_OPERATOR],
           [',', PREC.COMMA_BINARY],
 
-          ['+', PREC.BINARY_ADDITIVE],
-          ['-', PREC.BINARY_ADDITIVE],
+          ['+', PREC.ADDITIVE_BINARY],
+          ['-', PREC.ADDITIVE_BINARY],
 
           ['*', PREC.MULTIPLICATIVE_BINARY],
           ['/', PREC.MULTIPLICATIVE_BINARY],
@@ -827,4 +903,26 @@ function widen_dash(str, opts) {
   opts = opts ?? { insensitive: true };
   const widen = str.replaceAll('-', `[${DASHES.join('')}]`);
   return new RustRegex(`${opts.insensitive ? '(?i)' : ''}${widen}`);
+}
+
+/**
+ * An optional sequence of rules separated by {separator}, with an optional trailing {rule}
+ * sep + rule
+ * @param {Rule} rule
+ * @param {Rule} separator
+ * @returns {SeqRule}
+ */
+function sep_tail(rule, separator) {
+  return seq(repeat(seq(optional(rule), separator)), optional(rule));
+}
+
+/**
+ * An mandatory sequence of rules separated by {separator}, with an optional trailing rule
+ * head + sep + optional(separator)
+ * @param {Rule} rule
+ * @param {Rule} terminator
+ * @returns {SeqRule}
+ */
+function head_sep_term(rule, terminator) {
+  return seq(rule, repeat(seq(terminator, rule)), optional(terminator));
 }

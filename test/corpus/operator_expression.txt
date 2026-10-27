@@ -1,0 +1,313 @@
+==============================
+assignment
+==============================
+
+$foo = 1
+$foo += 1
+$foo ??= 1
+
+------------------------------
+
+(source_file
+  (assignment_expression
+    (simple_variable
+      (variable_name))
+    (integer_literal))
+  (assignment_expression
+    (simple_variable
+      (variable_name))
+    (integer_literal))
+  (assignment_expression
+    (simple_variable
+      (variable_name))
+    (integer_literal)))
+
+==============================
+assignment - line continuation
+==============================
+
+$foo =
+1
+$foo +=
+1
+
+$foo ??=
+1
+
+------------------------------
+
+(source_file
+  (assignment_expression
+    (simple_variable
+      (variable_name))
+    (integer_literal))
+  (assignment_expression
+    (simple_variable
+      (variable_name))
+    (integer_literal))
+  (assignment_expression
+    (simple_variable
+      (variable_name))
+    (integer_literal)))
+
+==============================
+assignment - non location value
+==============================
+
+1 = 1
+
+------------------------------
+
+(source_file
+  (integer_literal)
+  (ERROR
+    (identifier)))
+
+==============================
+binary
+==============================
+
+1 + 2 * 3
+
+1 -and 2 -or 3
+
+1,2,3
+
+-join 1,2,3
+
+------------------------------
+
+(source_file
+  (binary_expression
+    (integer_literal)
+    (binary_expression
+      (integer_literal)
+      (integer_literal)))
+  (binary_expression
+    (binary_expression
+      (integer_literal)
+      (integer_literal))
+    (integer_literal))
+  (binary_expression
+    (binary_expression
+      (integer_literal)
+      (integer_literal))
+    (integer_literal))
+  (binary_expression
+    (binary_expression
+      (prefix_unary_expression
+        (integer_literal))
+      (integer_literal))
+    (integer_literal)))
+
+==============================
+binary - line continuation
+==============================
+
+1 +
+2 *
+3
+
+1 -and
+2 -or
+3
+
+1,
+2,
+3
+
+------------------------------
+
+(source_file
+  (binary_expression
+    (integer_literal)
+    (binary_expression
+      (integer_literal)
+      (integer_literal)))
+  (binary_expression
+    (binary_expression
+      (integer_literal)
+      (integer_literal))
+    (integer_literal))
+  (binary_expression
+    (binary_expression
+      (integer_literal)
+      (integer_literal))
+    (integer_literal)))
+
+==============================
+unary
+==============================
+
+-+1
+$foo++
+--$foo
+
+------------------------------
+
+(source_file
+  (prefix_unary_expression
+    (prefix_unary_expression
+      (integer_literal)))
+  (postfix_unary_expression
+    (simple_variable
+      (variable_name)))
+  (prefix_unary_expression
+    (simple_variable
+      (variable_name))))
+
+==============================
+unary - line continuation
+==============================
+
+-
+ +
+1
+
+--
+$foo
+
+-join
+1,
+2,
+3
+
+------------------------------
+
+(source_file
+  (prefix_unary_expression
+    (prefix_unary_expression
+      (integer_literal)))
+  (prefix_unary_expression
+    (simple_variable
+      (variable_name)))
+  (binary_expression
+    (binary_expression
+      (prefix_unary_expression
+        (integer_literal))
+      (integer_literal))
+    (integer_literal)))
+
+==============================
+unary - cast
+==============================
+
+[int] $foo
+[string] [int]
+[int] (1+2)
+[int] $(1+2)
+[int] @(1,2,3)
+[pscustomobject] @{}
+
+------------------------------
+
+(source_file
+  (cast_expression
+    (type_accelerator_literal
+      (type_accelerator_identifier))
+    (simple_variable
+      (variable_name)))
+  (cast_expression
+    (type_accelerator_literal
+      (type_accelerator_identifier))
+    (type_accelerator_literal
+      (type_accelerator_identifier)))
+  (cast_expression
+    (type_accelerator_literal
+      (type_accelerator_identifier))
+    (parenthesized_expression
+      (binary_expression
+        (integer_literal)
+        (integer_literal))))
+  (cast_expression
+    (type_accelerator_literal
+      (type_accelerator_identifier))
+    (sub_expression
+      (binary_expression
+        (integer_literal)
+        (integer_literal))))
+  (cast_expression
+    (type_accelerator_literal
+      (type_accelerator_identifier))
+    (array_expression
+      (binary_expression
+        (binary_expression
+          (integer_literal)
+          (integer_literal))
+        (integer_literal))))
+  (cast_expression
+    (type_accelerator_literal
+      (type_accelerator_identifier))
+    (hashtable_literal_expression)))
+
+==============================
+ternary
+==============================
+
+$cond ? $cond ? 1 : 2 : 3
+
+------------------------------
+
+(source_file
+  (conditional_expression
+    (simple_variable
+      (variable_name))
+    (conditional_expression
+      (simple_variable
+        (variable_name))
+      (integer_literal)
+      (integer_literal))
+    (integer_literal)))
+
+==============================
+member access
+==============================
+
+[int]::     MaxValue
+$obj::      Static
+$a.         b
+$env::      Static
+$global::   Static
+$local:foo:: $bar. baz:: "${local:foo}":: "???". (123)
+
+------------------------------
+
+(source_file
+  (member_access_expression
+    (type_accelerator_literal
+      (type_accelerator_identifier))
+    (identifier))
+  (member_access_expression
+    (simple_variable
+      (variable_name))
+    (identifier))
+  (member_access_expression
+    (simple_variable
+      (variable_name))
+    (identifier))
+  (member_access_expression
+    (simple_variable
+      (variable_name))
+    (identifier))
+  (member_access_expression
+    (simple_variable
+      (variable_name))
+    (identifier))
+  (member_access_expression
+    (member_access_expression
+      (member_access_expression
+        (member_access_expression
+          (member_access_expression
+            (simple_variable
+              (variable_scope)
+              (variable_name))
+            (simple_variable
+              (variable_name)))
+          (identifier))
+        (expandable_string
+          (braced_variable
+            (variable_scope)
+            (variable_name))))
+      (expandable_string))
+    (parenthesized_expression
+      (integer_literal))))
