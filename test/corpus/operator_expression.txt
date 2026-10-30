@@ -311,3 +311,80 @@ $local:foo:: $bar. baz:: "${local:foo}":: "???". (123)
       (expandable_string))
     (parenthesized_expression
       (integer_literal))))
+
+==============================
+conditional access
+==============================
+
+${foo}?[$idx]?.bar?."$foo"?.(1+1)?[$idx]
+
+------------------------------
+
+(source_file
+  (conditional_access_expression
+    (conditional_access_expression
+      (conditional_access_expression
+        (conditional_access_expression
+          (conditional_access_expression
+            (braced_variable
+              (variable_name))
+            (element_binding_expression
+              (simple_variable
+                (variable_name))))
+          (member_binding_expression
+            (identifier)))
+        (member_binding_expression
+          (expandable_string
+            (simple_variable
+              (variable_name)))))
+      (member_binding_expression
+        (parenthesized_expression
+          (binary_expression
+            (integer_literal)
+            (integer_literal)))))
+    (element_binding_expression
+      (simple_variable
+        (variable_name)))))
+
+==============================
+conditional access - error
+==============================
+
+$local:foo ?[$idx]
+$local:foo? [$idx]
+
+------------------------------
+
+(source_file
+  (simple_variable
+    (variable_scope)
+    (variable_name))
+  (ERROR
+    (base_type_literal
+      (ERROR)
+      (identifier)))
+  (ERROR
+    (simple_variable
+      (variable_scope)
+      (variable_name)))
+  (simple_variable
+    (variable_name))
+  (ERROR))
+
+==============================
+conditional access - line continuation
+==============================
+
+@{foo = 1}?.
+foo
+
+------------------------------
+
+(source_file
+  (conditional_access_expression
+    (hashtable_literal_expression
+      (hashtable_entry
+        (identifier)
+        (integer_literal)))
+    (member_binding_expression
+      (identifier))))

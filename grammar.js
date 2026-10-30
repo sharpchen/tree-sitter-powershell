@@ -37,12 +37,6 @@ const WHITESPACE_REGEX = new RegExp(`[${WHITESPACE_TEMPLATE}]`, 'u');
 
 const NEW_LINE = /(\r?\n|\r)/;
 
-// TODO: line continuation
-// the core problem: should the parser continue or not?(reduce or not?)
-// 1. Trailing operator: -and, + etc
-//    - however command -flag before new line doesn't: ... | where name -eq \n (does not continue!)
-// 2. dot accessor (.) and pipe (|)
-
 // oxfmt-ignore
 /** @type {string[]} */
 const STRING_CASE_AWARED_BINARY_OPERATORS = [
@@ -61,7 +55,7 @@ const STRING_CASE_AWARED_BINARY_OPERATORS = [
 // see: https://github.com/PowerShell/PowerShell/blob/b58ff3b8eae8d8a2ea25f510535dc3ce86589bb9/src/System.Management.Automation/engine/parser/token.cs#L608-L652
 const PREC = {
   INC_DEC_POSTFIX: 18, // $foo++ $bar--
-  MEMBER_ACCESS: 18,
+  MEMBER_ACCESS: 18, // . :: .? ?[]
   INVOCATION: 18,
   CAST: 17,
   UNARY: 17,
@@ -260,6 +254,7 @@ export default grammar({
         $.array_expression,
         $.conditional_expression,
         $.member_access_expression,
+        $.conditional_access_expression,
       ),
 
     // NOTE: recursive rule must not be hidden otherwise nodes are flattened.
@@ -525,15 +520,47 @@ export default grammar({
     _location_value_expression: $ =>
       choice(
         $.variable,
+        $.member_access_expression,
         // TODO:
-        // $foo.bar
         // $a, $b = ...
         // $a[0] = ...
       ),
 
-    // TODO: conditional_access_expression
+    _indexer_argument_list: $ =>
+      seq(
+        // [ must be adjacent to the left value or question mark(?)
+        token.immediate('['),
+        repeat(NEW_LINE),
+        $.expression, // it's not comma-separated syntax but arbitrary value
+        repeat(NEW_LINE),
+        ']',
+      ),
+
+    member_binding_expression: $ =>
+      seq(
+        token.immediate('.'),
+        optional(NEW_LINE), // new line continues line
+        field(
+          'name',
+          choice($.identifier, $._value, $.prefix_unary_expression),
+        ),
+      ),
+
     // ${foo}?.bar?.baz
     // $a[0]?.b?.c
+    // ${foo}?[0]
+    conditional_access_expression: $ =>
+      prec(
+        PREC.MEMBER_ACCESS,
+        seq(
+          field('condition', $.expression),
+          token.immediate('?'),
+          choice(
+            $.member_binding_expression,
+            alias($._indexer_argument_list, $.element_binding_expression),
+          ),
+        ),
+      ),
 
     // NOTE: this requires only one expression, no terminator allowed
     // TODO: add "pipeline" component
@@ -581,7 +608,7 @@ export default grammar({
       prec(
         PREC.MEMBER_ACCESS,
         seq(
-          field('expression', choice($.expression)),
+          field('expression', $.expression),
           token.immediate(choice('.', '::')),
           optional(NEW_LINE),
           field(
