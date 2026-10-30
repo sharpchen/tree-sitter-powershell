@@ -23,6 +23,40 @@ $foo ??= 1
     (integer_literal)))
 
 ==============================
+assignment - multiple targets
+==============================
+
+$a, $b = 1, 2
+$a, $b, $c = 1, 2, 3
+
+------------------------------
+
+(source_file
+  (assignment_expression
+    (location_value_list
+      (simple_variable
+        (variable_name))
+      (simple_variable
+        (variable_name)))
+    (binary_expression
+      (integer_literal)
+      (integer_literal)))
+  (assignment_expression
+    (location_value_list
+      (location_value_list
+        (simple_variable
+          (variable_name))
+        (simple_variable
+          (variable_name)))
+      (simple_variable
+        (variable_name)))
+    (binary_expression
+      (binary_expression
+        (integer_literal)
+        (integer_literal))
+      (integer_literal))))
+
+==============================
 assignment - line continuation
 ==============================
 
@@ -388,3 +422,25 @@ foo
         (integer_literal)))
     (member_binding_expression
       (identifier))))
+
+==============================
+element access
+==============================
+
+$foo[
+
+1,2,3
+
+]
+
+------------------------------
+
+(source_file
+  (element_access_expression
+    (simple_variable
+      (variable_name))
+    (binary_expression
+      (binary_expression
+        (integer_literal)
+        (integer_literal))
+      (integer_literal))))

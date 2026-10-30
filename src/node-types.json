@@ -28,6 +28,10 @@
         "named": true
       },
       {
+        "type": "element_access_expression",
+        "named": true
+      },
+      {
         "type": "hashtable_literal_expression",
         "named": true
       },
@@ -277,6 +281,14 @@
         "required": true,
         "types": [
           {
+            "type": "element_access_expression",
+            "named": true
+          },
+          {
+            "type": "location_value_list",
+            "named": true
+          },
+          {
             "type": "member_access_expression",
             "named": true
           },
@@ -288,7 +300,7 @@
       },
       "operator": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "%=",
@@ -578,6 +590,32 @@
     }
   },
   {
+    "type": "element_access_expression",
+    "named": true,
+    "fields": {
+      "expression": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "expression",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "element_binding_expression",
     "named": true,
     "fields": {},
@@ -678,6 +716,33 @@
       "types": [
         {
           "type": "hashtable_entry",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "location_value_list",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "element_access_expression",
+          "named": true
+        },
+        {
+          "type": "location_value_list",
+          "named": true
+        },
+        {
+          "type": "member_access_expression",
+          "named": true
+        },
+        {
+          "type": "variable",
           "named": true
         }
       ]
@@ -842,6 +907,10 @@
       "multiple": false,
       "required": true,
       "types": [
+        {
+          "type": "element_access_expression",
+          "named": true
+        },
         {
           "type": "member_access_expression",
           "named": true

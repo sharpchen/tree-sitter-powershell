@@ -255,6 +255,7 @@ export default grammar({
         $.conditional_expression,
         $.member_access_expression,
         $.conditional_access_expression,
+        $.element_access_expression,
       ),
 
     // NOTE: recursive rule must not be hidden otherwise nodes are flattened.
@@ -521,9 +522,29 @@ export default grammar({
       choice(
         $.variable,
         $.member_access_expression,
-        // TODO:
-        // $a, $b = ...
-        // $a[0] = ...
+        $.element_access_expression,
+      ),
+
+    // $a, $b = ...
+    location_value_list: $ =>
+      prec.left(
+        PREC.COMMA_BINARY,
+        seq(
+          choice($._location_value_expression, $.location_value_list),
+          ',',
+          $._location_value_expression,
+        ),
+      ),
+
+    _assignment_operator: $ =>
+      choice(
+        '=',
+        '+=',
+        token(widen_dash('-=', { insensitive: false })),
+        '*=',
+        '/=',
+        '%=',
+        '??=',
       ),
 
     _indexer_argument_list: $ =>
@@ -618,7 +639,11 @@ export default grammar({
         ),
       ),
 
-    // element_access_expression: $ => 'todo',
+    element_access_expression: $ =>
+      prec(
+        PREC.MEMBER_ACCESS,
+        seq(field('expression', $.expression), $._indexer_argument_list),
+      ),
 
     // invocation_expression: $ => 'todo',
 
@@ -629,22 +654,19 @@ export default grammar({
       ),
 
     assignment_expression: $ =>
-      seq(
-        field('left', $._location_value_expression),
-        field(
-          'operator',
-          choice(
-            '=',
-            '+=',
-            token(widen_dash('-=', { insensitive: false })),
-            '*=',
-            '/=',
-            '%=',
-            '??=',
-          ),
+      choice(
+        seq(
+          field('left', $._location_value_expression),
+          field('operator', $._assignment_operator),
+          optional(NEW_LINE), // new line continues line
+          field('right', $.expression),
         ),
-        optional(NEW_LINE), // new line continues line
-        field('right', $.expression),
+        seq(
+          field('left', $.location_value_list),
+          field('operator', $._assignment_operator),
+          optional(NEW_LINE), // new line continues line
+          field('right', $.expression),
+        ),
       ),
 
     postfix_unary_expression: $ =>
