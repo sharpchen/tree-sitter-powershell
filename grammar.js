@@ -256,6 +256,7 @@ export default grammar({
         $.member_access_expression,
         $.conditional_access_expression,
         $.element_access_expression,
+        $.invocation_expression,
       ),
 
     // NOTE: recursive rule must not be hidden otherwise nodes are flattened.
@@ -645,7 +646,17 @@ export default grammar({
         seq(field('expression', $.expression), $._indexer_argument_list),
       ),
 
-    // invocation_expression: $ => 'todo',
+    argument_list: $ =>
+      seq(token.immediate('('), optional(comma_sep1($.expression)), ')'),
+
+    invocation_expression: $ =>
+      prec(
+        PREC.INVOCATION,
+        seq(
+          field('function', $.expression),
+          field('arguments', $.argument_list),
+        ),
+      ),
 
     cast_expression: $ =>
       prec(
@@ -797,6 +808,12 @@ export default grammar({
 
       return choice(...choices);
     },
+
+    /**
+     * Comment
+     */
+
+    // TODO:
 
     /**
      * Types

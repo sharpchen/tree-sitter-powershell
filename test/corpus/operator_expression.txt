@@ -444,3 +444,50 @@ $foo[
         (integer_literal)
         (integer_literal))
       (integer_literal))))
+
+==============================
+invocation
+==============================
+
+[console]::beep()
+[console]::"beep"()
+[console]::        "$("beep")"()
+
+------------------------------
+
+(source_file
+  (invocation_expression
+    (member_access_expression
+      (base_type_literal
+        (identifier))
+      (identifier))
+    (argument_list))
+  (invocation_expression
+    (member_access_expression
+      (base_type_literal
+        (identifier))
+      (expandable_string))
+    (argument_list))
+  (invocation_expression
+    (member_access_expression
+      (base_type_literal
+        (identifier))
+      (expandable_string
+        (sub_expression
+          (expandable_string))))
+    (argument_list)))
+
+==============================
+invocation - error
+==============================
+
+[console]::beep ()
+
+------------------------------
+
+(source_file
+  (member_access_expression
+    (base_type_literal
+      (identifier))
+    (identifier))
+  (ERROR))

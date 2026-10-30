@@ -36,6 +36,10 @@
         "named": true
       },
       {
+        "type": "invocation_expression",
+        "named": true
+      },
+      {
         "type": "literal",
         "named": true
       },
@@ -130,6 +134,21 @@
         "named": true
       }
     ]
+  },
+  {
+    "type": "argument_list",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        }
+      ]
+    }
   },
   {
     "type": "array_expression",
@@ -719,6 +738,32 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "invocation_expression",
+    "named": true,
+    "fields": {
+      "arguments": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "argument_list",
+            "named": true
+          }
+        ]
+      },
+      "function": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "expression",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
