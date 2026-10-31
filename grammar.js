@@ -9,9 +9,12 @@
 
 // see: https://learn.microsoft.com/en-us/powershell/scripting/lang-spec/chapter-15?view=powershell-7.6#b110-simple-names
 // for bare tokens like unquoted strings
-const SIMPLE_NAME_PATTERN = /[\p{L}\p{Nd}_]+/u;
+const SIMPLE_NAME_FIRST_CHAR = String.raw`[\p{L}_]`;
+const SIMPLE_NAME_PATTERN = new RegExp(
+  `${SIMPLE_NAME_FIRST_CHAR}[\\p{L}\\p{Nd}_]*`,
+  'u',
+);
 const VARIABLE_NAME_REGEX = /[\p{L}\p{Nd}_?]+/u;
-const firstIdentifierCharPattern = /[\p{L}_]/u;
 
 // first char of command parameter, e.g. -?
 const firstCommandParameterCharPattern = '[\\p{L}\\p{Nd}_?]';
@@ -216,7 +219,7 @@ export default grammar({
     // invalid: $foo $bar
     // valid: $foo; $bar
     // valid: $foo\n $bar
-    source_file: $ => sep_tail($.expression, $._terminator),
+    source_file: $ => sep_tailOpt($.expression, $._terminator),
 
     // new line is not extra in pwsh
     // see: https://learn.microsoft.com/en-us/powershell/scripting/lang-spec/chapter-15?view=powershell-7.6#b11-line-terminators
@@ -235,7 +238,7 @@ export default grammar({
         $.literal,
         $.type_literal,
         $.variable,
-        // $.scriptblock_expression,
+        $.scriptblock_expression,
       ),
 
     expression: $ =>
@@ -257,6 +260,7 @@ export default grammar({
         $.conditional_access_expression,
         $.element_access_expression,
         $.invocation_expression,
+        $.scriptblock_expression,
       ),
 
     // NOTE: recursive rule must not be hidden otherwise nodes are flattened.
@@ -589,12 +593,141 @@ export default grammar({
     parenthesized_expression: $ =>
       seq('(', seq(repeat(NEW_LINE), $.expression, repeat(NEW_LINE)), ')'),
 
-    sub_expression: $ => seq('$(', sep_tail($.expression, $._terminator), ')'),
+    sub_expression: $ =>
+      seq('$(', sep_tailOpt($.expression, $._terminator), ')'),
 
     array_expression: $ =>
-      seq('@(', sep_tail($.expression, $._terminator), ')'),
+      seq('@(', sep_tailOpt($.expression, $._terminator), ')'),
 
-    // scriptblock_expression: $ => 'todo',
+    // statement-block
+    block: $ =>
+      seq(repeat(NEW_LINE), '{', sep_tailOpt($.expression, $._terminator), '}'),
+
+    attribute_argument: $ =>
+      choice(
+        $.expression,
+        $.identifier,
+        seq($.identifier, '=', repeat(NEW_LINE), $.expression),
+      ),
+
+    _attribute_arguments: $ =>
+      prec.left(
+        seq(
+          $.attribute_argument,
+          repeat(
+            seq(
+              repeat(NEW_LINE),
+              // don't interpret it as binary expression of operator comma(,)
+              token(prec(PREC.COMMA_BINARY + 1, ',')),
+              repeat(NEW_LINE),
+              $.attribute_argument,
+            ),
+          ),
+        ),
+      ),
+
+    attribute_argument_list: $ =>
+      seq(
+        '(',
+        repeat(NEW_LINE),
+        optional(seq($._attribute_arguments, repeat(NEW_LINE))),
+        ')',
+      ),
+
+    attribute: $ =>
+      seq(
+        '[',
+        repeat(NEW_LINE),
+        field('name', $._type_identifier),
+        field('arguments', $.attribute_argument_list),
+        repeat(NEW_LINE),
+        ']',
+      ),
+
+    attribute_list: $ =>
+      seq($.attribute, repeat(choice($.attribute, NEW_LINE))),
+
+    _parameter_annotation_list: $ =>
+      seq(
+        choice($.attribute, $.type_literal),
+        repeat(choice(choice($.attribute, $.type_literal), NEW_LINE)),
+      ),
+
+    // script-parameter
+    parameter: $ =>
+      seq(
+        optional($._parameter_annotation_list),
+        $.variable,
+        optional(seq('=', repeat(NEW_LINE), $.expression)), // default value
+      ),
+
+    parameter_list: $ =>
+      prec.left(
+        sep1($.parameter, seq(repeat(NEW_LINE), ',', repeat(NEW_LINE))),
+      ),
+
+    param_block: $ =>
+      seq(
+        optional($.attribute_list),
+        token(insensitive('param')),
+        repeat(NEW_LINE),
+        '(',
+        repeat(NEW_LINE),
+        optional(seq($.parameter_list, repeat(NEW_LINE))),
+        ')',
+      ),
+
+    named_block: $ =>
+      choice(
+        ...['begin', 'process', 'end', 'clean', 'dynamicparam'].map(name => {
+          return seq(
+            field('name', alias(token(insensitive(name)), $.keyword)),
+            field('body', $.block),
+            // trailing terminators are consumed by use-site
+          );
+        }),
+      ),
+
+    _named_block_list: $ =>
+      prec.left(
+        seq(
+          $.named_block,
+          repeat(
+            choice($.named_block, seq(repeat1($._terminator), $.named_block)),
+          ),
+          repeat($._terminator),
+        ),
+      ),
+
+    // at least one expression
+    _expression_list: $ =>
+      prec.left(
+        seq(
+          $.expression,
+          repeat(seq(repeat1($._terminator), $.expression)),
+          repeat($._terminator),
+        ),
+      ),
+
+    _script_block_body: $ => choice($._named_block_list, $._expression_list),
+
+    _script_block_content: $ =>
+      prec.left(
+        choice(
+          seq(
+            $.param_block,
+            repeat($._terminator),
+            optional($._script_block_body),
+          ),
+          $._script_block_body,
+        ),
+      ),
+
+    scriptblock_expression: $ =>
+      choice(
+        seq('{', repeat($._terminator), '}'),
+        seq('{', repeat($._terminator), $._script_block_content, '}'),
+      ),
 
     hashtable_entry: $ =>
       seq(
@@ -607,7 +740,7 @@ export default grammar({
       seq(
         '@{',
         repeat(NEW_LINE),
-        optional(head_sep_term($.hashtable_entry, repeat1($._terminator))),
+        optional(head_sep_termOpt($.hashtable_entry, repeat1($._terminator))),
         '}',
       ),
 
@@ -646,15 +779,35 @@ export default grammar({
         seq(field('expression', $.expression), $._indexer_argument_list),
       ),
 
-    argument_list: $ =>
-      seq(token.immediate('('), optional(comma_sep1($.expression)), ')'),
+    _method_arguments: $ =>
+      prec.left(
+        seq(
+          sep1(
+            $.expression,
+            seq(
+              repeat(NEW_LINE),
+              token(prec(PREC.COMMA_BINARY + 1, ',')),
+              repeat(NEW_LINE),
+            ),
+          ),
+          repeat(NEW_LINE),
+        ),
+      ),
+
+    method_argument_list: $ =>
+      seq(
+        token.immediate('('),
+        repeat(NEW_LINE),
+        optional($._method_arguments),
+        ')',
+      ),
 
     invocation_expression: $ =>
       prec(
         PREC.INVOCATION,
         seq(
           field('function', $.expression),
-          field('arguments', $.argument_list),
+          field('arguments', $.method_argument_list),
         ),
       ),
 
@@ -978,17 +1131,17 @@ function widen_dash(str, opts) {
  * @param {Rule} separator
  * @returns {SeqRule}
  */
-function sep_tail(rule, separator) {
+function sep_tailOpt(rule, separator) {
   return seq(repeat(seq(optional(rule), separator)), optional(rule));
 }
 
 /**
- * An mandatory sequence of rules separated by {separator}, with an optional trailing rule
- * head + sep + optional(separator)
+ * An mandatory sequence of rules separated by {terminator}, with an optional trailing terminator
+ * head + sep + optional(terminator)
  * @param {Rule} rule
  * @param {Rule} terminator
  * @returns {SeqRule}
  */
-function head_sep_term(rule, terminator) {
+function head_sep_termOpt(rule, terminator) {
   return seq(rule, repeat(seq(terminator, rule)), optional(terminator));
 }

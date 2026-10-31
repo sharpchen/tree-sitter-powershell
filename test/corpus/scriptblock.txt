@@ -1,0 +1,255 @@
+==============================
+scriptblock: empty and populated
+==============================
+
+{}
+{
+}
+{ 1; 2 }
+{ param($x) $x }
+
+------------------------------
+
+(source_file
+  (scriptblock_expression)
+  (scriptblock_expression)
+  (scriptblock_expression
+    (integer_literal)
+    (integer_literal))
+  (scriptblock_expression
+    (param_block
+      (parameter_list
+        (parameter
+          (simple_variable
+            (variable_name)))))
+    (simple_variable
+      (variable_name))))
+
+==============================
+scriptblock: empty and multiline parameter lists
+==============================
+
+{ param() }
+{ param(
+$x,
+$y
+) }
+
+------------------------------
+
+(source_file
+  (scriptblock_expression
+    (param_block))
+  (scriptblock_expression
+    (param_block
+      (parameter_list
+        (parameter
+          (simple_variable
+            (variable_name)))
+        (parameter
+          (simple_variable
+            (variable_name)))))))
+
+==============================
+scriptblock: numeric attribute argument
+==============================
+
+{ param([Attr(1)] $x) }
+
+------------------------------
+
+(source_file
+  (scriptblock_expression
+    (param_block
+      (parameter_list
+        (parameter
+          (attribute
+            (identifier)
+            (attribute_argument_list
+              (attribute_argument
+                (integer_literal))))
+          (simple_variable
+            (variable_name)))))))
+
+==============================
+scriptblock: flat comma-separated attribute arguments
+==============================
+
+{ param([ValidateSet("a", "b")] $x) }
+{ param([Attr((1, 2))] $x) }
+
+------------------------------
+
+(source_file
+  (scriptblock_expression
+    (param_block
+      (parameter_list
+        (parameter
+          (attribute
+            (type_accelerator_identifier)
+            (attribute_argument_list
+              (attribute_argument
+                (expandable_string))
+              (attribute_argument
+                (expandable_string))))
+          (simple_variable
+            (variable_name))))))
+  (scriptblock_expression
+    (param_block
+      (parameter_list
+        (parameter
+          (attribute
+            (identifier)
+            (attribute_argument_list
+              (attribute_argument
+                (parenthesized_expression
+                  (binary_expression
+                    (integer_literal)
+                    (integer_literal))))))
+          (simple_variable
+            (variable_name)))))))
+
+==============================
+scriptblock: flat attribute list
+==============================
+
+{ [CmdletBinding()][OutputType()] param($x) }
+{ [First()]
+[Second()] param($x) }
+
+------------------------------
+
+(source_file
+  (scriptblock_expression
+    (param_block
+      (attribute_list
+        (attribute
+          (type_accelerator_identifier)
+          (attribute_argument_list))
+        (attribute
+          (type_accelerator_identifier)
+          (attribute_argument_list)))
+      (parameter_list
+        (parameter
+          (simple_variable
+            (variable_name))))))
+  (scriptblock_expression
+    (param_block
+      (attribute_list
+        (attribute
+          (identifier)
+          (attribute_argument_list))
+        (attribute
+          (identifier)
+          (attribute_argument_list)))
+      (parameter_list
+        (parameter
+          (simple_variable
+            (variable_name)))))))
+
+==============================
+scriptblock: empty attribute arguments
+==============================
+
+{ [CmdletBinding()] param($x) }
+{ param([Attr(
+)] $x) }
+
+------------------------------
+
+(source_file
+  (scriptblock_expression
+    (param_block
+      (attribute_list
+        (attribute
+          (type_accelerator_identifier)
+          (attribute_argument_list)))
+      (parameter_list
+        (parameter
+          (simple_variable
+            (variable_name))))))
+  (scriptblock_expression
+    (param_block
+      (parameter_list
+        (parameter
+          (attribute
+            (identifier)
+            (attribute_argument_list))
+          (simple_variable
+            (variable_name)))))))
+
+==============================
+scriptblock: type literal as attribute
+==============================
+
+{
+    param(
+        [Foo()]
+        [string]
+        [Foo()]
+        ${foo}
+    )
+}
+
+------------------------------
+
+(source_file
+  (scriptblock_expression
+    (param_block
+      (parameter_list
+        (parameter
+          (attribute
+            (identifier)
+            (attribute_argument_list))
+          (type_accelerator_literal
+            (type_accelerator_identifier))
+          (attribute
+            (identifier)
+            (attribute_argument_list))
+          (braced_variable
+            (variable_name)))))))
+
+==============================
+scriptblock: mixed attribute arguments
+==============================
+
+{
+    param(
+        [Parameter(Mandatory=$true, ValueFromPipeline, "foo")]
+        [string]
+        [Parameter(Mandatory=$true, ValueFromPipeline)]
+        ${foo}
+    )
+}
+
+------------------------------
+
+(source_file
+  (scriptblock_expression
+    (param_block
+      (parameter_list
+        (parameter
+          (attribute
+            (type_accelerator_identifier)
+            (attribute_argument_list
+              (attribute_argument
+                (identifier)
+                (simple_variable
+                  (variable_name)))
+              (attribute_argument
+                (identifier))
+              (attribute_argument
+                (expandable_string))))
+          (type_accelerator_literal
+            (type_accelerator_identifier))
+          (attribute
+            (type_accelerator_identifier)
+            (attribute_argument_list
+              (attribute_argument
+                (identifier)
+                (simple_variable
+                  (variable_name)))
+              (attribute_argument
+                (identifier))))
+          (braced_variable
+            (variable_name)))))))

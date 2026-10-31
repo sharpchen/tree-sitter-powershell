@@ -95,7 +95,7 @@ assignment - non location value
 (source_file
   (integer_literal)
   (ERROR
-    (identifier)))
+    (assembly_version)))
 
 ==============================
 binary
@@ -461,13 +461,13 @@ invocation
       (base_type_literal
         (identifier))
       (identifier))
-    (argument_list))
+    (method_argument_list))
   (invocation_expression
     (member_access_expression
       (base_type_literal
         (identifier))
       (expandable_string))
-    (argument_list))
+    (method_argument_list))
   (invocation_expression
     (member_access_expression
       (base_type_literal
@@ -475,7 +475,7 @@ invocation
       (expandable_string
         (sub_expression
           (expandable_string))))
-    (argument_list)))
+    (method_argument_list)))
 
 ==============================
 invocation - error
@@ -491,3 +491,32 @@ invocation - error
       (identifier))
     (identifier))
   (ERROR))
+
+==============================
+invocation - argument list
+==============================
+
+[string]::format(
+'{0} {1} {2}'
+,
+$bar
+,
+1
+,
+"foo"
+)
+
+------------------------------
+
+(source_file
+  (invocation_expression
+    (member_access_expression
+      (type_accelerator_literal
+        (type_accelerator_identifier))
+      (identifier))
+    (method_argument_list
+      (verbatim_string)
+      (simple_variable
+        (variable_name))
+      (integer_literal)
+      (expandable_string))))
