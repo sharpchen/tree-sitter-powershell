@@ -381,7 +381,7 @@ ${foo}?[$idx]?.bar?."$foo"?.(1+1)?[$idx]
         (variable_name)))))
 
 ==============================
-conditional access - error
+conditional access - error - not adjacent
 ==============================
 
 $local:foo ?[$idx]
@@ -429,9 +429,13 @@ element access
 
 $foo[
 
-1,2,3
+1
 
 ]
+
+([type])[0]
+$([type])[0]
+@($foo?.bar)[0]
 
 ------------------------------
 
@@ -439,11 +443,74 @@ $foo[
   (element_access_expression
     (simple_variable
       (variable_name))
-    (binary_expression
-      (binary_expression
-        (integer_literal)
-        (integer_literal))
-      (integer_literal))))
+    (integer_literal))
+  (element_access_expression
+    (parenthesized_expression
+      (type_accelerator_literal
+        (type_accelerator_identifier)))
+    (integer_literal))
+  (element_access_expression
+    (sub_expression
+      (type_accelerator_literal
+        (type_accelerator_identifier)))
+    (integer_literal))
+  (element_access_expression
+    (array_expression
+      (member_access_expression
+        (simple_variable
+          (variable_name))
+        (identifier)))
+    (integer_literal)))
+
+==============================
+element access - error
+==============================
+
+1[0]
+[type][0]
+
+------------------------------
+
+(source_file
+  (integer_literal)
+  (ERROR
+    (assembly_version))
+  (type_accelerator_literal
+    (type_accelerator_identifier))
+  (ERROR
+    (integer_literal)))
+
+==============================
+access expression - mixed
+==============================
+
+${foo}?[$idx]?.bar."$foo"?.(1+1)[$idx]
+
+------------------------------
+
+(source_file
+  (element_access_expression
+    (conditional_access_expression
+      (member_access_expression
+        (conditional_access_expression
+          (conditional_access_expression
+            (braced_variable
+              (variable_name))
+            (element_binding_expression
+              (simple_variable
+                (variable_name))))
+          (member_binding_expression
+            (identifier)))
+        (expandable_string
+          (simple_variable
+            (variable_name))))
+      (member_binding_expression
+        (parenthesized_expression
+          (binary_expression
+            (integer_literal)
+            (integer_literal)))))
+    (simple_variable
+      (variable_name))))
 
 ==============================
 invocation
@@ -478,7 +545,7 @@ invocation
     (method_argument_list)))
 
 ==============================
-invocation - error
+invocation - error - spacing before brace
 ==============================
 
 [console]::beep ()
@@ -490,6 +557,28 @@ invocation - error
     (base_type_literal
       (identifier))
     (identifier))
+  (ERROR))
+
+==============================
+invocation - error - not a dot access
+==============================
+
+$foo[0]()
+($foo.bar)()
+
+------------------------------
+
+(source_file
+  (element_access_expression
+    (simple_variable
+      (variable_name))
+    (integer_literal))
+  (ERROR)
+  (parenthesized_expression
+    (member_access_expression
+      (simple_variable
+        (variable_name))
+      (identifier)))
   (ERROR))
 
 ==============================

@@ -612,7 +612,23 @@
         "required": true,
         "types": [
           {
+            "type": "expandable_here_string",
+            "named": true
+          },
+          {
+            "type": "expandable_string",
+            "named": true
+          },
+          {
             "type": "expression",
+            "named": true
+          },
+          {
+            "type": "verbatim_here_string",
+            "named": true
+          },
+          {
+            "type": "verbatim_string",
             "named": true
           }
         ]
@@ -708,7 +724,51 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "array_expression",
+            "named": true
+          },
+          {
+            "type": "conditional_access_expression",
+            "named": true
+          },
+          {
+            "type": "element_access_expression",
+            "named": true
+          },
+          {
+            "type": "expandable_here_string",
+            "named": true
+          },
+          {
+            "type": "expandable_string",
+            "named": true
+          },
+          {
+            "type": "invocation_expression",
+            "named": true
+          },
+          {
+            "type": "member_access_expression",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "sub_expression",
+            "named": true
+          },
+          {
+            "type": "variable",
+            "named": true
+          },
+          {
+            "type": "verbatim_here_string",
+            "named": true
+          },
+          {
+            "type": "verbatim_string",
             "named": true
           }
         ]
@@ -850,7 +910,11 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "conditional_access_expression",
+            "named": true
+          },
+          {
+            "type": "member_access_expression",
             "named": true
           }
         ]

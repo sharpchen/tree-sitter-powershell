@@ -209,6 +209,10 @@ export default grammar({
     [$.qualified_type_identifier],
     [$.type_accelerator_literal, $._type_identifier],
     [$.expression, $._location_value_expression],
+    [$.literal, $._indexable_expr],
+    [$.expression, $._indexable_expr],
+    [$._location_value_expression, $._indexable_expr],
+    [$.expression, $._location_value_expression, $._indexable_expr],
   ],
 
   supertypes: $ => [$.type_literal, $.expression, $.literal, $.variable],
@@ -572,20 +576,33 @@ export default grammar({
         ),
       ),
 
-    // ${foo}?.bar?.baz
-    // $a[0]?.b?.c
-    // ${foo}?[0]
-    conditional_access_expression: $ =>
+    _conditional_dot_access_expr: $ =>
       prec(
         PREC.MEMBER_ACCESS,
         seq(
           field('condition', $.expression),
           token.immediate('?'),
-          choice(
-            $.member_binding_expression,
-            alias($._indexer_argument_list, $.element_binding_expression),
-          ),
+          $.member_binding_expression,
         ),
+      ),
+
+    _conditional_element_access_expr: $ =>
+      prec(
+        PREC.MEMBER_ACCESS,
+        seq(
+          field('condition', $._indexable_expr),
+          token.immediate('?'),
+          alias($._indexer_argument_list, $.element_binding_expression),
+        ),
+      ),
+
+    // ${foo}?.bar?.baz
+    // $a[0]?.b?.c
+    // ${foo}?[0]
+    conditional_access_expression: $ =>
+      choice(
+        $._conditional_dot_access_expr,
+        $._conditional_element_access_expr,
       ),
 
     // NOTE: this requires only one expression, no terminator allowed
@@ -773,10 +790,23 @@ export default grammar({
         ),
       ),
 
+    _indexable_expr: $ =>
+      choice(
+        // type literal and number literal are not allowed being indexed
+        $.element_access_expression,
+        $.conditional_access_expression,
+        $._location_value_expression,
+        $._string_literal,
+        $.parenthesized_expression,
+        $.sub_expression,
+        $.array_expression,
+        $.invocation_expression,
+      ),
+
     element_access_expression: $ =>
       prec(
         PREC.MEMBER_ACCESS,
-        seq(field('expression', $.expression), $._indexer_argument_list),
+        seq(field('expression', $._indexable_expr), $._indexer_argument_list),
       ),
 
     _method_arguments: $ =>
@@ -802,11 +832,21 @@ export default grammar({
         ')',
       ),
 
+    // NOTE: only member access expression can be called
     invocation_expression: $ =>
       prec(
         PREC.INVOCATION,
         seq(
-          field('function', $.expression),
+          field(
+            'function',
+            choice(
+              $.member_access_expression,
+              alias(
+                $._conditional_dot_access_expr,
+                $.conditional_access_expression,
+              ),
+            ),
+          ),
           field('arguments', $.method_argument_list),
         ),
       ),
