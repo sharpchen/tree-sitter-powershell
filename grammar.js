@@ -223,7 +223,11 @@ export default grammar({
     // invalid: $foo $bar
     // valid: $foo; $bar
     // valid: $foo\n $bar
-    source_file: $ => sep_tailOpt($.expression, $._terminator),
+    source_file: $ =>
+      choice(
+        repeat($._terminator),
+        seq(repeat($._terminator), $._script_block_content),
+      ),
 
     // new line is not extra in pwsh
     // see: https://learn.microsoft.com/en-us/powershell/scripting/lang-spec/chapter-15?view=powershell-7.6#b11-line-terminators
@@ -606,6 +610,7 @@ export default grammar({
       ),
 
     // NOTE: this requires only one expression, no terminator allowed
+    // FIXME: can't contain control-flow expressions
     // TODO: add "pipeline" component
     parenthesized_expression: $ =>
       seq('(', seq(repeat(NEW_LINE), $.expression, repeat(NEW_LINE)), ')'),
