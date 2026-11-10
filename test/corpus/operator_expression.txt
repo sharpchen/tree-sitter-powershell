@@ -478,7 +478,7 @@ element access - error
   (type_accelerator_literal
     (type_accelerator_identifier))
   (ERROR
-    (integer_literal)))
+    (assembly_version)))
 
 ==============================
 access expression - mixed

@@ -213,6 +213,7 @@ export default grammar({
     [$.expression, $._indexable_expr],
     [$._location_value_expression, $._indexable_expr],
     [$.expression, $._location_value_expression, $._indexable_expr],
+    [$.if_expression],
   ],
 
   supertypes: $ => [$.type_literal, $.expression, $.literal, $.variable],
@@ -269,6 +270,12 @@ export default grammar({
         $.element_access_expression,
         $.invocation_expression,
         $.scriptblock_expression,
+        $.if_expression,
+        $.for_expression,
+        $.foreach_expression,
+        $.while_expression,
+        $.do_expression,
+        $.switch_expression,
       ),
 
     // NOTE: recursive rule must not be hidden otherwise nodes are flattened.
@@ -622,6 +629,8 @@ export default grammar({
       seq('@(', sep_tailOpt($.expression, $._terminator), ')'),
 
     // statement-block
+    // TODO: block consumes new lines, which might not be desired
+    // when user queries the range
     block: $ =>
       seq(repeat(NEW_LINE), '{', sep_tailOpt($.expression, $._terminator), '}'),
 
@@ -701,6 +710,7 @@ export default grammar({
 
     named_block: $ =>
       choice(
+        // TODO: use keyword() instead
         ...['begin', 'process', 'end', 'clean', 'dynamicparam'].map(name => {
           return seq(
             field('name', alias(token(insensitive(name)), $.keyword)),
@@ -1008,6 +1018,228 @@ export default grammar({
     },
 
     /**
+     * Statement Expression
+     */
+
+    // TODO: support return, exit, continue, break
+    // TODO: support labels
+    // TODO: condition can't be of statement expression
+
+    elseif_clause: $ =>
+      seq(
+        keyword('elseif'),
+        repeat(NEW_LINE),
+        '(',
+        repeat(NEW_LINE),
+        field('condition', $.expression),
+        repeat(NEW_LINE),
+        ')',
+        field('consequence', $.block),
+      ),
+
+    if_expression: $ =>
+      seq(
+        keyword('if'),
+        repeat(NEW_LINE),
+        '(',
+        repeat(NEW_LINE),
+        field('condition', $.expression),
+        repeat(NEW_LINE),
+        ')',
+        field('consequence', $.block),
+        repeat(seq(repeat(NEW_LINE), field('alternative', $.elseif_clause))),
+        optional(
+          seq(repeat(NEW_LINE), keyword('else'), field('alternative', $.block)),
+        ),
+      ),
+
+    for_expression: $ =>
+      seq(
+        keyword('for'),
+        repeat(NEW_LINE),
+        '(',
+        choice(
+          // empty header.
+          seq(repeat(NEW_LINE), ')'),
+
+          // One field; trailing separator may be elided.
+          // for(1) {} for(1;) {}
+          seq(
+            repeat(NEW_LINE),
+            field('initializer', $.expression), // TODO: pipeline
+            optional(';'),
+            repeat(NEW_LINE),
+            ')',
+          ),
+
+          // Two fields; trailing separator may be elided.
+          // for(1;1) {} for(1;1;) {}
+          seq(
+            repeat(NEW_LINE),
+            field('initializer', $.expression), // TODO: pipeline
+            ';',
+            repeat(NEW_LINE),
+            field('condition', $.expression), // TODO: pipeline
+            optional(';'),
+            repeat(NEW_LINE),
+            ')',
+          ),
+
+          // Three semicolon-separated fields; any field may be empty.
+          seq(
+            repeat(NEW_LINE),
+            field('initializer', optional($.expression)), // TODO: pipeline
+            ';',
+            repeat(NEW_LINE),
+            field('condition', optional($.expression)), // TODO: pipeline
+            ';',
+            repeat(NEW_LINE),
+            optional(
+              seq(
+                field('update', $.expression), // TODO: pipeline
+                repeat(NEW_LINE),
+              ),
+            ),
+            ')',
+          ),
+
+          // Newline-separated three-expression form.
+          seq(
+            repeat(NEW_LINE),
+            field('initializer', $.expression), // TODO: pipeline
+            repeat1(NEW_LINE),
+            field('condition', $.expression), // TODO: pipeline
+            repeat1(NEW_LINE),
+            field('update', $.expression), // TODO: pipeline
+            repeat(NEW_LINE),
+            ')',
+          ),
+        ),
+        field('body', $.block),
+      ),
+
+    foreach_expression: $ =>
+      seq(
+        keyword('foreach'),
+        repeat(NEW_LINE),
+        '(',
+        repeat(NEW_LINE),
+        $.variable,
+        repeat(NEW_LINE),
+        keyword('in'),
+        repeat(NEW_LINE),
+        $.expression, // TODO: change to "pipeline"
+        repeat(NEW_LINE),
+        ')',
+        field('body', $.block),
+      ),
+
+    while_expression: $ =>
+      seq(
+        keyword('while'),
+        repeat(NEW_LINE),
+        '(',
+        repeat(NEW_LINE),
+        field(
+          'condition',
+          $.expression, // TODO: change to "pipeline"
+        ),
+        repeat(NEW_LINE),
+        ')',
+        field('body', $.block),
+      ),
+
+    do_expression: $ =>
+      prec.right(
+        seq(
+          keyword('do'),
+          field('body', $.block),
+          repeat(NEW_LINE),
+          choice(keyword('while'), keyword('until')),
+          repeat(NEW_LINE),
+          '(',
+          repeat(NEW_LINE),
+          field(
+            'condition',
+            $.expression, // TODO: change to "pipeline"
+          ),
+          repeat(NEW_LINE),
+          ')',
+        ),
+      ),
+
+    _switch_value: $ =>
+      seq(
+        '(',
+        repeat(NEW_LINE),
+        field('value', $.expression), // TODO: change to "pipeline"
+        repeat(NEW_LINE),
+        ')',
+      ),
+
+    _switch_file: $ =>
+      seq(
+        token(widen_dash('-file')),
+        repeat(NEW_LINE),
+        choice($.expression, $.identifier), // TODO: see spec
+      ),
+
+    _switch_common_flag: $ =>
+      choice(
+        ...['-regex', '-wildcard', '-exact'].map(p => {
+          return token(widen_dash(p));
+        }),
+      ),
+
+    switch_clause: $ =>
+      choice(
+        seq(
+          choice(
+            $._value,
+            $.member_access_expression,
+            $.element_access_expression,
+            $.invocation_expression,
+            $.postfix_unary_expression,
+          ),
+          $.block,
+          repeat($._terminator),
+        ),
+        seq(keyword('default'), $.block, repeat($._terminator)),
+      ),
+
+    // at least one branch
+    switch_body: $ => seq('{', repeat(NEW_LINE), repeat1($.switch_clause), '}'),
+
+    switch_expression: $ =>
+      seq(
+        keyword('switch'),
+        repeat(NEW_LINE),
+        choice(
+          // switch on a value. No newline is allowed between flags and '('.
+          $._switch_value,
+          seq(repeat1($._switch_common_flag), $._switch_value),
+          seq(token(widen_dash('-casesensitive')), $._switch_value),
+          seq(
+            repeat1($._switch_common_flag),
+            token(widen_dash('-casesensitive')),
+            $._switch_value,
+          ),
+
+          // switch on a file.
+          $._switch_file,
+          seq(repeat1($._switch_common_flag), $._switch_file),
+          seq(token(widen_dash('-casesensitive')), $._switch_file),
+          seq(
+            repeat1($._switch_common_flag),
+            token(widen_dash('-casesensitive')),
+            $._switch_file,
+          ),
+        ),
+        repeat(NEW_LINE), // new lines after -file foo or (value)
+        $.switch_body,
+      ),
+
+    /**
      * Comment
      */
 
@@ -1153,6 +1385,17 @@ function comma_sep1(rule) {
  */
 function insensitive(word) {
   return new RustRegex(`(?i)${word}`);
+}
+
+/**
+ * @param {string} word
+ * @param {{alias: boolean}} [opts]
+ * @returns {RustRegex}
+ */
+function keyword(word, opts) {
+  opts = opts ?? { alias: true };
+  const regex = insensitive(word);
+  return opts.alias ? alias(regex, word) : regex;
 }
 
 /**

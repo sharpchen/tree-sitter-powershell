@@ -1,0 +1,397 @@
+==============================
+statement: if
+==============================
+if(0) {}
+if(0) {} elseif (0) {}
+if (0) {} elseif (0) {} else {}
+
+if (0) {
+} elseif (0) {
+} else {
+}
+
+if (
+    $foo
+    )
+
+    {
+
+}
+elseif
+
+(
+
+$bar
+
+)
+
+{
+
+}
+
+else
+
+{
+
+}
+
+------------------------------
+
+(source_file
+  (if_expression
+    (integer_literal)
+    (block))
+  (if_expression
+    (integer_literal)
+    (block)
+    (elseif_clause
+      (integer_literal)
+      (block)))
+  (if_expression
+    (integer_literal)
+    (block)
+    (elseif_clause
+      (integer_literal)
+      (block))
+    (block))
+  (if_expression
+    (integer_literal)
+    (block)
+    (elseif_clause
+      (integer_literal)
+      (block))
+    (block))
+  (if_expression
+    (simple_variable
+      (variable_name))
+    (block)
+    (elseif_clause
+      (simple_variable
+        (variable_name))
+      (block))
+    (block)))
+
+==============================
+statement: for
+==============================
+
+for () { }
+for (1) { }
+for (1;) { }
+for (1;2) { }
+for (;;) { }
+for (
+    ;
+    ;
+    ) { }
+
+for (
+
+
+
+
+
+
+
+
+    ) { }
+
+for ($i = 0; $i -le 10; $i++) {
+
+}
+
+for
+    (
+    $i = 0;
+
+    $i -le 10;
+
+    $i++
+    )
+    {
+
+}
+
+for
+    (
+    $i = 0
+
+    $i -le 10
+
+    $i++
+    )
+    {
+
+}
+
+------------------------------
+
+(source_file
+  (for_expression
+    (block))
+  (for_expression
+    (integer_literal)
+    (block))
+  (for_expression
+    (integer_literal)
+    (block))
+  (for_expression
+    (integer_literal)
+    (integer_literal)
+    (block))
+  (for_expression
+    (block))
+  (for_expression
+    (block))
+  (for_expression
+    (block))
+  (for_expression
+    (assignment_expression
+      (simple_variable
+        (variable_name))
+      (integer_literal))
+    (binary_expression
+      (simple_variable
+        (variable_name))
+      (integer_literal))
+    (postfix_unary_expression
+      (simple_variable
+        (variable_name)))
+    (block))
+  (for_expression
+    (assignment_expression
+      (simple_variable
+        (variable_name))
+      (integer_literal))
+    (binary_expression
+      (simple_variable
+        (variable_name))
+      (integer_literal))
+    (postfix_unary_expression
+      (simple_variable
+        (variable_name)))
+    (block))
+  (for_expression
+    (assignment_expression
+      (simple_variable
+        (variable_name))
+      (integer_literal))
+    (binary_expression
+      (simple_variable
+        (variable_name))
+      (integer_literal))
+    (postfix_unary_expression
+      (simple_variable
+        (variable_name)))
+    (block)))
+
+==============================
+statement: foreach
+==============================
+
+foreach (${item} in 1,2,3) {}
+
+foreach
+
+(
+
+${item}
+
+in
+
+1,2,3
+
+)
+
+{
+
+}
+
+------------------------------
+
+(source_file
+  (foreach_expression
+    (braced_variable
+      (variable_name))
+    (binary_expression
+      (binary_expression
+        (integer_literal)
+        (integer_literal))
+      (integer_literal))
+    (block))
+  (foreach_expression
+    (braced_variable
+      (variable_name))
+    (binary_expression
+      (binary_expression
+        (integer_literal)
+        (integer_literal))
+      (integer_literal))
+    (block)))
+
+==============================
+statement: while
+==============================
+
+while (0) {}
+
+while
+
+    (
+
+    0
+
+    )
+
+    {
+
+    }
+
+------------------------------
+
+(source_file
+  (while_expression
+    (integer_literal)
+    (block))
+  (while_expression
+    (integer_literal)
+    (block)))
+
+==============================
+statement: do..while
+==============================
+
+do {} while (0)
+
+do
+
+{
+
+}
+
+until
+
+(
+
+0
+
+)
+
+------------------------------
+
+(source_file
+  (do_expression
+    (block)
+    (integer_literal))
+  (do_expression
+    (block)
+    (integer_literal)))
+
+==============================
+statement: switch
+==============================
+
+switch
+    (0)
+
+{default {}}
+
+switch
+    -regex (0) {default {}}
+
+switch (0) { 1 {} 2 {} default {} }
+
+switch (0) {
+
+    1 {}
+
+    2 {}
+
+    default {}
+}
+
+------------------------------
+
+(source_file
+  (switch_expression
+    (integer_literal)
+    (switch_body
+      (switch_clause
+        (block))))
+  (switch_expression
+    (integer_literal)
+    (switch_body
+      (switch_clause
+        (block))))
+  (switch_expression
+    (integer_literal)
+    (switch_body
+      (switch_clause
+        (integer_literal)
+        (block))
+      (switch_clause
+        (integer_literal)
+        (block))
+      (switch_clause
+        (block))))
+  (switch_expression
+    (integer_literal)
+    (switch_body
+      (switch_clause
+        (integer_literal)
+        (block))
+      (switch_clause
+        (integer_literal)
+        (block))
+      (switch_clause
+        (block)))))
+
+==============================
+statement: switch -file
+==============================
+
+switch -file "foo" {
+    default {}
+}
+
+switch -file foo
+
+{
+    default {}
+}
+
+------------------------------
+
+(source_file
+  (switch_expression
+    (expandable_string)
+    (switch_body
+      (switch_clause
+        (block))))
+  (switch_expression
+    (identifier)
+    (switch_body
+      (switch_clause
+        (block)))))
+
+==============================
+statement: switch - error
+==============================
+
+switch -regex
+    (0) {default {}}
+
+switch -file foo {}
+
+------------------------------
+
+(source_file
+  (switch_expression
+    (ERROR)
+    (integer_literal)
+    (switch_body
+      (switch_clause
+        (block))))
+  (ERROR
+    (identifier)
+    (ERROR)))
