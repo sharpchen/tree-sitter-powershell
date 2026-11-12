@@ -214,11 +214,17 @@ export default grammar({
     [$._location_value_expression, $._indexable_expr],
     [$.expression, $._location_value_expression, $._indexable_expr],
     [$.if_expression],
+    [$.try_expression],
   ],
 
   supertypes: $ => [$.type_literal, $.expression, $.literal, $.variable],
 
-  inline: $ => [$._terminator],
+  inline: $ => [
+    $._terminator,
+    $._not_statement_expr,
+    $.statement, // not sure whether to make it a supertype
+    $._expression_or_statement,
+  ],
 
   rules: {
     // invalid: $foo $bar
@@ -238,6 +244,15 @@ export default grammar({
 
     literal: $ => choice($.integer_literal, $.real_literal, $._string_literal),
 
+    _primary_expression: $ =>
+      choice(
+        $._value,
+        $.member_access_expression,
+        $.element_access_expression,
+        $.invocation_expression,
+        $.postfix_unary_expression,
+      ),
+
     _value: $ =>
       choice(
         $.parenthesized_expression,
@@ -250,7 +265,10 @@ export default grammar({
         $.scriptblock_expression,
       ),
 
-    expression: $ =>
+    // expressions that are not a statement
+    // things like parenthesized_expression can't contain statement expressions
+    // hence this helper rule is needed
+    _not_statement_expr: $ =>
       choice(
         $.type_literal,
         $.literal,
@@ -270,13 +288,32 @@ export default grammar({
         $.element_access_expression,
         $.invocation_expression,
         $.scriptblock_expression,
+      ),
+
+    expression: $ =>
+      choice(
+        $._not_statement_expr,
+
         $.if_expression,
         $.for_expression,
         $.foreach_expression,
         $.while_expression,
         $.do_expression,
         $.switch_expression,
+        $.try_expression,
+        $.labeled_expression,
       ),
+
+    statement: $ =>
+      choice(
+        $.break_statement,
+        $.continue_statement,
+        $.exit_statement,
+        $.throw_statement,
+        $.return_statement,
+      ),
+
+    _expression_or_statement: $ => choice($.expression, $.statement),
 
     // NOTE: recursive rule must not be hidden otherwise nodes are flattened.
     // A.B.C
@@ -632,7 +669,12 @@ export default grammar({
     // TODO: block consumes new lines, which might not be desired
     // when user queries the range
     block: $ =>
-      seq(repeat(NEW_LINE), '{', sep_tailOpt($.expression, $._terminator), '}'),
+      seq(
+        repeat(NEW_LINE),
+        '{',
+        sep_tailOpt($._expression_or_statement, $._terminator),
+        '}',
+      ),
 
     attribute_argument: $ =>
       choice(
@@ -713,6 +755,7 @@ export default grammar({
         // TODO: use keyword() instead
         ...['begin', 'process', 'end', 'clean', 'dynamicparam'].map(name => {
           return seq(
+            // TODO: flatten name field
             field('name', alias(token(insensitive(name)), $.keyword)),
             field('body', $.block),
             // trailing terminators are consumed by use-site
@@ -735,8 +778,8 @@ export default grammar({
     _expression_list: $ =>
       prec.left(
         seq(
-          $.expression,
-          repeat(seq(repeat1($._terminator), $.expression)),
+          $._expression_or_statement,
+          repeat(seq(repeat1($._terminator), $._expression_or_statement)),
           repeat($._terminator),
         ),
       ),
@@ -1021,8 +1064,8 @@ export default grammar({
      * Statement Expression
      */
 
-    // TODO: support return, exit, continue, break
-    // TODO: support labels
+    // TODO: statement expression can only appear in $(), @(), and rhs of assignment_expression
+    // do need to restrict it to reduce the STATE_COUNT
     // TODO: condition can't be of statement expression
 
     elseif_clause: $ =>
@@ -1238,6 +1281,68 @@ export default grammar({
         repeat(NEW_LINE), // new lines after -file foo or (value)
         $.switch_body,
       ),
+
+    catch_type_list: $ =>
+      prec.right(
+        seq(
+          sep1($.type_literal, seq(repeat(NEW_LINE), ',', repeat(NEW_LINE))),
+          repeat(NEW_LINE),
+        ),
+      ),
+
+    catch_clause: $ =>
+      seq(
+        keyword('catch'),
+        optional(seq(repeat(NEW_LINE), $.catch_type_list)),
+        field('body', $.block),
+      ),
+
+    finally_cause: $ => seq(keyword('finally'), field('body', $.block)),
+
+    try_expression: $ =>
+      seq(
+        keyword('try'),
+        field('body', $.block),
+        repeat(NEW_LINE),
+        repeat($.catch_clause),
+        repeat(NEW_LINE),
+        optional($.finally_cause),
+      ),
+
+    // TODO: support return, exit, continue, break
+    // NOTE: prefix_unary_expression is not working(although syntactically valid), the spec is WRONG!
+    _label_expr: $ => choice($.identifier, $._primary_expression),
+
+    break_statement: $ =>
+      seq(keyword('break'), field('label', optional($._label_expr))),
+
+    continue_statement: $ =>
+      seq(keyword('continue'), field('label', optional($._label_expr))),
+
+    // TODO: change to "pipeline"
+    return_statement: $ => seq(keyword('return'), optional($.expression)),
+    exit_statement: $ => seq(keyword('exit'), optional($.expression)),
+    throw_statement: $ => seq(keyword('throw'), optional($.expression)),
+
+    labeled_expression: $ =>
+      seq(
+        // TODO: : should be adjacent to label name
+        ':',
+        field('label', $.identifier),
+        repeat(NEW_LINE),
+        field(
+          'body',
+          choice(
+            $.switch_expression,
+            $.for_expression,
+            $.foreach_expression,
+            $.while_expression,
+            $.do_expression,
+          ),
+        ),
+      ),
+
+    // TODO: trap
 
     /**
      * Comment

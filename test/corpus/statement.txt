@@ -395,3 +395,116 @@ switch -file foo {}
   (ERROR
     (identifier)
     (ERROR)))
+
+==============================
+statement: try
+==============================
+
+try {} catch {}
+try {} finally {}
+try {} catch {} finally {}
+try {} catch [foo] {}
+try {} catch [foo],[bar] {} finally {}
+
+try
+
+{
+
+}
+
+catch
+
+[foo]
+
+,
+
+[bar]
+
+,
+
+[baz]
+
+{
+
+}
+
+------------------------------
+
+(source_file
+  (try_expression
+    (block)
+    (catch_clause
+      (block)))
+  (try_expression
+    (block)
+    (finally_cause
+      (block)))
+  (try_expression
+    (block)
+    (catch_clause
+      (block))
+    (finally_cause
+      (block)))
+  (try_expression
+    (block)
+    (catch_clause
+      (catch_type_list
+        (base_type_literal
+          (identifier)))
+      (block)))
+  (try_expression
+    (block)
+    (catch_clause
+      (catch_type_list
+        (base_type_literal
+          (identifier))
+        (base_type_literal
+          (identifier)))
+      (block))
+    (finally_cause
+      (block)))
+  (try_expression
+    (block)
+    (catch_clause
+      (catch_type_list
+        (base_type_literal
+          (identifier))
+        (base_type_literal
+          (identifier))
+        (base_type_literal
+          (identifier)))
+      (block))))
+
+==============================
+statement: labeled
+==============================
+
+$foo = :outer while (0) {
+    :inner while (1) {
+        break outer
+        continue 'inner'
+    }
+    'foo'
+}
+
+------------------------------
+
+(source_file
+  (assignment_expression
+    (simple_variable
+      (variable_name))
+    (labeled_expression
+      (identifier)
+      (while_expression
+        (integer_literal)
+        (block
+          (labeled_expression
+            (identifier)
+            (while_expression
+              (integer_literal)
+              (block
+                (break_statement
+                  (identifier))
+                (continue_statement
+                  (verbatim_string)))))
+          (verbatim_string))))))
