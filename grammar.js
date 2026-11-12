@@ -311,6 +311,8 @@ export default grammar({
         $.exit_statement,
         $.throw_statement,
         $.return_statement,
+
+        $.trap_statement,
       ),
 
     _expression_or_statement: $ => choice($.expression, $.statement),
@@ -1343,6 +1345,12 @@ export default grammar({
       ),
 
     // TODO: trap
+    trap_statement: $ =>
+      seq(
+        keyword('trap'),
+        optional(seq(repeat(NEW_LINE), $.type_literal)),
+        field('body', $.block),
+      ),
 
     /**
      * Comment

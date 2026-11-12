@@ -589,6 +589,10 @@
         {
           "type": "throw_statement",
           "named": true
+        },
+        {
+          "type": "trap_statement",
+          "named": true
         }
       ]
     }
@@ -1801,6 +1805,10 @@
         {
           "type": "throw_statement",
           "named": true
+        },
+        {
+          "type": "trap_statement",
+          "named": true
         }
       ]
     }
@@ -1880,6 +1888,10 @@
         },
         {
           "type": "throw_statement",
+          "named": true
+        },
+        {
+          "type": "trap_statement",
           "named": true
         }
       ]
@@ -2022,6 +2034,32 @@
       "types": [
         {
           "type": "expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "trap_statement",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "block",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "type_literal",
           "named": true
         }
       ]
@@ -2409,6 +2447,10 @@
   },
   {
     "type": "throw",
+    "named": false
+  },
+  {
+    "type": "trap",
     "named": false
   },
   {

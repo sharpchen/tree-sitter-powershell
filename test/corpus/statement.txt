@@ -508,3 +508,30 @@ $foo = :outer while (0) {
                 (continue_statement
                   (verbatim_string)))))
           (verbatim_string))))))
+
+==============================
+statement: trap
+==============================
+
+trap {}
+trap [foo] {}
+
+trap
+
+[foo]
+
+{}
+
+------------------------------
+
+(source_file
+  (trap_statement
+    (block))
+  (trap_statement
+    (base_type_literal
+      (identifier))
+    (block))
+  (trap_statement
+    (base_type_literal
+      (identifier))
+    (block)))
