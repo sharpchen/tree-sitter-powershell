@@ -1870,16 +1870,6 @@
             "named": true
           }
         ]
-      },
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "keyword",
-            "named": true
-          }
-        ]
       }
     }
   },
@@ -2984,11 +2974,19 @@
     "named": true
   },
   {
+    "type": "begin",
+    "named": false
+  },
+  {
     "type": "break",
     "named": false
   },
   {
     "type": "catch",
+    "named": false
+  },
+  {
+    "type": "clean",
     "named": false
   },
   {
@@ -3008,11 +3006,19 @@
     "named": false
   },
   {
+    "type": "dynamicparam",
+    "named": false
+  },
+  {
     "type": "else",
     "named": false
   },
   {
     "type": "elseif",
+    "named": false
+  },
+  {
+    "type": "end",
     "named": false
   },
   {
@@ -3052,8 +3058,8 @@
     "named": true
   },
   {
-    "type": "keyword",
-    "named": true
+    "type": "process",
+    "named": false
   },
   {
     "type": "real_literal",

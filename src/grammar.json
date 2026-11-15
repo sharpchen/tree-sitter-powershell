@@ -2105,20 +2105,13 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "FIELD",
-              "name": "name",
+              "type": "ALIAS",
               "content": {
-                "type": "ALIAS",
-                "content": {
-                  "type": "TOKEN",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)begin"
-                  }
-                },
-                "named": true,
-                "value": "keyword"
-              }
+                "type": "PATTERN",
+                "value": "(?i)begin"
+              },
+              "named": false,
+              "value": "begin"
             },
             {
               "type": "FIELD",
@@ -2134,20 +2127,13 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "FIELD",
-              "name": "name",
+              "type": "ALIAS",
               "content": {
-                "type": "ALIAS",
-                "content": {
-                  "type": "TOKEN",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)process"
-                  }
-                },
-                "named": true,
-                "value": "keyword"
-              }
+                "type": "PATTERN",
+                "value": "(?i)process"
+              },
+              "named": false,
+              "value": "process"
             },
             {
               "type": "FIELD",
@@ -2163,20 +2149,13 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "FIELD",
-              "name": "name",
+              "type": "ALIAS",
               "content": {
-                "type": "ALIAS",
-                "content": {
-                  "type": "TOKEN",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)end"
-                  }
-                },
-                "named": true,
-                "value": "keyword"
-              }
+                "type": "PATTERN",
+                "value": "(?i)end"
+              },
+              "named": false,
+              "value": "end"
             },
             {
               "type": "FIELD",
@@ -2192,20 +2171,13 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "FIELD",
-              "name": "name",
+              "type": "ALIAS",
               "content": {
-                "type": "ALIAS",
-                "content": {
-                  "type": "TOKEN",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)clean"
-                  }
-                },
-                "named": true,
-                "value": "keyword"
-              }
+                "type": "PATTERN",
+                "value": "(?i)clean"
+              },
+              "named": false,
+              "value": "clean"
             },
             {
               "type": "FIELD",
@@ -2221,20 +2193,13 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "FIELD",
-              "name": "name",
+              "type": "ALIAS",
               "content": {
-                "type": "ALIAS",
-                "content": {
-                  "type": "TOKEN",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)dynamicparam"
-                  }
-                },
-                "named": true,
-                "value": "keyword"
-              }
+                "type": "PATTERN",
+                "value": "(?i)dynamicparam"
+              },
+              "named": false,
+              "value": "dynamicparam"
             },
             {
               "type": "FIELD",

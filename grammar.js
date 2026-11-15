@@ -770,7 +770,7 @@ export default grammar({
         ...['begin', 'process', 'end', 'clean', 'dynamicparam'].map(name => {
           return seq(
             // TODO: flatten name field
-            field('name', alias(token(insensitive(name)), $.keyword)),
+            keyword(name),
             field('body', $.block),
             // trailing terminators are consumed by use-site
           );

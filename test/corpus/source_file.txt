@@ -45,14 +45,10 @@ clean {};
 (source_file
   (param_block)
   (named_block
-    (keyword)
     (block))
   (named_block
-    (keyword)
     (block))
   (named_block
-    (keyword)
     (block))
   (named_block
-    (keyword)
     (block)))
