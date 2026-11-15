@@ -535,3 +535,35 @@ trap
     (base_type_literal
       (identifier))
     (block)))
+
+==============================
+statement: data
+==============================
+
+data var {}
+
+$var = data {}
+
+$var = data -supportedcommand Format-Xml, 'Format-Xml'
+{
+
+}
+
+------------------------------
+
+(source_file
+  (data_expression
+    (variable_name)
+    (block))
+  (assignment_expression
+    (simple_variable
+      (variable_name))
+    (data_expression
+      (block)))
+  (assignment_expression
+    (simple_variable
+      (variable_name))
+    (data_expression
+      (command_name)
+      (verbatim_string)
+      (block))))

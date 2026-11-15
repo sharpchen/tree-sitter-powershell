@@ -24,21 +24,30 @@ const MULTIPLIER_SUFFIXES = ['kb', 'mb', 'gb', 'tb', 'pb'];
 const INTEGER_LITERAL_SUFFIXES = ['y', 'uy', 's', 'us', 'l', 'u', 'ul', 'n'];
 
 // choice(...DOUBLE_QUOTES) generates visible anonymous node
-const DOUBLE_QUOTES = ['"', '\u201C', '\u201D', '\u201E'];
 // regex is not visible at all
-const DOUBLE_QUOTE_REGEX = /["\u201C\u201D\u201E]/;
+const DOUBLE_QUOTES = ['"', '\u201C', '\u201D', '\u201E'];
 
 const SINGLE_QUOTES = ["'", '\u2018', '\u2019', '\u201A', '\u201B'];
-const SINGLE_QUOTE_REGEX = /['\u2018\u2019\u201A\u201B]/;
 
 const DASHES = ['-', '\u2013', '\u2014', '\u2015'];
-const DASH_REGEX = /[-\u2013\u2014\u2015]/;
 
 // see: https://learn.microsoft.com/en-us/powershell/scripting/lang-spec/chapter-15?view=powershell-7.6#b13-white-space
 const WHITESPACE_TEMPLATE = String.raw`\p{Zs}\p{Zl}\p{Zp}\u0009\u000B\u000C`;
 const WHITESPACE_REGEX = new RegExp(`[${WHITESPACE_TEMPLATE}]`, 'u');
 
 const NEW_LINE = /(\r?\n|\r)/;
+
+// this additionally excludes # and @, which differs from official spec
+// also includes $ because it's sometimes a valid command start, e.g. $, $%
+const COMMAND_TOKEN_STARTER_CHAR = new RegExp(
+  `[^#@{}();,|&\u0060${DOUBLE_QUOTES.join('')}${SINGLE_QUOTES.join('')}${WHITESPACE_TEMPLATE}\r\n]`,
+  'u',
+);
+
+const GENERIC_TOKEN_CHAR = new RegExp(
+  `[^{}();,|&$\u0060${DOUBLE_QUOTES.join('')}${SINGLE_QUOTES.join('')}${WHITESPACE_TEMPLATE}\r\n]`,
+  'u',
+);
 
 // oxfmt-ignore
 /** @type {string[]} */
@@ -302,6 +311,8 @@ export default grammar({
         $.switch_expression,
         $.try_expression,
         $.labeled_expression,
+
+        $.data_expression,
       ),
 
     statement: $ =>
@@ -446,7 +457,7 @@ export default grammar({
         '$?',
         '$^',
         seq(
-          choice('$', '@'),
+          choice('$', '@'), // FIXME: @foo can't appear alone as an expression
           optional(
             choice(
               field('scope', $.variable_scope),
@@ -1222,6 +1233,8 @@ export default grammar({
         ')',
       ),
 
+    // TODO: regex is invisible in tree, use alias as flag/parameter or something
+    // should be done after command rule is finished
     _switch_file: $ =>
       seq(
         token(widen_dash('-file')),
@@ -1229,6 +1242,8 @@ export default grammar({
         choice($.expression, $.identifier), // TODO: see spec
       ),
 
+    // TODO: regex is invisible in tree, use alias as flag/parameter or something
+    // should be done after command rule is finished
     _switch_common_flag: $ =>
       choice(
         ...['-regex', '-wildcard', '-exact'].map(p => {
@@ -1350,6 +1365,104 @@ export default grammar({
         keyword('trap'),
         optional(seq(repeat(NEW_LINE), $.type_literal)),
         field('body', $.block),
+      ),
+
+    // everything is literal except escaped_character
+    _double_quote_command_token_part: $ =>
+      seq(
+        repeat(
+          choice(
+            new RegExp(`[^\u0060${DOUBLE_QUOTES.join('')}]`),
+            $.escaped_character,
+            alias(
+              token(
+                new RegExp(
+                  `[${DOUBLE_QUOTES.join('')}][${DOUBLE_QUOTES.join('')}]`,
+                ),
+              ),
+              $.escaped_character,
+            ), // escaped "
+          ),
+        ),
+        choice(...DOUBLE_QUOTES),
+      ),
+
+    // everything is literal except escaped single quote
+    _single_quote_command_token_part: $ =>
+      seq(
+        repeat(
+          choice(
+            new RegExp(`[^${SINGLE_QUOTES.join('')}]`),
+            alias(
+              token(
+                new RegExp(
+                  `[${SINGLE_QUOTES.join('')}][${SINGLE_QUOTES.join('')}]`,
+                ),
+              ),
+              $.escaped_character,
+            ), // escaped '
+          ),
+        ),
+        choice(...SINGLE_QUOTES),
+      ),
+
+    // TODO: we need a "concatenation" rule just like bash grammar
+    // then we should be able to get rid of the immediate thing
+    // command name with no invocation operator, e.g
+    // ec'ho' foo
+    // ec"`ho" foo
+    // ec`ho foo
+    // `write-output hi
+    command_name: $ =>
+      seq(
+        // must start with one generic token char
+        choice(COMMAND_TOKEN_STARTER_CHAR, $.escaped_character),
+        repeat(
+          choice(
+            GENERIC_TOKEN_CHAR,
+            $.escaped_character,
+            alias(
+              seq(
+                token.immediate(choice(...DOUBLE_QUOTES)),
+                $._double_quote_command_token_part,
+              ),
+              $.expandable_string,
+            ),
+            alias(
+              seq(
+                token.immediate(choice(...SINGLE_QUOTES)),
+                $._single_quote_command_token_part,
+              ),
+              $.verbatim_string,
+            ),
+          ),
+        ),
+      ),
+
+    // generic_token for bare argument etc.
+    // echo foo"bar"
+    // echo foo"$bar"
+    // echo foo$bar
+    generic_token: $ =>
+      seq(
+        choice(GENERIC_TOKEN_CHAR, $.variable),
+        repeat(choice(GENERIC_TOKEN_CHAR, $.variable, $._string_literal)),
+      ),
+
+    data_expression: $ =>
+      seq(
+        keyword('data'),
+        optional(seq(repeat(NEW_LINE), alias($.identifier, $.variable_name))),
+        optional(
+          seq(
+            repeat(NEW_LINE),
+            // TODO: this regex is invisible in tree, use alias as flag/parameter or something
+            // should be done after command rule is finished
+            token(widen_dash('-SupportedCommand')),
+            comma_sep1(choice($.command_name, $._string_literal)),
+          ),
+        ),
+        $.block,
       ),
 
     /**
