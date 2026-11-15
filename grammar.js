@@ -7,18 +7,21 @@
 /// <reference types="tree-sitter-cli/dsl" />
 // @ts-check
 
+// NOTE: variable name convention
+// _U: the pattern string requires 'u' flag
+// _SET: the pattern string is a standalone character class
+// _RE: it's a RegExp, variable without _RE suffix is a pattern string
+
 // see: https://learn.microsoft.com/en-us/powershell/scripting/lang-spec/chapter-15?view=powershell-7.6#b110-simple-names
 // for bare tokens like unquoted strings
-const SIMPLE_NAME_FIRST_CHAR = String.raw`[\p{L}_]`;
-const SIMPLE_NAME_PATTERN = new RegExp(
-  `${SIMPLE_NAME_FIRST_CHAR}[\\p{L}\\p{Nd}_]*`,
+const SIMPLE_NAME_FIRST_CHAR_U_SET = String.raw`[\p{L}_]`;
+const SIMPLE_NAME_PATTERN_U_RE = new RegExp(
+  `${SIMPLE_NAME_FIRST_CHAR_U_SET}[\\p{L}\\p{Nd}_]*`,
   'u',
 );
-const VARIABLE_NAME_REGEX = /[\p{L}\p{Nd}_?]+/u;
 
-// first char of command parameter, e.g. -?
-const firstCommandParameterCharPattern = '[\\p{L}\\p{Nd}_?]';
-const restCommandParameterCharPattern = '';
+const VARIABLE_NAME_CHAR_U = String.raw`\p{L}\p{Nd}_?`;
+const VARIABLE_NAME_U_RE = /[\p{L}\p{Nd}_?]+/u;
 
 const MULTIPLIER_SUFFIXES = ['kb', 'mb', 'gb', 'tb', 'pb'];
 const INTEGER_LITERAL_SUFFIXES = ['y', 'uy', 's', 'us', 'l', 'u', 'ul', 'n'];
@@ -32,22 +35,81 @@ const SINGLE_QUOTES = ["'", '\u2018', '\u2019', '\u201A', '\u201B'];
 const DASHES = ['-', '\u2013', '\u2014', '\u2015'];
 
 // see: https://learn.microsoft.com/en-us/powershell/scripting/lang-spec/chapter-15?view=powershell-7.6#b13-white-space
-const WHITESPACE_TEMPLATE = String.raw`\p{Zs}\p{Zl}\p{Zp}\u0009\u000B\u000C`;
-const WHITESPACE_REGEX = new RegExp(`[${WHITESPACE_TEMPLATE}]`, 'u');
+const WHITESPACE_U = String.raw`\p{Zs}\p{Zl}\p{Zp}\u0009\u000B\u000C`;
+const WHITESPACE_U_SET_RE = new RegExp(`[${WHITESPACE_U}]`, 'u');
+
+const FIRST_COMMAND_PARAMETER_CHAR_U_SET = String.raw`[\p{L}\p{Nd}_?]`;
+const COMMAND_PARAMETER_CHAR_U_SET = String.raw`[^{}();,|&.\[${WHITESPACE_U}:\r\n]`;
 
 const NEW_LINE = /(\r?\n|\r)/;
 
-// this additionally excludes # and @, which differs from official spec
-// also includes $ because it's sometimes a valid command start, e.g. $, $%
-const COMMAND_TOKEN_STARTER_CHAR = new RegExp(
-  `[^#@{}();,|&\u0060${DOUBLE_QUOTES.join('')}${SINGLE_QUOTES.join('')}${WHITESPACE_TEMPLATE}\r\n]`,
+// TODO: need to confirm its real set from source code
+// see: generic-token-char
+const GENERIC_TOKEN_CHAR_EXCLUDED_U = `{}();,|&$\u0060${DOUBLE_QUOTES.join('')}${SINGLE_QUOTES.join('')}${WHITESPACE_U}\r\n`;
+const GENERIC_TOKEN_CHAR_U_SET_RE = new RegExp(
+  `[^${GENERIC_TOKEN_CHAR_EXCLUDED_U}]`,
   'u',
 );
 
-const GENERIC_TOKEN_CHAR = new RegExp(
-  `[^{}();,|&$\u0060${DOUBLE_QUOTES.join('')}${SINGLE_QUOTES.join('')}${WHITESPACE_TEMPLATE}\r\n]`,
+// this additionally excludes #, @ and [, which differs from official spec
+// $ is handled separately by make_argument_generic_token, because not every
+// $-prefixed word is a command name (e.g. $foo is a variable).
+const COMMAND_TOKEN_STARTER_CHAR_U_SET_RE = new RegExp(
+  `[^#@\\[${GENERIC_TOKEN_CHAR_EXCLUDED_U}]`,
   'u',
 );
+
+// when token starts with $ but not a valid variable
+// it's interpreted as generic_token
+const VARIABLE_LIKE_GENERIC_TOKEN_RE = new RegExp(
+  `\\$[^${VARIABLE_NAME_CHAR_U}${GENERIC_TOKEN_CHAR_EXCLUDED_U}$^({]+`,
+  'u',
+);
+
+/**
+ * helper method to construct a shared pattern of generic_token for command arguments
+ * @param {Record<string, SymbolRule<string>>} $
+ * @param {{allow_bare_dollar: boolean}} [opts]
+ * @returns {AliasRule}
+ */
+function make_argument_generic_token($, opts) {
+  opts = opts ?? { allow_bare_dollar: true };
+
+  return alias(
+    choice(
+      // no $ allowed, otherwise $foo in `echo $foo$bar` is not parsed as variable
+      new RegExp(`${GENERIC_TOKEN_CHAR_U_SET_RE.source}+`, 'u'),
+      VARIABLE_LIKE_GENERIC_TOKEN_RE,
+      // standalone $ is only valid where no variable branch competes
+      ...(opts.allow_bare_dollar ? [$._bare_dollar_generic_token_extern] : []),
+    ),
+    $.generic_token,
+  );
+}
+
+/**
+ * generic_token form valid at the start of a command name
+ * @param {Record<string, SymbolRule<string>>} $
+ * @returns {AliasRule}
+ */
+function make_command_name_generic_token($) {
+  return alias(
+    choice(
+      token(
+        prec(
+          -1,
+          new RegExp(
+            `${COMMAND_TOKEN_STARTER_CHAR_U_SET_RE.source}${GENERIC_TOKEN_CHAR_U_SET_RE.source}*`,
+            'u',
+          ),
+        ),
+      ),
+      VARIABLE_LIKE_GENERIC_TOKEN_RE,
+      $._bare_dollar_generic_token_extern,
+    ),
+    $.generic_token,
+  );
+}
 
 // oxfmt-ignore
 /** @type {string[]} */
@@ -205,12 +267,15 @@ export default grammar({
   name: 'powershell',
 
   // see: https://learn.microsoft.com/en-us/powershell/scripting/lang-spec/chapter-15?view=powershell-7.6#b13-white-space
-  extras: $ => [WHITESPACE_REGEX, /\u0060\r?\n/],
+  extras: $ => [WHITESPACE_U_SET_RE, /\u0060\r?\n/],
 
   externals: $ => [
     $._dollar_left_brace_adjacent_extern,
     $.variable_namespace,
     $.variable_scope,
+    $._concat,
+    $._bare_dollar_generic_token_extern,
+    $.label,
   ],
 
   conflicts: $ => [
@@ -224,6 +289,7 @@ export default grammar({
     [$.expression, $._location_value_expression, $._indexable_expr],
     [$.if_expression],
     [$.try_expression],
+    // [$.labeled_expression, $.command_name],
   ],
 
   supertypes: $ => [$.type_literal, $.expression, $.literal, $.variable],
@@ -249,7 +315,7 @@ export default grammar({
     // see: https://learn.microsoft.com/en-us/powershell/scripting/lang-spec/chapter-15?view=powershell-7.6#b11-line-terminators
     _terminator: $ => choice(NEW_LINE, ';'),
 
-    identifier: $ => SIMPLE_NAME_PATTERN,
+    identifier: $ => SIMPLE_NAME_PATTERN_U_RE,
 
     literal: $ => choice($.integer_literal, $.real_literal, $._string_literal),
 
@@ -313,6 +379,8 @@ export default grammar({
         $.labeled_expression,
 
         $.data_expression,
+
+        $.command,
       ),
 
     statement: $ =>
@@ -451,6 +519,12 @@ export default grammar({
         ),
       ),
 
+    // FIXME: dollar must be adjacent to variable name
+    // if fixed, add test for "echo $ bar" which should produce two arguments
+    // FIXME: add $_, don't forget to add it in scanner.c
+    // somehow VARIABLE_NAME_U_RE doesn't match _, that's strange
+    // FIXME: should support $local:$ etc.
+    // NOTE: $local:$ and $local:^ aren't valid
     simple_variable: $ =>
       choice(
         '$$',
@@ -464,7 +538,7 @@ export default grammar({
               field('namespace', $.variable_namespace),
             ),
           ),
-          field('name', alias(VARIABLE_NAME_REGEX, $.variable_name)),
+          field('name', alias(VARIABLE_NAME_U_RE, $.variable_name)),
         ),
       ),
 
@@ -566,7 +640,7 @@ export default grammar({
                 // otherwise a newline + space is allowed right before the
                 // closing mark
                 new RegExp(
-                  `${NEW_LINE.source}[^${WHITESPACE_TEMPLATE}${SINGLE_QUOTES.join('')}]`,
+                  `${NEW_LINE.source}[^${WHITESPACE_U}${SINGLE_QUOTES.join('')}]`,
                   'u',
                 ),
                 new RegExp(`${NEW_LINE.source}[${SINGLE_QUOTES.join('')}][^@]`),
@@ -586,6 +660,12 @@ export default grammar({
     /**
      * Expressions
      */
+
+    // TODO: support cast_expression as location_value
+    // TODO: ([string]$foo, $bar) = 1,2 is also valid
+    // HENCE a list of lvalue is valid lvalue
+    // (([string]$foo, $bar)) = 1,2 is also valid, so it should be a
+    // parenthesized_expression of location_value, recursively
 
     // expressions can only appear on left side of assignment operator
     _location_value_expression: $ =>
@@ -923,6 +1003,7 @@ export default grammar({
         ),
       ),
 
+    // FIXME: [int],1 is not a cast_expression but array_literal
     cast_expression: $ =>
       prec(
         PREC.CAST,
@@ -1005,12 +1086,13 @@ export default grammar({
               // @ts-ignore
               ['++', '--'].includes(operator)
                 ? $._location_value_expression
-                : $.expression,
+                : $.expression, // FIXME: can't be command
             ),
           );
         }),
       ),
 
+    // FIXME: can't use command as operand
     binary_expression: $ => {
       const choices = [
         ...[
@@ -1353,8 +1435,10 @@ export default grammar({
     labeled_expression: $ =>
       seq(
         // TODO: : should be adjacent to label name
-        ':',
-        field('label', $.identifier),
+        // TODO: need to confirm the pattern of label from source code
+        // can't continue working on it because we need to generate char set
+        // from parser.c
+        field('label', $.label), // :foo
         repeat(NEW_LINE),
         field(
           'body',
@@ -1376,9 +1460,165 @@ export default grammar({
         field('body', $.block),
       ),
 
-    // everything is literal except escaped_character
-    _double_quote_command_token_part: $ =>
+    data_expression: $ =>
       seq(
+        keyword('data'),
+        optional(seq(repeat(NEW_LINE), alias($.identifier, $.variable_name))),
+        optional(
+          seq(
+            repeat(NEW_LINE),
+            // TODO: this regex is invisible in tree, use alias as flag/parameter or something
+            // should be done after command rule is finished
+            token(widen_dash('-SupportedCommand')),
+            comma_sep1(choice($.command_name, $._string_literal)),
+          ),
+        ),
+        $.block,
+      ),
+
+    /**
+     * Command
+     */
+
+    // TODO: echo $foo"foo">foo.txt
+    // immediate > after concatenation is interpreted as literal
+
+    // only escaped_character and quoted string can be concatenated
+    // e.g. ec"ho" hi
+    // e.g. `write-"output" hi
+    _command_name_concatenation: $ =>
+      seq(
+        choice(make_command_name_generic_token($), $.escaped_character),
+        repeat1(
+          seq(
+            $._concat,
+            choice(
+              make_argument_generic_token($),
+              $.escaped_character,
+              alias($._double_quote_command_name_token, $.expandable_string),
+              alias($._single_quote_command_name_token, $.verbatim_string),
+              // NOTE: variable and sub_expression are not expanded in command name concatenation
+              // hence we use regex to get a flat node
+              alias(/\$\{[^}\u0060]+}/, $.generic_token), // braced variable
+              // simple variable
+              alias(
+                choice(
+                  new RegExp(`\\$${VARIABLE_NAME_U_RE.source}`, 'u'),
+                  /\$(\^|\$|\?)/, // preserved variable names
+                ),
+                $.generic_token,
+              ),
+              // .*? somehow not working, this is a workaround
+              // not accurate because nested () would produce error
+              // but it's good for now, it's super rare
+              alias(/\$\([^()\r\n]*\)/, $.generic_token),
+            ),
+          ),
+        ),
+      ),
+
+    /**
+     * echo $(1)foo # two args
+     * echo $#$foo # concat, generic_token + variable
+     * echo $^$foo # concat, variable + variable
+     * echo $ # generic_token
+     * echo foo$#bar # generic_token
+     * echo ${ # continues
+     * echo $( # continues
+     * echo $) # error
+     * echo $} # error
+     */
+    // What's special is the $
+    // When $ appears in the concatenation
+    // it might be a variable or generic_token.
+    // A simple regex starter+repeat can't handle this well,
+    // because a valid variable can be recognized as generic_token.
+    // If we exclude $ in the char set,
+    // it would fail to match non-variable generic_token like $#
+    // Bare $ is handled by _command_argument_value instead. If it were
+    // allowed here, the shared $ terminal and the zero-width _concat token
+    // would make $foo and $foo$bar parse as generic concatenations.
+    _command_argument_concatenation: $ => {
+      return seq(
+        choice(make_argument_generic_token($), $.variable, $.escaped_character),
+        repeat1(
+          seq(
+            $._concat,
+            choice(
+              make_argument_generic_token($),
+              $.escaped_character,
+              $.expandable_string,
+              $.verbatim_string,
+              $.sub_expression,
+              $.variable,
+            ),
+          ),
+        ),
+      );
+    },
+
+    command_parameter: $ =>
+      seq(
+        token(
+          prec(
+            1,
+            new RegExp(
+              `[${DASHES.join('')}]${FIRST_COMMAND_PARAMETER_CHAR_U_SET}${COMMAND_PARAMETER_CHAR_U_SET}*`,
+              'u',
+            ),
+          ),
+        ),
+        // -Verbose:$false
+        optional(
+          seq(token.immediate(':'), field('value', $._command_argument_value)),
+        ),
+      ),
+
+    // TODO: support array literal(with generic_token element allowed)
+    // what can appear as command argument
+    // FIXME: comma-separated array doesn't require brace here
+    // hence it's not really a binary_expression, we need to refactor it
+    // to a flattened "comma_expression"
+    // but also NOTE that command argument can have a command-separated list
+    // of generic_tokens, and hybrid with other expressions, this needs to be
+    // figured out in source code
+    _command_argument_value: $ =>
+      choice(
+        make_argument_generic_token($),
+        // The external token is not yet valid before command_name reduces, so
+        // keep the ordinary $ terminal available for the first argument.
+        alias('$', $.generic_token),
+        alias($._command_argument_concatenation, $.concatenation),
+        $.literal,
+        $.variable,
+        // every expression with operands as command argument should be braced
+        $.sub_expression,
+        $.array_expression,
+        $.parenthesized_expression,
+        $.scriptblock_expression,
+        $.hashtable_literal_expression,
+      ),
+
+    command: $ =>
+      prec.left(
+        seq(
+          field('name', $.command_name),
+          repeat(
+            choice(
+              // value only
+              field('argument', $._command_argument_value),
+              // -parameter:value
+              // note that in "-foo bar" bar is not associated with -foo
+              seq(field('parameter', $.command_parameter)),
+            ),
+          ),
+        ),
+      ),
+
+    // everything is literal except escaped_character
+    _double_quote_command_name_token: $ =>
+      seq(
+        choice(...DOUBLE_QUOTES),
         repeat(
           choice(
             new RegExp(`[^\u0060${DOUBLE_QUOTES.join('')}]`),
@@ -1397,8 +1637,9 @@ export default grammar({
       ),
 
     // everything is literal except escaped single quote
-    _single_quote_command_token_part: $ =>
+    _single_quote_command_name_token: $ =>
       seq(
+        choice(...SINGLE_QUOTES),
         repeat(
           choice(
             new RegExp(`[^${SINGLE_QUOTES.join('')}]`),
@@ -1415,63 +1656,16 @@ export default grammar({
         choice(...SINGLE_QUOTES),
       ),
 
-    // TODO: we need a "concatenation" rule just like bash grammar
-    // then we should be able to get rid of the immediate thing
+    // FIXME: $, $# should be generic_token
     // command name with no invocation operator, e.g
     // ec'ho' foo
     // ec"`ho" foo
     // ec`ho foo
     // `write-output hi
     command_name: $ =>
-      seq(
-        // must start with one generic token char
-        choice(COMMAND_TOKEN_STARTER_CHAR, $.escaped_character),
-        repeat(
-          choice(
-            GENERIC_TOKEN_CHAR,
-            $.escaped_character,
-            alias(
-              seq(
-                token.immediate(choice(...DOUBLE_QUOTES)),
-                $._double_quote_command_token_part,
-              ),
-              $.expandable_string,
-            ),
-            alias(
-              seq(
-                token.immediate(choice(...SINGLE_QUOTES)),
-                $._single_quote_command_token_part,
-              ),
-              $.verbatim_string,
-            ),
-          ),
-        ),
-      ),
-
-    // generic_token for bare argument etc.
-    // echo foo"bar"
-    // echo foo"$bar"
-    // echo foo$bar
-    generic_token: $ =>
-      seq(
-        choice(GENERIC_TOKEN_CHAR, $.variable),
-        repeat(choice(GENERIC_TOKEN_CHAR, $.variable, $._string_literal)),
-      ),
-
-    data_expression: $ =>
-      seq(
-        keyword('data'),
-        optional(seq(repeat(NEW_LINE), alias($.identifier, $.variable_name))),
-        optional(
-          seq(
-            repeat(NEW_LINE),
-            // TODO: this regex is invisible in tree, use alias as flag/parameter or something
-            // should be done after command rule is finished
-            token(widen_dash('-SupportedCommand')),
-            comma_sep1(choice($.command_name, $._string_literal)),
-          ),
-        ),
-        $.block,
+      choice(
+        alias($._command_name_concatenation, $.concatenation),
+        make_command_name_generic_token($),
       ),
 
     /**

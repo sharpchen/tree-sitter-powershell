@@ -3,8 +3,6 @@
 #ifndef TREE_SITTER_POWERSHELL_VARIABLE_NAME_CHARS_H_
 #define TREE_SITTER_POWERSHELL_VARIABLE_NAME_CHARS_H_
 
-// Generated from the character ranges emitted by tree-sitter for
-// VARIABLE_NAME_REGEX /[\p{L}\p{Nd}_?]+/u.
 static const TSCharacterRange VARIABLE_NAME_CHARACTER_SET[] = {
     {'0', '9'},
     {'?', '?'},

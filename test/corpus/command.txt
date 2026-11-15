@@ -1,0 +1,212 @@
+==============================
+command
+==============================
+
+write-host foo bar
+write-host {} @{}
+
+$ $ $ $
+
+echo --
+
+------------------------------
+
+(source_file
+  (command
+    (command_name
+      (generic_token))
+    (generic_token)
+    (generic_token))
+  (command
+    (command_name
+      (generic_token))
+    (scriptblock_expression)
+    (hashtable_literal_expression))
+  (command
+    (command_name
+      (generic_token))
+    (generic_token)
+    (generic_token)
+    (generic_token))
+  (command
+    (command_name
+      (generic_token))
+    (generic_token)))
+
+==============================
+command: command name concat
+==============================
+
+`write-"h`ost"${foo}$foo$(1)
+
+`write${foo}$(1)-"h`ost"
+
+`write-"h`ost" $foo$("bar")
+
+write-"$("host")"
+
+$
+
+$#
+
+------------------------------
+
+(source_file
+  (command
+    (command_name
+      (concatenation
+        (escaped_character)
+        (generic_token)
+        (expandable_string
+          (escaped_character))
+        (generic_token)
+        (generic_token)
+        (generic_token))))
+  (command
+    (command_name
+      (concatenation
+        (escaped_character)
+        (generic_token)
+        (generic_token)
+        (generic_token)
+        (generic_token)
+        (expandable_string
+          (escaped_character)))))
+  (command
+    (command_name
+      (concatenation
+        (escaped_character)
+        (generic_token)
+        (expandable_string
+          (escaped_character))))
+    (concatenation
+      (simple_variable
+        (variable_name))
+      (sub_expression
+        (expandable_string))))
+  (command
+    (command_name
+      (concatenation
+        (generic_token)
+        (expandable_string)
+        (generic_token)
+        (expandable_string))))
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token))))
+
+==============================
+command: argument concat
+==============================
+
+write-host foo'foo'
+write-host foo$foo$(1)
+write-host $foo"bar"
+write-host $#$$foo$bar
+
+------------------------------
+
+(source_file
+  (command
+    (command_name
+      (generic_token))
+    (concatenation
+      (generic_token)
+      (verbatim_string)))
+  (command
+    (command_name
+      (generic_token))
+    (concatenation
+      (generic_token)
+      (simple_variable
+        (variable_name))
+      (sub_expression
+        (integer_literal))))
+  (command
+    (command_name
+      (generic_token))
+    (concatenation
+      (simple_variable
+        (variable_name))
+      (expandable_string)))
+  (command
+    (command_name
+      (generic_token))
+    (concatenation
+      (generic_token)
+      (simple_variable)
+      (generic_token)
+      (simple_variable
+        (variable_name)))))
+
+==============================
+command: parameter
+==============================
+
+write-host -verbose
+write-host -verbose $false
+write-host -verbose: $false
+
+------------------------------
+
+(source_file
+  (command
+    name: (command_name
+      (generic_token))
+    parameter: (command_parameter))
+  (command
+    name: (command_name
+      (generic_token))
+    parameter: (command_parameter)
+    argument: (simple_variable
+      name: (variable_name)))
+  (command
+    name: (command_name
+      (generic_token))
+    parameter: (command_parameter
+      value: (simple_variable
+        name: (variable_name)))))
+
+==============================
+command: dollar-prefixed arguments
+==============================
+
+echo $
+echo $#
+echo $foo
+echo $foo$bar
+echo foo$
+
+------------------------------
+
+(source_file
+  (command
+    name: (command_name
+      (generic_token))
+    argument: (generic_token))
+  (command
+    name: (command_name
+      (generic_token))
+    argument: (generic_token))
+  (command
+    name: (command_name
+      (generic_token))
+    argument: (simple_variable
+      name: (variable_name)))
+  (command
+    name: (command_name
+      (generic_token))
+    argument: (concatenation
+      (simple_variable
+        name: (variable_name))
+      (simple_variable
+        name: (variable_name))))
+  (command
+    name: (command_name
+      (generic_token))
+    argument: (concatenation
+      (generic_token)
+      (generic_token))))

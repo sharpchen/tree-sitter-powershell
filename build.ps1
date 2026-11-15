@@ -10,7 +10,7 @@ begin {
 
 end {
     tree-sitter generate
-    ./scripts/generate-variable-name-chars.ps1
+    ./scripts/gen.ps1
 
     if ($wasm) {
         tree-sitter build --wasm

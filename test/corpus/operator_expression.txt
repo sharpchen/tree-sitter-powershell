@@ -93,8 +93,9 @@ assignment - non location value
 ------------------------------
 
 (source_file
-  (integer_literal)
-  (ERROR))
+  (ERROR
+    (integer_literal))
+  (integer_literal))
 
 ==============================
 binary
@@ -393,16 +394,16 @@ $local:foo? [$idx]
     (variable_scope)
     (variable_name))
   (ERROR
-    (base_type_literal
-      (ERROR)
-      (identifier)))
-  (ERROR
-    (simple_variable
-      (variable_scope)
-      (variable_name)))
-  (simple_variable
-    (variable_name))
-  (ERROR))
+    (cast_expression
+      (base_type_literal
+        (ERROR)
+        (identifier))
+      (ERROR
+        (simple_variable
+          (variable_scope)
+          (variable_name)))
+      (simple_variable
+        (variable_name)))))
 
 ==============================
 conditional access - line continuation
@@ -472,10 +473,12 @@ element access - error
 
 (source_file
   (integer_literal)
-  (ERROR)
+  (ERROR
+    (generic_token))
   (type_accelerator_literal
     (type_accelerator_identifier))
-  (ERROR))
+  (ERROR
+    (generic_token)))
 
 ==============================
 access expression - mixed

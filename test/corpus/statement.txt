@@ -494,12 +494,12 @@ $foo = :outer while (0) {
     (simple_variable
       (variable_name))
     (labeled_expression
-      (identifier)
+      (label)
       (while_expression
         (integer_literal)
         (block
           (labeled_expression
-            (identifier)
+            (label)
             (while_expression
               (integer_literal)
               (block
@@ -564,6 +564,7 @@ $var = data -supportedcommand Format-Xml, 'Format-Xml'
     (simple_variable
       (variable_name))
     (data_expression
-      (command_name)
+      (command_name
+        (generic_token))
       (verbatim_string)
       (block))))

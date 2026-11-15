@@ -20,6 +20,10 @@
         "named": true
       },
       {
+        "type": "command",
+        "named": true
+      },
+      {
         "type": "conditional_access_expression",
         "named": true
       },
@@ -1021,12 +1025,147 @@
     }
   },
   {
+    "type": "command",
+    "named": true,
+    "fields": {
+      "argument": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "array_expression",
+            "named": true
+          },
+          {
+            "type": "concatenation",
+            "named": true
+          },
+          {
+            "type": "generic_token",
+            "named": true
+          },
+          {
+            "type": "hashtable_literal_expression",
+            "named": true
+          },
+          {
+            "type": "literal",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "scriptblock_expression",
+            "named": true
+          },
+          {
+            "type": "sub_expression",
+            "named": true
+          },
+          {
+            "type": "variable",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "command_name",
+            "named": true
+          }
+        ]
+      },
+      "parameter": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "command_parameter",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "command_name",
     "named": true,
     "fields": {},
     "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "concatenation",
+          "named": true
+        },
+        {
+          "type": "generic_token",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "command_parameter",
+    "named": true,
+    "fields": {
+      "value": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "array_expression",
+            "named": true
+          },
+          {
+            "type": "concatenation",
+            "named": true
+          },
+          {
+            "type": "generic_token",
+            "named": true
+          },
+          {
+            "type": "hashtable_literal_expression",
+            "named": true
+          },
+          {
+            "type": "literal",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "scriptblock_expression",
+            "named": true
+          },
+          {
+            "type": "sub_expression",
+            "named": true
+          },
+          {
+            "type": "variable",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "concatenation",
+    "named": true,
+    "fields": {},
+    "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "escaped_character",
@@ -1034,6 +1173,18 @@
         },
         {
           "type": "expandable_string",
+          "named": true
+        },
+        {
+          "type": "generic_token",
+          "named": true
+        },
+        {
+          "type": "sub_expression",
+          "named": true
+        },
+        {
+          "type": "variable",
           "named": true
         },
         {
@@ -1694,7 +1845,7 @@
         "required": true,
         "types": [
           {
-            "type": "identifier",
+            "type": "label",
             "named": true
           }
         ]
@@ -3042,6 +3193,10 @@
     "named": false
   },
   {
+    "type": "generic_token",
+    "named": true
+  },
+  {
     "type": "identifier",
     "named": true
   },
@@ -3055,6 +3210,10 @@
   },
   {
     "type": "integer_literal",
+    "named": true
+  },
+  {
+    "type": "label",
     "named": true
   },
   {
