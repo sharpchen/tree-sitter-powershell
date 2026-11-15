@@ -345,6 +345,7 @@ export default grammar({
     integer_literal: $ => {
       const suffix = INTEGER_LITERAL_SUFFIXES.map(insensitive);
       const multiplier = MULTIPLIER_SUFFIXES.map(insensitive);
+      // TODO: widen dash
       const exponent = /[eE][+-]?[0-9]+/;
       const digits = /[0-9]+/;
 
@@ -369,6 +370,7 @@ export default grammar({
 
     real_literal: $ => {
       const suffix = /[dD]/;
+      // TODO: widen dash
       const exponent = /[eE][+-]?[0-9]+/;
       const digits = /[0-9]+/;
       const multiplier = MULTIPLIER_SUFFIXES.map(insensitive);
@@ -610,7 +612,8 @@ export default grammar({
       choice(
         '=',
         '+=',
-        token(widen_dash('-=', { insensitive: false })),
+        // regex is invisible in tree, use alias to visualize
+        alias(token(widen_dash('-=', { insensitive: false })), '-='),
         '*=',
         '/=',
         '%=',
@@ -959,7 +962,9 @@ export default grammar({
                 // @ts-ignore
                 operator.includes('-')
                   ? // @ts-ignore
-                    token(widen_dash(operator, { insensitive: false }))
+                    // oxfmt-ignore
+                    // regex is invisible in tree, use alias to visualize
+                    alias(token(widen_dash(operator, { insensitive: false })), operator)
                   : operator,
               ),
             ),
@@ -994,7 +999,8 @@ export default grammar({
                 // @ts-ignore
                 operator.includes('-')
                   ? // @ts-ignore
-                    token(widen_dash(operator))
+                    // regex is invisible in tree, use alias to visualize
+                    alias(token(widen_dash(operator)), operator)
                   : operator,
               ),
               optional(NEW_LINE), // new line continues line
@@ -1043,7 +1049,8 @@ export default grammar({
                 // @ts-ignore
                 operator.includes('-')
                   ? // @ts-ignore
-                    token(widen_dash(operator))
+                    // regex is invisible in tree, use alias to visualize
+                    alias(token(widen_dash(operator)), operator)
                   : operator,
               ),
               optional(NEW_LINE),
@@ -1062,7 +1069,11 @@ export default grammar({
             PREC.COMPARISON,
             seq(
               field('left', $.expression),
-              field('operator', token(widen_dash(operator))),
+              field(
+                'operator',
+                // regex is invisible in tree, use alias to visualize
+                alias(token(widen_dash(operator)), operator),
+              ),
               optional(NEW_LINE), // new line continues line
               field('right', $.expression),
             ),

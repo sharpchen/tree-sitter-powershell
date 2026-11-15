@@ -1302,11 +1302,16 @@
           "value": "+="
         },
         {
-          "type": "TOKEN",
+          "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "[-–—―]="
-          }
+            "type": "TOKEN",
+            "content": {
+              "type": "PATTERN",
+              "value": "[-–—―]="
+            }
+          },
+          "named": false,
+          "value": "-="
         },
         {
           "type": "STRING",
@@ -2973,11 +2978,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "[-–—―][-–—―]"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[-–—―][-–—―]"
+                    }
+                  },
+                  "named": false,
+                  "value": "--"
                 }
               }
             ]
@@ -3019,11 +3029,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]not"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]not"
+                    }
+                  },
+                  "named": false,
+                  "value": "-not"
                 }
               },
               {
@@ -3055,11 +3070,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]bnot"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]bnot"
+                    }
+                  },
+                  "named": false,
+                  "value": "-bnot"
                 }
               },
               {
@@ -3091,11 +3111,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]"
+                    }
+                  },
+                  "named": false,
+                  "value": "-"
                 }
               },
               {
@@ -3160,11 +3185,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―][-–—―]"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―][-–—―]"
+                    }
+                  },
+                  "named": false,
+                  "value": "--"
                 }
               },
               {
@@ -3229,11 +3259,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]join"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]join"
+                    }
+                  },
+                  "named": false,
+                  "value": "-join"
                 }
               },
               {
@@ -3265,11 +3300,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]split"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]split"
+                    }
+                  },
+                  "named": false,
+                  "value": "-split"
                 }
               },
               {
@@ -3301,11 +3341,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]isplit"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]isplit"
+                    }
+                  },
+                  "named": false,
+                  "value": "-isplit"
                 }
               },
               {
@@ -3337,11 +3382,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]csplit"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]csplit"
+                    }
+                  },
+                  "named": false,
+                  "value": "-csplit"
                 }
               },
               {
@@ -3419,11 +3469,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]and"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]and"
+                    }
+                  },
+                  "named": false,
+                  "value": "-and"
                 }
               },
               {
@@ -3467,11 +3522,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]or"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]or"
+                    }
+                  },
+                  "named": false,
+                  "value": "-or"
                 }
               },
               {
@@ -3515,11 +3575,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]xor"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]xor"
+                    }
+                  },
+                  "named": false,
+                  "value": "-xor"
                 }
               },
               {
@@ -3563,11 +3628,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]band"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]band"
+                    }
+                  },
+                  "named": false,
+                  "value": "-band"
                 }
               },
               {
@@ -3611,11 +3681,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]bxor"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]bxor"
+                    }
+                  },
+                  "named": false,
+                  "value": "-bxor"
                 }
               },
               {
@@ -3659,11 +3734,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]bor"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]bor"
+                    }
+                  },
+                  "named": false,
+                  "value": "-bor"
                 }
               },
               {
@@ -3707,11 +3787,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]shr"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]shr"
+                    }
+                  },
+                  "named": false,
+                  "value": "-shr"
                 }
               },
               {
@@ -3755,11 +3840,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]shl"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]shl"
+                    }
+                  },
+                  "named": false,
+                  "value": "-shl"
                 }
               },
               {
@@ -3803,11 +3893,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]f"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]f"
+                    }
+                  },
+                  "named": false,
+                  "value": "-f"
                 }
               },
               {
@@ -3986,11 +4081,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]"
+                    }
+                  },
+                  "named": false,
+                  "value": "-"
                 }
               },
               {
@@ -4214,11 +4314,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]split"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]split"
+                    }
+                  },
+                  "named": false,
+                  "value": "-split"
                 }
               },
               {
@@ -4262,11 +4367,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]isplit"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]isplit"
+                    }
+                  },
+                  "named": false,
+                  "value": "-isplit"
                 }
               },
               {
@@ -4310,11 +4420,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]csplit"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]csplit"
+                    }
+                  },
+                  "named": false,
+                  "value": "-csplit"
                 }
               },
               {
@@ -4358,11 +4473,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]eq"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]eq"
+                    }
+                  },
+                  "named": false,
+                  "value": "-eq"
                 }
               },
               {
@@ -4406,11 +4526,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]ieq"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]ieq"
+                    }
+                  },
+                  "named": false,
+                  "value": "-ieq"
                 }
               },
               {
@@ -4454,11 +4579,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]ceq"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]ceq"
+                    }
+                  },
+                  "named": false,
+                  "value": "-ceq"
                 }
               },
               {
@@ -4502,11 +4632,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]ne"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]ne"
+                    }
+                  },
+                  "named": false,
+                  "value": "-ne"
                 }
               },
               {
@@ -4550,11 +4685,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]ine"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]ine"
+                    }
+                  },
+                  "named": false,
+                  "value": "-ine"
                 }
               },
               {
@@ -4598,11 +4738,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]cne"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]cne"
+                    }
+                  },
+                  "named": false,
+                  "value": "-cne"
                 }
               },
               {
@@ -4646,11 +4791,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]gt"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]gt"
+                    }
+                  },
+                  "named": false,
+                  "value": "-gt"
                 }
               },
               {
@@ -4694,11 +4844,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]igt"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]igt"
+                    }
+                  },
+                  "named": false,
+                  "value": "-igt"
                 }
               },
               {
@@ -4742,11 +4897,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]cgt"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]cgt"
+                    }
+                  },
+                  "named": false,
+                  "value": "-cgt"
                 }
               },
               {
@@ -4790,11 +4950,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]ge"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]ge"
+                    }
+                  },
+                  "named": false,
+                  "value": "-ge"
                 }
               },
               {
@@ -4838,11 +5003,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]ige"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]ige"
+                    }
+                  },
+                  "named": false,
+                  "value": "-ige"
                 }
               },
               {
@@ -4886,11 +5056,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]cge"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]cge"
+                    }
+                  },
+                  "named": false,
+                  "value": "-cge"
                 }
               },
               {
@@ -4934,11 +5109,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]lt"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]lt"
+                    }
+                  },
+                  "named": false,
+                  "value": "-lt"
                 }
               },
               {
@@ -4982,11 +5162,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]ilt"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]ilt"
+                    }
+                  },
+                  "named": false,
+                  "value": "-ilt"
                 }
               },
               {
@@ -5030,11 +5215,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]clt"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]clt"
+                    }
+                  },
+                  "named": false,
+                  "value": "-clt"
                 }
               },
               {
@@ -5078,11 +5268,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]le"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]le"
+                    }
+                  },
+                  "named": false,
+                  "value": "-le"
                 }
               },
               {
@@ -5126,11 +5321,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]ile"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]ile"
+                    }
+                  },
+                  "named": false,
+                  "value": "-ile"
                 }
               },
               {
@@ -5174,11 +5374,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]cle"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]cle"
+                    }
+                  },
+                  "named": false,
+                  "value": "-cle"
                 }
               },
               {
@@ -5222,11 +5427,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]like"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]like"
+                    }
+                  },
+                  "named": false,
+                  "value": "-like"
                 }
               },
               {
@@ -5270,11 +5480,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]ilike"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]ilike"
+                    }
+                  },
+                  "named": false,
+                  "value": "-ilike"
                 }
               },
               {
@@ -5318,11 +5533,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]clike"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]clike"
+                    }
+                  },
+                  "named": false,
+                  "value": "-clike"
                 }
               },
               {
@@ -5366,11 +5586,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]notlike"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]notlike"
+                    }
+                  },
+                  "named": false,
+                  "value": "-notlike"
                 }
               },
               {
@@ -5414,11 +5639,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]inotlike"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]inotlike"
+                    }
+                  },
+                  "named": false,
+                  "value": "-inotlike"
                 }
               },
               {
@@ -5462,11 +5692,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]cnotlike"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]cnotlike"
+                    }
+                  },
+                  "named": false,
+                  "value": "-cnotlike"
                 }
               },
               {
@@ -5510,11 +5745,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]match"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]match"
+                    }
+                  },
+                  "named": false,
+                  "value": "-match"
                 }
               },
               {
@@ -5558,11 +5798,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]imatch"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]imatch"
+                    }
+                  },
+                  "named": false,
+                  "value": "-imatch"
                 }
               },
               {
@@ -5606,11 +5851,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]cmatch"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]cmatch"
+                    }
+                  },
+                  "named": false,
+                  "value": "-cmatch"
                 }
               },
               {
@@ -5654,11 +5904,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]notmatch"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]notmatch"
+                    }
+                  },
+                  "named": false,
+                  "value": "-notmatch"
                 }
               },
               {
@@ -5702,11 +5957,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]inotmatch"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]inotmatch"
+                    }
+                  },
+                  "named": false,
+                  "value": "-inotmatch"
                 }
               },
               {
@@ -5750,11 +6010,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]cnotmatch"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]cnotmatch"
+                    }
+                  },
+                  "named": false,
+                  "value": "-cnotmatch"
                 }
               },
               {
@@ -5798,11 +6063,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]in"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]in"
+                    }
+                  },
+                  "named": false,
+                  "value": "-in"
                 }
               },
               {
@@ -5846,11 +6116,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]iin"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]iin"
+                    }
+                  },
+                  "named": false,
+                  "value": "-iin"
                 }
               },
               {
@@ -5894,11 +6169,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]cin"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]cin"
+                    }
+                  },
+                  "named": false,
+                  "value": "-cin"
                 }
               },
               {
@@ -5942,11 +6222,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]notin"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]notin"
+                    }
+                  },
+                  "named": false,
+                  "value": "-notin"
                 }
               },
               {
@@ -5990,11 +6275,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]inotin"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]inotin"
+                    }
+                  },
+                  "named": false,
+                  "value": "-inotin"
                 }
               },
               {
@@ -6038,11 +6328,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]cnotin"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]cnotin"
+                    }
+                  },
+                  "named": false,
+                  "value": "-cnotin"
                 }
               },
               {
@@ -6086,11 +6381,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]contains"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]contains"
+                    }
+                  },
+                  "named": false,
+                  "value": "-contains"
                 }
               },
               {
@@ -6134,11 +6434,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]icontains"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]icontains"
+                    }
+                  },
+                  "named": false,
+                  "value": "-icontains"
                 }
               },
               {
@@ -6182,11 +6487,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]ccontains"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]ccontains"
+                    }
+                  },
+                  "named": false,
+                  "value": "-ccontains"
                 }
               },
               {
@@ -6230,11 +6540,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]notcontains"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]notcontains"
+                    }
+                  },
+                  "named": false,
+                  "value": "-notcontains"
                 }
               },
               {
@@ -6278,11 +6593,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]inotcontains"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]inotcontains"
+                    }
+                  },
+                  "named": false,
+                  "value": "-inotcontains"
                 }
               },
               {
@@ -6326,11 +6646,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]cnotcontains"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]cnotcontains"
+                    }
+                  },
+                  "named": false,
+                  "value": "-cnotcontains"
                 }
               },
               {
@@ -6374,11 +6699,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]replace"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]replace"
+                    }
+                  },
+                  "named": false,
+                  "value": "-replace"
                 }
               },
               {
@@ -6422,11 +6752,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]ireplace"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]ireplace"
+                    }
+                  },
+                  "named": false,
+                  "value": "-ireplace"
                 }
               },
               {
@@ -6470,11 +6805,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]creplace"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]creplace"
+                    }
+                  },
+                  "named": false,
+                  "value": "-creplace"
                 }
               },
               {
@@ -6518,11 +6858,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]join"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]join"
+                    }
+                  },
+                  "named": false,
+                  "value": "-join"
                 }
               },
               {
@@ -6566,11 +6911,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]is"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]is"
+                    }
+                  },
+                  "named": false,
+                  "value": "-is"
                 }
               },
               {
@@ -6614,11 +6964,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]isnot"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]isnot"
+                    }
+                  },
+                  "named": false,
+                  "value": "-isnot"
                 }
               },
               {
@@ -6662,11 +7017,16 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]as"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]as"
+                    }
+                  },
+                  "named": false,
+                  "value": "-as"
                 }
               },
               {

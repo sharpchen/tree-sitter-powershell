@@ -344,7 +344,7 @@
       },
       "operator": {
         "multiple": false,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "%=",
@@ -356,6 +356,10 @@
           },
           {
             "type": "+=",
+            "named": false
+          },
+          {
+            "type": "-=",
             "named": false
           },
           {
@@ -534,6 +538,254 @@
           },
           {
             "type": ",",
+            "named": false
+          },
+          {
+            "type": "-",
+            "named": false
+          },
+          {
+            "type": "-and",
+            "named": false
+          },
+          {
+            "type": "-as",
+            "named": false
+          },
+          {
+            "type": "-band",
+            "named": false
+          },
+          {
+            "type": "-bor",
+            "named": false
+          },
+          {
+            "type": "-bxor",
+            "named": false
+          },
+          {
+            "type": "-ccontains",
+            "named": false
+          },
+          {
+            "type": "-ceq",
+            "named": false
+          },
+          {
+            "type": "-cge",
+            "named": false
+          },
+          {
+            "type": "-cgt",
+            "named": false
+          },
+          {
+            "type": "-cin",
+            "named": false
+          },
+          {
+            "type": "-cle",
+            "named": false
+          },
+          {
+            "type": "-clike",
+            "named": false
+          },
+          {
+            "type": "-clt",
+            "named": false
+          },
+          {
+            "type": "-cmatch",
+            "named": false
+          },
+          {
+            "type": "-cne",
+            "named": false
+          },
+          {
+            "type": "-cnotcontains",
+            "named": false
+          },
+          {
+            "type": "-cnotin",
+            "named": false
+          },
+          {
+            "type": "-cnotlike",
+            "named": false
+          },
+          {
+            "type": "-cnotmatch",
+            "named": false
+          },
+          {
+            "type": "-contains",
+            "named": false
+          },
+          {
+            "type": "-creplace",
+            "named": false
+          },
+          {
+            "type": "-csplit",
+            "named": false
+          },
+          {
+            "type": "-eq",
+            "named": false
+          },
+          {
+            "type": "-f",
+            "named": false
+          },
+          {
+            "type": "-ge",
+            "named": false
+          },
+          {
+            "type": "-gt",
+            "named": false
+          },
+          {
+            "type": "-icontains",
+            "named": false
+          },
+          {
+            "type": "-ieq",
+            "named": false
+          },
+          {
+            "type": "-ige",
+            "named": false
+          },
+          {
+            "type": "-igt",
+            "named": false
+          },
+          {
+            "type": "-iin",
+            "named": false
+          },
+          {
+            "type": "-ile",
+            "named": false
+          },
+          {
+            "type": "-ilike",
+            "named": false
+          },
+          {
+            "type": "-ilt",
+            "named": false
+          },
+          {
+            "type": "-imatch",
+            "named": false
+          },
+          {
+            "type": "-in",
+            "named": false
+          },
+          {
+            "type": "-ine",
+            "named": false
+          },
+          {
+            "type": "-inotcontains",
+            "named": false
+          },
+          {
+            "type": "-inotin",
+            "named": false
+          },
+          {
+            "type": "-inotlike",
+            "named": false
+          },
+          {
+            "type": "-inotmatch",
+            "named": false
+          },
+          {
+            "type": "-ireplace",
+            "named": false
+          },
+          {
+            "type": "-is",
+            "named": false
+          },
+          {
+            "type": "-isnot",
+            "named": false
+          },
+          {
+            "type": "-isplit",
+            "named": false
+          },
+          {
+            "type": "-join",
+            "named": false
+          },
+          {
+            "type": "-le",
+            "named": false
+          },
+          {
+            "type": "-like",
+            "named": false
+          },
+          {
+            "type": "-lt",
+            "named": false
+          },
+          {
+            "type": "-match",
+            "named": false
+          },
+          {
+            "type": "-ne",
+            "named": false
+          },
+          {
+            "type": "-notcontains",
+            "named": false
+          },
+          {
+            "type": "-notin",
+            "named": false
+          },
+          {
+            "type": "-notlike",
+            "named": false
+          },
+          {
+            "type": "-notmatch",
+            "named": false
+          },
+          {
+            "type": "-or",
+            "named": false
+          },
+          {
+            "type": "-replace",
+            "named": false
+          },
+          {
+            "type": "-shl",
+            "named": false
+          },
+          {
+            "type": "-shr",
+            "named": false
+          },
+          {
+            "type": "-split",
+            "named": false
+          },
+          {
+            "type": "-xor",
             "named": false
           },
           {
@@ -1729,6 +1981,10 @@
           {
             "type": "++",
             "named": false
+          },
+          {
+            "type": "--",
+            "named": false
           }
         ]
       }
@@ -1770,6 +2026,38 @@
           },
           {
             "type": ",",
+            "named": false
+          },
+          {
+            "type": "-",
+            "named": false
+          },
+          {
+            "type": "--",
+            "named": false
+          },
+          {
+            "type": "-bnot",
+            "named": false
+          },
+          {
+            "type": "-csplit",
+            "named": false
+          },
+          {
+            "type": "-isplit",
+            "named": false
+          },
+          {
+            "type": "-join",
+            "named": false
+          },
+          {
+            "type": "-not",
+            "named": false
+          },
+          {
+            "type": "-split",
             "named": false
           }
         ]
@@ -2365,6 +2653,270 @@
   },
   {
     "type": ",",
+    "named": false
+  },
+  {
+    "type": "-",
+    "named": false
+  },
+  {
+    "type": "--",
+    "named": false
+  },
+  {
+    "type": "-=",
+    "named": false
+  },
+  {
+    "type": "-and",
+    "named": false
+  },
+  {
+    "type": "-as",
+    "named": false
+  },
+  {
+    "type": "-band",
+    "named": false
+  },
+  {
+    "type": "-bnot",
+    "named": false
+  },
+  {
+    "type": "-bor",
+    "named": false
+  },
+  {
+    "type": "-bxor",
+    "named": false
+  },
+  {
+    "type": "-ccontains",
+    "named": false
+  },
+  {
+    "type": "-ceq",
+    "named": false
+  },
+  {
+    "type": "-cge",
+    "named": false
+  },
+  {
+    "type": "-cgt",
+    "named": false
+  },
+  {
+    "type": "-cin",
+    "named": false
+  },
+  {
+    "type": "-cle",
+    "named": false
+  },
+  {
+    "type": "-clike",
+    "named": false
+  },
+  {
+    "type": "-clt",
+    "named": false
+  },
+  {
+    "type": "-cmatch",
+    "named": false
+  },
+  {
+    "type": "-cne",
+    "named": false
+  },
+  {
+    "type": "-cnotcontains",
+    "named": false
+  },
+  {
+    "type": "-cnotin",
+    "named": false
+  },
+  {
+    "type": "-cnotlike",
+    "named": false
+  },
+  {
+    "type": "-cnotmatch",
+    "named": false
+  },
+  {
+    "type": "-contains",
+    "named": false
+  },
+  {
+    "type": "-creplace",
+    "named": false
+  },
+  {
+    "type": "-csplit",
+    "named": false
+  },
+  {
+    "type": "-eq",
+    "named": false
+  },
+  {
+    "type": "-f",
+    "named": false
+  },
+  {
+    "type": "-ge",
+    "named": false
+  },
+  {
+    "type": "-gt",
+    "named": false
+  },
+  {
+    "type": "-icontains",
+    "named": false
+  },
+  {
+    "type": "-ieq",
+    "named": false
+  },
+  {
+    "type": "-ige",
+    "named": false
+  },
+  {
+    "type": "-igt",
+    "named": false
+  },
+  {
+    "type": "-iin",
+    "named": false
+  },
+  {
+    "type": "-ile",
+    "named": false
+  },
+  {
+    "type": "-ilike",
+    "named": false
+  },
+  {
+    "type": "-ilt",
+    "named": false
+  },
+  {
+    "type": "-imatch",
+    "named": false
+  },
+  {
+    "type": "-in",
+    "named": false
+  },
+  {
+    "type": "-ine",
+    "named": false
+  },
+  {
+    "type": "-inotcontains",
+    "named": false
+  },
+  {
+    "type": "-inotin",
+    "named": false
+  },
+  {
+    "type": "-inotlike",
+    "named": false
+  },
+  {
+    "type": "-inotmatch",
+    "named": false
+  },
+  {
+    "type": "-ireplace",
+    "named": false
+  },
+  {
+    "type": "-is",
+    "named": false
+  },
+  {
+    "type": "-isnot",
+    "named": false
+  },
+  {
+    "type": "-isplit",
+    "named": false
+  },
+  {
+    "type": "-join",
+    "named": false
+  },
+  {
+    "type": "-le",
+    "named": false
+  },
+  {
+    "type": "-like",
+    "named": false
+  },
+  {
+    "type": "-lt",
+    "named": false
+  },
+  {
+    "type": "-match",
+    "named": false
+  },
+  {
+    "type": "-ne",
+    "named": false
+  },
+  {
+    "type": "-not",
+    "named": false
+  },
+  {
+    "type": "-notcontains",
+    "named": false
+  },
+  {
+    "type": "-notin",
+    "named": false
+  },
+  {
+    "type": "-notlike",
+    "named": false
+  },
+  {
+    "type": "-notmatch",
+    "named": false
+  },
+  {
+    "type": "-or",
+    "named": false
+  },
+  {
+    "type": "-replace",
+    "named": false
+  },
+  {
+    "type": "-shl",
+    "named": false
+  },
+  {
+    "type": "-shr",
+    "named": false
+  },
+  {
+    "type": "-split",
+    "named": false
+  },
+  {
+    "type": "-xor",
     "named": false
   },
   {
