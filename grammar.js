@@ -345,8 +345,7 @@ export default grammar({
     integer_literal: $ => {
       const suffix = INTEGER_LITERAL_SUFFIXES.map(insensitive);
       const multiplier = MULTIPLIER_SUFFIXES.map(insensitive);
-      // TODO: widen dash
-      const exponent = /[eE][+-]?[0-9]+/;
+      const exponent = new RegExp(`[eE][+${DASHES.join('')}]?[0-9]+`);
       const digits = /[0-9]+/;
 
       return token(
@@ -370,8 +369,7 @@ export default grammar({
 
     real_literal: $ => {
       const suffix = /[dD]/;
-      // TODO: widen dash
-      const exponent = /[eE][+-]?[0-9]+/;
+      const exponent = new RegExp(`[eE][+${DASHES.join('')}]?[0-9]+`);
       const digits = /[0-9]+/;
       const multiplier = MULTIPLIER_SUFFIXES.map(insensitive);
 
@@ -1337,8 +1335,8 @@ export default grammar({
         optional($.finally_cause),
       ),
 
-    // TODO: support return, exit, continue, break
-    // NOTE: prefix_unary_expression is not working(although syntactically valid), the spec is WRONG!
+    // NOTE: prefix_unary_expression is not working here(although syntactically valid)
+    // hence I didn't include it here
     _label_expr: $ => choice($.identifier, $._primary_expression),
 
     break_statement: $ =>
