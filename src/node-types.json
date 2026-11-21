@@ -52,7 +52,7 @@
         "named": true
       },
       {
-        "type": "hashtable_literal_expression",
+        "type": "hashtable_literal",
         "named": true
       },
       {
@@ -88,7 +88,7 @@
         "named": true
       },
       {
-        "type": "scriptblock_expression",
+        "type": "scriptblock_literal",
         "named": true
       },
       {
@@ -910,7 +910,7 @@
             "named": true
           },
           {
-            "type": "hashtable_literal_expression",
+            "type": "hashtable_literal",
             "named": true
           },
           {
@@ -938,7 +938,7 @@
             "named": true
           },
           {
-            "type": "scriptblock_expression",
+            "type": "scriptblock_literal",
             "named": true
           },
           {
@@ -1045,7 +1045,7 @@
             "named": true
           },
           {
-            "type": "hashtable_literal_expression",
+            "type": "hashtable_literal",
             "named": true
           },
           {
@@ -1057,7 +1057,7 @@
             "named": true
           },
           {
-            "type": "scriptblock_expression",
+            "type": "scriptblock_literal",
             "named": true
           },
           {
@@ -1132,7 +1132,7 @@
             "named": true
           },
           {
-            "type": "hashtable_literal_expression",
+            "type": "hashtable_literal",
             "named": true
           },
           {
@@ -1144,7 +1144,7 @@
             "named": true
           },
           {
-            "type": "scriptblock_expression",
+            "type": "scriptblock_literal",
             "named": true
           },
           {
@@ -1293,7 +1293,7 @@
             "named": true
           },
           {
-            "type": "hashtable_literal_expression",
+            "type": "hashtable_literal",
             "named": true
           },
           {
@@ -1321,7 +1321,7 @@
             "named": true
           },
           {
-            "type": "scriptblock_expression",
+            "type": "scriptblock_literal",
             "named": true
           },
           {
@@ -1726,7 +1726,7 @@
     }
   },
   {
-    "type": "hashtable_literal_expression",
+    "type": "hashtable_literal",
     "named": true,
     "fields": {},
     "children": {
@@ -1902,7 +1902,7 @@
             "named": true
           },
           {
-            "type": "hashtable_literal_expression",
+            "type": "hashtable_literal",
             "named": true
           },
           {
@@ -1922,7 +1922,7 @@
             "named": true
           },
           {
-            "type": "scriptblock_expression",
+            "type": "scriptblock_literal",
             "named": true
           },
           {
@@ -1954,7 +1954,7 @@
             "named": true
           },
           {
-            "type": "hashtable_literal_expression",
+            "type": "hashtable_literal",
             "named": true
           },
           {
@@ -1974,7 +1974,7 @@
             "named": true
           },
           {
-            "type": "scriptblock_expression",
+            "type": "scriptblock_literal",
             "named": true
           },
           {
@@ -2262,7 +2262,7 @@
     }
   },
   {
-    "type": "scriptblock_expression",
+    "type": "scriptblock_literal",
     "named": true,
     "fields": {},
     "children": {
@@ -2443,7 +2443,7 @@
           "named": true
         },
         {
-          "type": "hashtable_literal_expression",
+          "type": "hashtable_literal",
           "named": true
         },
         {
@@ -2467,7 +2467,7 @@
           "named": true
         },
         {
-          "type": "scriptblock_expression",
+          "type": "scriptblock_literal",
           "named": true
         },
         {

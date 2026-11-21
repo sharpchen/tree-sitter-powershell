@@ -333,11 +333,11 @@ export default grammar({
         $.parenthesized_expression,
         $.sub_expression,
         $.array_expression,
-        $.hashtable_literal_expression,
+        $.hashtable_literal,
         $.literal,
         $.type_literal,
         $.variable,
-        $.scriptblock_expression,
+        $.scriptblock_literal,
       ),
 
     // expressions that are not a statement
@@ -353,7 +353,7 @@ export default grammar({
         $.prefix_unary_expression,
         $.assignment_expression,
         $.parenthesized_expression,
-        $.hashtable_literal_expression,
+        $.hashtable_literal,
         $.cast_expression,
         $.sub_expression,
         $.array_expression,
@@ -362,7 +362,7 @@ export default grammar({
         $.conditional_access_expression,
         $.element_access_expression,
         $.invocation_expression,
-        $.scriptblock_expression,
+        $.scriptblock_literal,
       ),
 
     expression: $ =>
@@ -892,7 +892,7 @@ export default grammar({
         ),
       ),
 
-    scriptblock_expression: $ =>
+    scriptblock_literal: $ =>
       choice(
         seq('{', repeat($._terminator), '}'),
         seq('{', repeat($._terminator), $._script_block_content, '}'),
@@ -905,7 +905,7 @@ export default grammar({
         field('value', $.expression),
       ),
 
-    hashtable_literal_expression: $ =>
+    hashtable_literal: $ =>
       seq(
         '@{',
         repeat(NEW_LINE),
@@ -1595,8 +1595,8 @@ export default grammar({
         $.sub_expression,
         $.array_expression,
         $.parenthesized_expression,
-        $.scriptblock_expression,
-        $.hashtable_literal_expression,
+        $.scriptblock_literal,
+        $.hashtable_literal,
       ),
 
     command: $ =>

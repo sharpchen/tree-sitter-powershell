@@ -11,12 +11,12 @@ scriptblock: empty and populated
 ------------------------------
 
 (source_file
-  (scriptblock_expression)
-  (scriptblock_expression)
-  (scriptblock_expression
+  (scriptblock_literal)
+  (scriptblock_literal)
+  (scriptblock_literal
     (integer_literal)
     (integer_literal))
-  (scriptblock_expression
+  (scriptblock_literal
     (param_block
       (parameter_list
         (parameter
@@ -38,9 +38,9 @@ $y
 ------------------------------
 
 (source_file
-  (scriptblock_expression
+  (scriptblock_literal
     (param_block))
-  (scriptblock_expression
+  (scriptblock_literal
     (param_block
       (parameter_list
         (parameter
@@ -59,7 +59,7 @@ scriptblock: numeric attribute argument
 ------------------------------
 
 (source_file
-  (scriptblock_expression
+  (scriptblock_literal
     (param_block
       (parameter_list
         (parameter
@@ -81,7 +81,7 @@ scriptblock: flat comma-separated attribute arguments
 ------------------------------
 
 (source_file
-  (scriptblock_expression
+  (scriptblock_literal
     (param_block
       (parameter_list
         (parameter
@@ -94,7 +94,7 @@ scriptblock: flat comma-separated attribute arguments
                 (expandable_string))))
           (simple_variable
             (variable_name))))))
-  (scriptblock_expression
+  (scriptblock_literal
     (param_block
       (parameter_list
         (parameter
@@ -120,7 +120,7 @@ scriptblock: flat attribute list
 ------------------------------
 
 (source_file
-  (scriptblock_expression
+  (scriptblock_literal
     (param_block
       (attribute_list
         (attribute
@@ -133,7 +133,7 @@ scriptblock: flat attribute list
         (parameter
           (simple_variable
             (variable_name))))))
-  (scriptblock_expression
+  (scriptblock_literal
     (param_block
       (attribute_list
         (attribute
@@ -158,7 +158,7 @@ scriptblock: empty attribute arguments
 ------------------------------
 
 (source_file
-  (scriptblock_expression
+  (scriptblock_literal
     (param_block
       (attribute_list
         (attribute
@@ -168,7 +168,7 @@ scriptblock: empty attribute arguments
         (parameter
           (simple_variable
             (variable_name))))))
-  (scriptblock_expression
+  (scriptblock_literal
     (param_block
       (parameter_list
         (parameter
@@ -194,7 +194,7 @@ scriptblock: type literal as attribute
 ------------------------------
 
 (source_file
-  (scriptblock_expression
+  (scriptblock_literal
     (param_block
       (parameter_list
         (parameter
@@ -225,7 +225,7 @@ scriptblock: mixed attribute arguments
 ------------------------------
 
 (source_file
-  (scriptblock_expression
+  (scriptblock_literal
     (param_block
       (parameter_list
         (parameter

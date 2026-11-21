@@ -272,7 +272,7 @@ unary - cast
   (cast_expression
     (type_accelerator_literal
       (type_accelerator_identifier))
-    (hashtable_literal_expression)))
+    (hashtable_literal)))
 
 ==============================
 ternary
@@ -416,7 +416,7 @@ foo
 
 (source_file
   (conditional_access_expression
-    (hashtable_literal_expression
+    (hashtable_literal
       (hashtable_entry
         (identifier)
         (integer_literal)))

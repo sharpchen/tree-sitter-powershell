@@ -20,8 +20,8 @@ echo --
   (command
     (command_name
       (generic_token))
-    (scriptblock_expression)
-    (hashtable_literal_expression))
+    (scriptblock_literal)
+    (hashtable_literal))
   (command
     (command_name
       (generic_token))

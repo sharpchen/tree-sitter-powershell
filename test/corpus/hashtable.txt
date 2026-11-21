@@ -15,11 +15,11 @@ hashtable
 ---
 
 (source_file
-  (hashtable_literal_expression
+  (hashtable_literal
     (hashtable_entry
       (identifier)
       (verbatim_string)))
-  (hashtable_literal_expression
+  (hashtable_literal
     (hashtable_entry
       (identifier)
       (verbatim_string))
@@ -29,7 +29,7 @@ hashtable
     (hashtable_entry
       (identifier)
       (integer_literal)))
-  (hashtable_literal_expression))
+  (hashtable_literal))
 
 ===
 hashtable - error
@@ -42,7 +42,7 @@ hashtable - error
 ---
 
 (source_file
-  (hashtable_literal_expression
+  (hashtable_literal
     (ERROR
       (hashtable_entry
         (identifier)
@@ -63,7 +63,7 @@ hashtable - complex
 ---
 
 (source_file
-  (hashtable_literal_expression
+  (hashtable_literal
     (hashtable_entry
       (cast_expression
         (type_accelerator_literal
@@ -76,8 +76,8 @@ hashtable - complex
           (integer_literal)
           (integer_literal))))
     (hashtable_entry
-      (hashtable_literal_expression)
-      (hashtable_literal_expression
+      (hashtable_literal)
+      (hashtable_literal
         (hashtable_entry
           (prefix_unary_expression
             (simple_variable

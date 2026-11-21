@@ -107,7 +107,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "hashtable_literal_expression"
+          "name": "hashtable_literal"
         },
         {
           "type": "SYMBOL",
@@ -123,7 +123,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "scriptblock_expression"
+          "name": "scriptblock_literal"
         }
       ]
     },
@@ -164,7 +164,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "hashtable_literal_expression"
+          "name": "hashtable_literal"
         },
         {
           "type": "SYMBOL",
@@ -200,7 +200,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "scriptblock_expression"
+          "name": "scriptblock_literal"
         }
       ]
     },
@@ -2358,7 +2358,7 @@
         ]
       }
     },
-    "scriptblock_expression": {
+    "scriptblock_literal": {
       "type": "CHOICE",
       "members": [
         {
@@ -2441,7 +2441,7 @@
         }
       ]
     },
-    "hashtable_literal_expression": {
+    "hashtable_literal": {
       "type": "SEQ",
       "members": [
         {
@@ -9005,11 +9005,11 @@
         },
         {
           "type": "SYMBOL",
-          "name": "scriptblock_expression"
+          "name": "scriptblock_literal"
         },
         {
           "type": "SYMBOL",
-          "name": "hashtable_literal_expression"
+          "name": "hashtable_literal"
         }
       ]
     },
