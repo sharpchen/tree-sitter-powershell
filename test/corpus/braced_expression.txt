@@ -35,14 +35,13 @@ array expression
     (integer_literal)
     (integer_literal)
     (integer_literal)
-    (binary_expression
+    (array_literal
       (integer_literal)
       (integer_literal))
     (array_expression
-      (binary_expression
-        (binary_expression
-          (integer_literal)
-          (integer_literal))
+      (array_literal
+        (integer_literal)
+        (integer_literal)
         (integer_literal)))))
 
 ==============================

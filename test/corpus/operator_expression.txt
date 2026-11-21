@@ -5,6 +5,7 @@ assignment
 $foo = 1
 $foo += 1
 $foo ??= 1
+[string]$foo = 1
 
 ------------------------------
 
@@ -20,6 +21,13 @@ $foo ??= 1
   (assignment_expression
     (simple_variable
       (variable_name))
+    (integer_literal))
+  (assignment_expression
+    (cast_expression
+      (type_accelerator_literal
+        (type_accelerator_identifier))
+      (simple_variable
+        (variable_name)))
     (integer_literal)))
 
 ==============================
@@ -33,27 +41,25 @@ $a, $b, $c = 1, 2, 3
 
 (source_file
   (assignment_expression
-    (location_value_list
+    (array_literal
       (simple_variable
         (variable_name))
       (simple_variable
         (variable_name)))
-    (binary_expression
+    (array_literal
       (integer_literal)
       (integer_literal)))
   (assignment_expression
-    (location_value_list
-      (location_value_list
-        (simple_variable
-          (variable_name))
-        (simple_variable
-          (variable_name)))
+    (array_literal
+      (simple_variable
+        (variable_name))
+      (simple_variable
+        (variable_name))
       (simple_variable
         (variable_name)))
-    (binary_expression
-      (binary_expression
-        (integer_literal)
-        (integer_literal))
+    (array_literal
+      (integer_literal)
+      (integer_literal)
       (integer_literal))))
 
 ==============================
@@ -85,7 +91,7 @@ $foo ??=
     (integer_literal)))
 
 ==============================
-assignment - non location value
+assignment - error - non location value
 ==============================
 
 1 = 1
@@ -98,16 +104,32 @@ assignment - non location value
   (integer_literal))
 
 ==============================
+assignment - error - unsupported operator
+==============================
+
+$foo, $bar += 1,2
+
+------------------------------
+
+(source_file
+  (ERROR
+    (array_literal
+      (simple_variable
+        (variable_name))
+      (simple_variable
+        (variable_name))))
+  (array_literal
+    (integer_literal)
+    (integer_literal)))
+
+
+==============================
 binary
 ==============================
 
 1 + 2 * 3
 
 1 -and 2 -or 3
-
-1,2,3
-
--join 1,2,3
 
 ------------------------------
 
@@ -120,17 +142,6 @@ binary
   (binary_expression
     (binary_expression
       (integer_literal)
-      (integer_literal))
-    (integer_literal))
-  (binary_expression
-    (binary_expression
-      (integer_literal)
-      (integer_literal))
-    (integer_literal))
-  (binary_expression
-    (binary_expression
-      (prefix_unary_expression
-        (integer_literal))
       (integer_literal))
     (integer_literal)))
 
@@ -163,10 +174,9 @@ binary - line continuation
       (integer_literal)
       (integer_literal))
     (integer_literal))
-  (binary_expression
-    (binary_expression
-      (integer_literal)
-      (integer_literal))
+  (array_literal
+    (integer_literal)
+    (integer_literal)
     (integer_literal)))
 
 ==============================
@@ -215,11 +225,10 @@ $foo
   (prefix_unary_expression
     (simple_variable
       (variable_name)))
-  (binary_expression
-    (binary_expression
-      (prefix_unary_expression
-        (integer_literal))
+  (array_literal
+    (prefix_unary_expression
       (integer_literal))
+    (integer_literal)
     (integer_literal)))
 
 ==============================
@@ -264,10 +273,9 @@ unary - cast
     (type_accelerator_literal
       (type_accelerator_identifier))
     (array_expression
-      (binary_expression
-        (binary_expression
-          (integer_literal)
-          (integer_literal))
+      (array_literal
+        (integer_literal)
+        (integer_literal)
         (integer_literal))))
   (cast_expression
     (type_accelerator_literal
@@ -280,6 +288,14 @@ ternary
 
 $cond ? $cond ? 1 : 2 : 3
 
+$true ?
+
+1
+
+:
+
+2
+
 ------------------------------
 
 (source_file
@@ -291,6 +307,11 @@ $cond ? $cond ? 1 : 2 : 3
         (variable_name))
       (integer_literal)
       (integer_literal))
+    (integer_literal))
+  (conditional_expression
+    (simple_variable
+      (variable_name))
+    (integer_literal)
     (integer_literal)))
 
 ==============================
@@ -350,11 +371,21 @@ $local:foo:: $bar. baz:: "${local:foo}":: "???". (123)
 conditional access
 ==============================
 
+${foo}?.bar?.baz
+
 ${foo}?[$idx]?.bar?."$foo"?.(1+1)?[$idx]
 
 ------------------------------
 
 (source_file
+  (conditional_access_expression
+    (conditional_access_expression
+      (braced_variable
+        (variable_name))
+      (member_binding_expression
+        (identifier)))
+    (member_binding_expression
+      (identifier)))
   (conditional_access_expression
     (conditional_access_expression
       (conditional_access_expression
@@ -394,16 +425,16 @@ $local:foo? [$idx]
     (variable_scope)
     (variable_name))
   (ERROR
-    (cast_expression
+    (ERROR
       (base_type_literal
         (ERROR)
         (identifier))
-      (ERROR
-        (simple_variable
-          (variable_scope)
-          (variable_name)))
       (simple_variable
-        (variable_name)))))
+        (variable_scope)
+        (variable_name)))
+    (simple_variable
+      (variable_name))
+    (ERROR)))
 
 ==============================
 conditional access - line continuation

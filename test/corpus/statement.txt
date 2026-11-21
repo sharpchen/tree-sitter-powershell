@@ -213,19 +213,17 @@ in
   (foreach_expression
     (braced_variable
       (variable_name))
-    (binary_expression
-      (binary_expression
-        (integer_literal)
-        (integer_literal))
+    (array_literal
+      (integer_literal)
+      (integer_literal)
       (integer_literal))
     (block))
   (foreach_expression
     (braced_variable
       (variable_name))
-    (binary_expression
-      (binary_expression
-        (integer_literal)
-        (integer_literal))
+    (array_literal
+      (integer_literal)
+      (integer_literal)
       (integer_literal))
     (block)))
 
@@ -369,7 +367,7 @@ switch -file foo
       (switch_clause
         (block))))
   (switch_expression
-    (identifier)
+    (generic_token)
     (switch_body
       (switch_clause
         (block)))))
@@ -393,7 +391,7 @@ switch -file foo {}
       (switch_clause
         (block))))
   (ERROR
-    (identifier)
+    (generic_token)
     (ERROR)))
 
 ==============================

@@ -103,7 +103,7 @@ scriptblock: flat comma-separated attribute arguments
             (attribute_argument_list
               (attribute_argument
                 (parenthesized_expression
-                  (binary_expression
+                  (array_literal
                     (integer_literal)
                     (integer_literal))))))
           (simple_variable

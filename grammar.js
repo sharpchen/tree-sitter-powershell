@@ -145,7 +145,7 @@ const PREC = {
   BITWISE_BINARY: 6, // -band -bor -bxor etc.
   LOGICAL_BINARY: 5, // -and -or -xor
 
-  CONDITIONAL: 4, // a ? b : c
+  TERNARY: 4, // a ? b : c
   REDIRECT: 3,
   PIPE: 2, // foo | bar
   PIPELINE_CHAIN: 1, // && ||
@@ -282,23 +282,17 @@ export default grammar({
     [$._type_identifier, $.qualified_type_identifier],
     [$.qualified_type_identifier],
     [$.type_accelerator_literal, $._type_identifier],
-    [$.expression, $._location_value_expression],
-    [$.literal, $._indexable_expr],
-    [$.expression, $._indexable_expr],
-    [$._location_value_expression, $._indexable_expr],
-    [$.expression, $._location_value_expression, $._indexable_expr],
     [$.if_expression],
     [$.try_expression],
-    // [$.labeled_expression, $.command_name],
   ],
 
   supertypes: $ => [$.type_literal, $.expression, $.literal, $.variable],
 
   inline: $ => [
     $._terminator,
-    $._not_statement_expr,
-    $.statement, // not sure whether to make it a supertype
-    $._expression_or_statement,
+    $._string_literal,
+    $._indexable_expr,
+    $.statement,
   ],
 
   rules: {
@@ -319,25 +313,66 @@ export default grammar({
 
     literal: $ => choice($.integer_literal, $.real_literal, $._string_literal),
 
+    _access_expr: $ =>
+      choice(
+        $.member_access_expression,
+        $.element_access_expression,
+        $.conditional_access_expression,
+      ),
+
     _primary_expression: $ =>
       choice(
         $._value,
-        $.member_access_expression,
-        $.element_access_expression,
+        // $.member_access_expression,
+        // $.element_access_expression,
+        // $.conditional_access_expression,
+        $._access_expr,
         $.invocation_expression,
         $.postfix_unary_expression,
       ),
 
-    _value: $ =>
+    // member_access_expression in command argument context
+    _value_except_number_and_type: $ =>
       choice(
         $.parenthesized_expression,
         $.sub_expression,
         $.array_expression,
         $.hashtable_literal,
-        $.literal,
-        $.type_literal,
+        // $.integer_literal,
+        // $.real_literal,
+        $.expandable_string,
+        $.expandable_here_string,
+        $.verbatim_string,
+        $.verbatim_here_string,
+        // $.type_literal,
         $.variable,
         $.scriptblock_literal,
+      ),
+
+    // member_access_expression in normal context
+    _value_except_number: $ =>
+      choice($._value_except_number_and_type, $.type_literal),
+
+    // expressions evaluates to a value without operators
+    // NOTE: this doesn't include array_literal, even though binary comma is not a operator
+    _value: $ =>
+      choice(
+        $._value_except_number,
+        $.integer_literal,
+        $.real_literal,
+        // $.parenthesized_expression,
+        // $.sub_expression,
+        // $.array_expression,
+        // $.hashtable_literal,
+        // $.integer_literal,
+        // $.real_literal,
+        // $.expandable_string,
+        // $.expandable_here_string,
+        // $.verbatim_string,
+        // $.verbatim_here_string,
+        // $.type_literal,
+        // $.variable,
+        // $.scriptblock_literal,
       ),
 
     // expressions that are not a statement
@@ -345,24 +380,26 @@ export default grammar({
     // hence this helper rule is needed
     _not_statement_expr: $ =>
       choice(
-        $.type_literal,
-        $.literal,
-        $.variable,
+        $._primary_expression,
+
         $.binary_expression,
-        $.postfix_unary_expression,
         $.prefix_unary_expression,
         $.assignment_expression,
-        $.parenthesized_expression,
-        $.hashtable_literal,
+
         $.cast_expression,
-        $.sub_expression,
-        $.array_expression,
+
         $.conditional_expression,
-        $.member_access_expression,
-        $.conditional_access_expression,
-        $.element_access_expression,
-        $.invocation_expression,
-        $.scriptblock_literal,
+
+        $.array_literal,
+      ),
+
+    // anything can appear in a condition of statements and parenthesized_expression
+    // e.g. if(_pipeline) {}
+    _pipeline: $ =>
+      choice(
+        $._not_statement_expr,
+        // TODO: redirected_expression
+        $.command,
       ),
 
     expression: $ =>
@@ -531,7 +568,7 @@ export default grammar({
         '$?',
         '$^',
         seq(
-          choice('$', '@'), // FIXME: @foo can't appear alone as an expression
+          choice('$', '@'), // FIXME: @foo can't appear alone as an expression, see TokenKind.SplattedVariable
           optional(
             choice(
               field('scope', $.variable_scope),
@@ -668,34 +705,22 @@ export default grammar({
     // parenthesized_expression of location_value, recursively
 
     // expressions can only appear on left side of assignment operator
-    _location_value_expression: $ =>
+    _lhs_lvalue_expr: $ =>
       choice(
         $.variable,
         $.member_access_expression,
         $.element_access_expression,
+        $.cast_expression,
       ),
 
     // $a, $b = ...
-    location_value_list: $ =>
+    _lvalue_list: $ =>
       prec.left(
         PREC.COMMA_BINARY,
         seq(
-          choice($._location_value_expression, $.location_value_list),
-          ',',
-          $._location_value_expression,
+          $._lhs_lvalue_expr,
+          repeat1(seq(seq(',', repeat(NEW_LINE)), $._lhs_lvalue_expr)),
         ),
-      ),
-
-    _assignment_operator: $ =>
-      choice(
-        '=',
-        '+=',
-        // regex is invisible in tree, use alias to visualize
-        alias(token(widen_dash('-=', { insensitive: false })), '-='),
-        '*=',
-        '/=',
-        '%=',
-        '??=',
       ),
 
     _indexer_argument_list: $ =>
@@ -703,7 +728,13 @@ export default grammar({
         // [ must be adjacent to the left value or question mark(?)
         token.immediate('['),
         repeat(NEW_LINE),
-        $.expression, // it's not comma-separated syntax but arbitrary value
+        choice(
+          $.array_literal,
+          $._primary_expression,
+          $.binary_expression,
+          // $.postfix_unary_expression,
+          $.prefix_unary_expression,
+        ),
         repeat(NEW_LINE),
         ']',
       ),
@@ -718,15 +749,30 @@ export default grammar({
         ),
       ),
 
-    _conditional_dot_access_expr: $ =>
-      prec(
+    _conditional_dot_access_expr: $ => {
+      // FIXME: number literal after unary operator(excluding - and +) become accessible
+      // -not 1?.foo    →  Unary(-not, Member(1, ?.foo))   nc=True
+      // ,1?.foo        →  ArrayLiteral{ Member(1, ?.foo) } nc=True
+      // [int]1?.foo    →  Convert([int], Member(1, ?.foo)) nc=True
+      // TIP: make the 1?.foo a dedicated rule _number_conditional_access
+      // AND THEN ADD IT TO prefix_unary_expression and cast_expression
+      // remember to alias it as conditional_access_expression for the operand
+
+      // FIXME: number literal after binary comma become accessible
+      // 1,2,3?.foo
+      // TIP: similar to tip above, simply add
+      // the dedicated _unary_number_conditional_access to the element choice
+      // of array_literal rule(non-starter!!!)
+
+      return prec(
         PREC.MEMBER_ACCESS,
         seq(
-          field('condition', $.expression),
+          field('condition', choice($._indexable_expr, $.type_literal)),
           token.immediate('?'),
           $.member_binding_expression,
         ),
-      ),
+      );
+    },
 
     _conditional_element_access_expr: $ =>
       prec(
@@ -751,7 +797,7 @@ export default grammar({
     // FIXME: can't contain control-flow expressions
     // TODO: add "pipeline" component
     parenthesized_expression: $ =>
-      seq('(', seq(repeat(NEW_LINE), $.expression, repeat(NEW_LINE)), ')'),
+      seq('(', seq(repeat(NEW_LINE), $._pipeline, repeat(NEW_LINE)), ')'),
 
     sub_expression: $ =>
       seq('$(', sep_tailOpt($.expression, $._terminator), ')'),
@@ -846,10 +892,8 @@ export default grammar({
 
     named_block: $ =>
       choice(
-        // TODO: use keyword() instead
         ...['begin', 'process', 'end', 'clean', 'dynamicparam'].map(name => {
           return seq(
-            // TODO: flatten name field
             keyword(name),
             field('body', $.block),
             // trailing terminators are consumed by use-site
@@ -900,8 +944,17 @@ export default grammar({
 
     hashtable_entry: $ =>
       seq(
-        field('key', choice($.identifier, $.expression)),
+        field(
+          'key',
+          choice(
+            $.identifier,
+            $._primary_expression,
+            $.prefix_unary_expression,
+            $.cast_expression,
+          ),
+        ),
         '=',
+        repeat(NEW_LINE),
         field('value', $.expression),
       ),
 
@@ -913,15 +966,61 @@ export default grammar({
         '}',
       ),
 
-    conditional_expression: $ =>
-      prec.right(
-        PREC.CONDITIONAL,
+    // NOTE: the official spec includes a singular element value as array_literal too
+    // e.g. 1 is a array_literal, that's a bad idea so I didn't do that
+    array_literal: $ => {
+      const element = choice(
+        $._primary_expression,
+        $.prefix_unary_expression,
+        $.cast_expression,
+      );
+      return prec.left(
+        PREC.COMMA_BINARY,
+        seq(element, repeat1(seq(seq(',', repeat(NEW_LINE)), element))),
+      );
+    },
+
+    // FIXME: 1?2:3 is command name, that is, condition must have at least one
+    // space to the ? to be a ternary expr
+    conditional_expression: $ => {
+      const cond = [
+        $.binary_expression,
+        $.array_literal,
+        $._primary_expression,
+        $.prefix_unary_expression,
+      ];
+
+      const operand = choice(...cond, $.conditional_expression);
+
+      return prec.right(
+        PREC.TERNARY,
         seq(
-          field('condition', $.expression),
+          field('condition', choice(...cond)),
           '?',
-          field('consequence', $.expression),
+          repeat(NEW_LINE),
+          field('consequence', operand),
+          repeat(NEW_LINE),
           ':',
-          field('alternative', $.expression),
+          repeat(NEW_LINE),
+          field('alternative', operand),
+        ),
+      );
+    },
+
+    // NOTE: can't appear as command argument
+    _type_literal_static_member_access: $ =>
+      seq(
+        prec(
+          PREC.MEMBER_ACCESS,
+          seq(
+            field('expression', $.type_literal),
+            token.immediate(choice('::', '.')),
+            repeat(NEW_LINE),
+            field(
+              'name',
+              choice($.identifier, $._value, $.prefix_unary_expression),
+            ),
+          ),
         ),
       ),
 
@@ -932,9 +1031,13 @@ export default grammar({
       prec(
         PREC.MEMBER_ACCESS,
         seq(
-          field('expression', $.expression),
+          field(
+            'expression',
+            // _primary_expression without number, postfix_unary_expression
+            choice($._indexable_expr, $.type_literal),
+          ),
           token.immediate(choice('.', '::')),
-          optional(NEW_LINE),
+          repeat(NEW_LINE),
           field(
             'name',
             choice($.identifier, $._value, $.prefix_unary_expression),
@@ -945,15 +1048,12 @@ export default grammar({
     _indexable_expr: $ =>
       choice(
         // type literal and number literal are not allowed being indexed
-        $.element_access_expression,
-        $.conditional_access_expression,
-        $._location_value_expression,
-        $._string_literal,
-        $.parenthesized_expression,
-        $.sub_expression,
-        $.array_expression,
+        $._value_except_number_and_type,
+        $._access_expr,
         $.invocation_expression,
       ),
+
+    _member_access_base: $ => choice($._indexable_expr, $.type_literal),
 
     element_access_expression: $ =>
       prec(
@@ -1003,25 +1103,86 @@ export default grammar({
         ),
       ),
 
-    // FIXME: [int],1 is not a cast_expression but array_literal
     cast_expression: $ =>
-      prec(
+      prec.right(
         PREC.CAST,
-        seq(field('type', $.type_literal), field('value', $.expression)),
+        seq(
+          field('type', $.type_literal),
+          field(
+            'value',
+            choice(
+              $._primary_expression,
+              $.postfix_unary_expression,
+              // FIXME: [int],1 is not a cast_expression but array_literal
+              $.prefix_unary_expression,
+            ),
+          ),
+        ),
+      ),
+
+    // with only one lvalue in parenthesis
+    _parenthesized_lvalue_expr: $ =>
+      seq(
+        '(',
+        repeat(NEW_LINE),
+        choice(
+          $._lhs_lvalue_expr,
+          // nested ((($foo)))
+          $._parenthesized_lvalue_expr,
+        ),
+        repeat(NEW_LINE),
+        ')',
+      ),
+
+    // with at least two lvalue in parenthesis, hence list
+    _parenthesized_lvalue_list: $ =>
+      seq(
+        '(',
+        repeat(NEW_LINE),
+        // can be nested (((((($foo, $bar))))))
+        choice($._lvalue_list, $._parenthesized_lvalue_list),
+        repeat(NEW_LINE),
+        ')',
       ),
 
     assignment_expression: $ =>
       choice(
         seq(
-          field('left', $._location_value_expression),
-          field('operator', $._assignment_operator),
-          optional(NEW_LINE), // new line continues line
+          field(
+            'left',
+            choice(
+              $._lhs_lvalue_expr,
+              // alias($._parenthesized_lvalue_expr, $.parenthesized_expression),
+            ),
+          ),
+          field(
+            'operator',
+            choice(
+              '=',
+              '+=',
+              // regex is invisible in tree, use alias to visualize
+              alias(token(widen_dash('-=', { insensitive: false })), '-='),
+              '*=',
+              '/=',
+              '%=',
+              '??=',
+            ),
+          ),
+          repeat(NEW_LINE), // new line continues line
           field('right', $.expression),
         ),
+        // $foo, $bar = ...
         seq(
-          field('left', $.location_value_list),
-          field('operator', $._assignment_operator),
-          optional(NEW_LINE), // new line continues line
+          field(
+            'left',
+            $.array_literal,
+            // choice(
+            //   alias($._lvalue_list, $.array_literal),
+            //   // alias($._parenthesized_lvalue_list, $.parenthesized_expression),
+            // ),
+          ),
+          field('operator', '='), // multiple lvalue can only work on = operator
+          repeat(NEW_LINE), // new line continues line
           field('right', $.expression),
         ),
       ),
@@ -1035,7 +1196,11 @@ export default grammar({
           return prec.right(
             precedence,
             seq(
-              $._location_value_expression,
+              choice(
+                $.variable,
+                $.member_access_expression,
+                $.element_access_expression,
+              ),
               field(
                 'operator',
                 // @ts-ignore
@@ -1082,18 +1247,29 @@ export default grammar({
                     alias(token(widen_dash(operator)), operator)
                   : operator,
               ),
-              optional(NEW_LINE), // new line continues line
+              repeat(NEW_LINE), // new line continues line
               // @ts-ignore
               ['++', '--'].includes(operator)
-                ? $._location_value_expression
-                : $.expression, // FIXME: can't be command
+                ? choice(
+                    $.variable,
+                    $.member_access_expression,
+                    $.element_access_expression,
+                  )
+                : choice($._primary_expression, $.prefix_unary_expression),
             ),
           );
         }),
       ),
 
-    // FIXME: can't use command as operand
     binary_expression: $ => {
+      const operand = choice(
+        $._primary_expression,
+        $.prefix_unary_expression,
+        $.cast_expression,
+        $.array_literal,
+        $.binary_expression,
+      );
+
       const choices = [
         ...[
           ['-and', PREC.LOGICAL_BINARY],
@@ -1109,7 +1285,6 @@ export default grammar({
 
           ['-f', PREC.FORMAT_OPERATOR],
           ['..', PREC.RANGE_OPERATOR],
-          [',', PREC.COMMA_BINARY],
 
           ['+', PREC.ADDITIVE_BINARY],
           ['-', PREC.ADDITIVE_BINARY],
@@ -1123,7 +1298,7 @@ export default grammar({
           return prec.left(
             precedence,
             seq(
-              field('left', $.expression),
+              field('left', operand),
               field(
                 'operator',
                 // @ts-ignore
@@ -1133,8 +1308,8 @@ export default grammar({
                     alias(token(widen_dash(operator)), operator)
                   : operator,
               ),
-              optional(NEW_LINE),
-              field('right', $.expression),
+              repeat(NEW_LINE),
+              field('right', operand),
             ),
           );
         }),
@@ -1148,14 +1323,14 @@ export default grammar({
           return prec.left(
             PREC.COMPARISON,
             seq(
-              field('left', $.expression),
+              field('left', operand),
               field(
                 'operator',
                 // regex is invisible in tree, use alias to visualize
                 alias(token(widen_dash(operator)), operator),
               ),
-              optional(NEW_LINE), // new line continues line
-              field('right', $.expression),
+              repeat(NEW_LINE), // new line continues line
+              field('right', operand),
             ),
           );
         }),
@@ -1170,7 +1345,6 @@ export default grammar({
 
     // TODO: statement expression can only appear in $(), @(), and rhs of assignment_expression
     // do need to restrict it to reduce the STATE_COUNT
-    // TODO: condition can't be of statement expression
 
     elseif_clause: $ =>
       seq(
@@ -1178,7 +1352,7 @@ export default grammar({
         repeat(NEW_LINE),
         '(',
         repeat(NEW_LINE),
-        field('condition', $.expression),
+        field('condition', $._pipeline),
         repeat(NEW_LINE),
         ')',
         field('consequence', $.block),
@@ -1190,7 +1364,7 @@ export default grammar({
         repeat(NEW_LINE),
         '(',
         repeat(NEW_LINE),
-        field('condition', $.expression),
+        field('condition', $._pipeline),
         repeat(NEW_LINE),
         ')',
         field('consequence', $.block),
@@ -1213,7 +1387,7 @@ export default grammar({
           // for(1) {} for(1;) {}
           seq(
             repeat(NEW_LINE),
-            field('initializer', $.expression), // TODO: pipeline
+            field('initializer', $._pipeline),
             optional(';'),
             repeat(NEW_LINE),
             ')',
@@ -1223,10 +1397,10 @@ export default grammar({
           // for(1;1) {} for(1;1;) {}
           seq(
             repeat(NEW_LINE),
-            field('initializer', $.expression), // TODO: pipeline
+            field('initializer', $._pipeline),
             ';',
             repeat(NEW_LINE),
-            field('condition', $.expression), // TODO: pipeline
+            field('condition', $._pipeline),
             optional(';'),
             repeat(NEW_LINE),
             ')',
@@ -1235,29 +1409,24 @@ export default grammar({
           // Three semicolon-separated fields; any field may be empty.
           seq(
             repeat(NEW_LINE),
-            field('initializer', optional($.expression)), // TODO: pipeline
+            field('initializer', optional($._pipeline)),
             ';',
             repeat(NEW_LINE),
-            field('condition', optional($.expression)), // TODO: pipeline
+            field('condition', optional($._pipeline)),
             ';',
             repeat(NEW_LINE),
-            optional(
-              seq(
-                field('update', $.expression), // TODO: pipeline
-                repeat(NEW_LINE),
-              ),
-            ),
+            optional(seq(field('update', $._pipeline), repeat(NEW_LINE))),
             ')',
           ),
 
           // Newline-separated three-expression form.
           seq(
             repeat(NEW_LINE),
-            field('initializer', $.expression), // TODO: pipeline
+            field('initializer', $._pipeline),
             repeat1(NEW_LINE),
-            field('condition', $.expression), // TODO: pipeline
+            field('condition', $._pipeline),
             repeat1(NEW_LINE),
-            field('update', $.expression), // TODO: pipeline
+            field('update', $._pipeline),
             repeat(NEW_LINE),
             ')',
           ),
@@ -1275,7 +1444,7 @@ export default grammar({
         repeat(NEW_LINE),
         keyword('in'),
         repeat(NEW_LINE),
-        $.expression, // TODO: change to "pipeline"
+        $._pipeline,
         repeat(NEW_LINE),
         ')',
         field('body', $.block),
@@ -1287,10 +1456,7 @@ export default grammar({
         repeat(NEW_LINE),
         '(',
         repeat(NEW_LINE),
-        field(
-          'condition',
-          $.expression, // TODO: change to "pipeline"
-        ),
+        field('condition', $._pipeline),
         repeat(NEW_LINE),
         ')',
         field('body', $.block),
@@ -1306,10 +1472,7 @@ export default grammar({
           repeat(NEW_LINE),
           '(',
           repeat(NEW_LINE),
-          field(
-            'condition',
-            $.expression, // TODO: change to "pipeline"
-          ),
+          field('condition', $._pipeline),
           repeat(NEW_LINE),
           ')',
         ),
@@ -1319,7 +1482,7 @@ export default grammar({
       seq(
         '(',
         repeat(NEW_LINE),
-        field('value', $.expression), // TODO: change to "pipeline"
+        field('value', $._pipeline),
         repeat(NEW_LINE),
         ')',
       ),
@@ -1330,7 +1493,8 @@ export default grammar({
       seq(
         token(widen_dash('-file')),
         repeat(NEW_LINE),
-        choice($.expression, $.identifier), // TODO: see spec
+        // https://github.com/PowerShell/PowerShell/blob/ef64132f0a6e8d0e05ae8dc23753931caa89be7f/src/System.Management.Automation/engine/parser/Parser.cs#L6396-L6396
+        $._command_argument,
       ),
 
     // TODO: regex is invisible in tree, use alias as flag/parameter or something
@@ -1344,17 +1508,8 @@ export default grammar({
 
     switch_clause: $ =>
       choice(
-        seq(
-          choice(
-            $._value,
-            $.member_access_expression,
-            $.element_access_expression,
-            $.invocation_expression,
-            $.postfix_unary_expression,
-          ),
-          $.block,
-          repeat($._terminator),
-        ),
+        // https://github.com/PowerShell/PowerShell/blob/ef64132f0a6e8d0e05ae8dc23753931caa89be7f/src/System.Management.Automation/engine/parser/Parser.cs#L6398-L6398
+        seq($._command_argument, $.block, repeat($._terminator)),
         seq(keyword('default'), $.block, repeat($._terminator)),
       ),
 
@@ -1428,16 +1583,12 @@ export default grammar({
       seq(keyword('continue'), field('label', optional($._label_expr))),
 
     // TODO: change to "pipeline"
-    return_statement: $ => seq(keyword('return'), optional($.expression)),
-    exit_statement: $ => seq(keyword('exit'), optional($.expression)),
-    throw_statement: $ => seq(keyword('throw'), optional($.expression)),
+    return_statement: $ => seq(keyword('return'), optional($._pipeline)),
+    exit_statement: $ => seq(keyword('exit'), optional($._pipeline)),
+    throw_statement: $ => seq(keyword('throw'), optional($._pipeline)),
 
     labeled_expression: $ =>
       seq(
-        // TODO: : should be adjacent to label name
-        // TODO: need to confirm the pattern of label from source code
-        // can't continue working on it because we need to generate char set
-        // from parser.c
         field('label', $.label), // :foo
         repeat(NEW_LINE),
         field(
@@ -1452,7 +1603,6 @@ export default grammar({
         ),
       ),
 
-    // TODO: trap
     trap_statement: $ =>
       seq(
         keyword('trap'),
@@ -1535,7 +1685,7 @@ export default grammar({
     // because a valid variable can be recognized as generic_token.
     // If we exclude $ in the char set,
     // it would fail to match non-variable generic_token like $#
-    // Bare $ is handled by _command_argument_value instead. If it were
+    // Bare $ is handled by _command_argument instead. If it were
     // allowed here, the shared $ terminal and the zero-width _concat token
     // would make $foo and $foo$bar parse as generic concatenations.
     _command_argument_concatenation: $ => {
@@ -1557,6 +1707,8 @@ export default grammar({
       );
     },
 
+    // FIXME: echo -name"foo"
+    // -name"foo" should be concatenated argument instead of parameter
     command_parameter: $ =>
       seq(
         token(
@@ -1570,7 +1722,7 @@ export default grammar({
         ),
         // -Verbose:$false
         optional(
-          seq(token.immediate(':'), field('value', $._command_argument_value)),
+          seq(token.immediate(':'), field('value', $._command_argument)),
         ),
       ),
 
@@ -1582,7 +1734,8 @@ export default grammar({
     // but also NOTE that command argument can have a command-separated list
     // of generic_tokens, and hybrid with other expressions, this needs to be
     // figured out in source code
-    _command_argument_value: $ =>
+    // https://github.com/PowerShell/PowerShell/blob/ef64132f0a6e8d0e05ae8dc23753931caa89be7f/src/System.Management.Automation/engine/parser/Parser.cs#L6417-L6417
+    _command_argument: $ =>
       choice(
         make_argument_generic_token($),
         // The external token is not yet valid before command_name reduces, so
@@ -1597,8 +1750,14 @@ export default grammar({
         $.parenthesized_expression,
         $.scriptblock_literal,
         $.hashtable_literal,
+
+        $.member_access_expression, // only $foo.bar is allowed, [foo]::bar is invalid
+        $.element_access_expression,
+
+        $.invocation_expression, // FIXME: can't contain conditional access on the invocation site
       ),
 
+    // FIXME: 7zz
     command: $ =>
       prec.left(
         seq(
@@ -1606,7 +1765,7 @@ export default grammar({
           repeat(
             choice(
               // value only
-              field('argument', $._command_argument_value),
+              field('argument', $._command_argument),
               // -parameter:value
               // note that in "-foo bar" bar is not associated with -foo
               seq(field('parameter', $.command_parameter)),
@@ -1616,6 +1775,7 @@ export default grammar({
       ),
 
     // everything is literal except escaped_character
+    // https://github.com/PowerShell/PowerShell/blob/ef64132f0a6e8d0e05ae8dc23753931caa89be7f/src/System.Management.Automation/engine/parser/Parser.cs#L6363-L6364
     _double_quote_command_name_token: $ =>
       seq(
         choice(...DOUBLE_QUOTES),
