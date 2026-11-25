@@ -1761,7 +1761,13 @@ export default grammar({
     command: $ =>
       prec.left(
         seq(
-          field('name', $.command_name),
+          choice(
+            field('name', $.command_name),
+            seq(
+              choice('&', '.'),
+              field('name', alias($._command_argument, $.command_name)),
+            ),
+          ),
           repeat(
             choice(
               // value only

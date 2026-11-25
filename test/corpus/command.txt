@@ -210,3 +210,31 @@ echo foo$
     argument: (concatenation
       (generic_token)
       (generic_token))))
+
+==============================
+command: invocation operator
+==============================
+
+& git --help
+. write-host foo bar
+& $foo"git" --help
+
+------------------------------
+
+(source_file
+  (command
+    (command_name
+      (generic_token))
+    (generic_token))
+  (command
+    (command_name
+      (generic_token))
+    (generic_token)
+    (generic_token))
+  (command
+    (command_name
+      (concatenation
+        (simple_variable
+          (variable_name))
+        (expandable_string)))
+    (generic_token)))
