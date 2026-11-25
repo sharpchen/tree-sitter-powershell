@@ -1,0 +1,34 @@
+# tree-sitter-powershell
+
+## Goal
+
+- A grammar compatible with PowerShell Core language features.
+- Follow tree-sitter's convention where applicable.
+
+## Non-goal
+
+- Support legacy language features, such as `workflow`.
+- Strictly follow official grammar specification(which is unmaintained and not always correct).
+
+## What are opinionated
+
+- Everything is expression: anything can evaluate to a assignable value is an "expression", including flow control statement(e.g. `if`, `for` statement etc.)
+- Parsing type identifiers: identifiers in type literals like ``[Dictionary`2[[System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089], [System.String, mscorlib]]]`` are not part of the language but specific to .NET, they are still parsed structurally.
+
+## Known Limitations
+
+- LHS list of elements in the assignment expression are not limited to location values, that means `1,2 = 1,2` also parses.
+- Parenthesized location value list not supported, e.g. `((($foo), ($bar)), $baz) = ...`.
+
+## Acknowledgements
+
+- [tree-sitter-bash](https://github.com/tree-sitter/tree-sitter-bash)
+- [tree-sitter-c-sharp](https://github.com/tree-sitter/tree-sitter-c-sharp)
+- [tree-sitter-rust](https://github.com/tree-sitter/tree-sitter-rust)
+- [tree-sitter-php](https://github.com/tree-sitter/tree-sitter-php)
+- [tree-sitter-javascript](https://github.com/tree-sitter/tree-sitter-javascript)
+
+## References
+
+- [official spec](https://learn.microsoft.com/en-us/powershell/scripting/lang-spec/chapter-15?view=powershell-7.6)(not always reliable)
+- [PowerShell](https://github.com/PowerShell/PowerShell)(source code as the only truth)
