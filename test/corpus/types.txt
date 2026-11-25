@@ -19,8 +19,8 @@ simple: type accelerator
 ---
 
 (source_file
-  (type_accelerator_literal
-    (type_accelerator_identifier)))
+  (base_type_literal
+    (identifier)))
 
 ==========================
 simple: dot qualified type
@@ -121,8 +121,8 @@ generic: simple
           (identifier))
         (identifier))
       (type_argument_list
-        (type_accelerator_identifier)
-        (type_accelerator_identifier)))))
+        (identifier)
+        (identifier)))))
 
 ======================================
 generic: with `n
@@ -144,8 +144,8 @@ generic: with `n
         (identifier))
       (type_argument_count_specifier)
       (type_argument_list
-        (type_accelerator_identifier)
-        (type_accelerator_identifier)))))
+        (identifier)
+        (identifier)))))
 
 ======================================
 generic: nested with `n
@@ -171,11 +171,11 @@ generic: nested with `n
         (identifier)
         (type_argument_count_specifier))
       (type_argument_list
-        (type_accelerator_identifier)
-        (type_accelerator_identifier)
-        (type_accelerator_identifier)
-        (type_accelerator_identifier)
-        (type_accelerator_identifier)))))
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)))))
 
 =========================================
 generic: assembly-qualified type argument
@@ -232,7 +232,7 @@ array: multi-dim
 (source_file
   (array_type_literal
     (array_type_identifier
-      (type_accelerator_identifier)
+      (identifier)
       (array_rank_specifier))))
 
 ===
@@ -249,7 +249,7 @@ array: jagged
       (array_type_identifier
         (array_type_identifier
           (array_type_identifier
-            (type_accelerator_identifier)
+            (identifier)
             (array_rank_specifier))
           (array_rank_specifier))
         (array_rank_specifier))

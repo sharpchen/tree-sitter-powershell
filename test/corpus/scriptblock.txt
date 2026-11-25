@@ -86,7 +86,7 @@ scriptblock: flat comma-separated attribute arguments
       (parameter_list
         (parameter
           (attribute
-            (type_accelerator_identifier)
+            (identifier)
             (attribute_argument_list
               (attribute_argument
                 (expandable_string))
@@ -124,10 +124,10 @@ scriptblock: flat attribute list
     (param_block
       (attribute_list
         (attribute
-          (type_accelerator_identifier)
+          (identifier)
           (attribute_argument_list))
         (attribute
-          (type_accelerator_identifier)
+          (identifier)
           (attribute_argument_list)))
       (parameter_list
         (parameter
@@ -162,7 +162,7 @@ scriptblock: empty attribute arguments
     (param_block
       (attribute_list
         (attribute
-          (type_accelerator_identifier)
+          (identifier)
           (attribute_argument_list)))
       (parameter_list
         (parameter
@@ -201,8 +201,8 @@ scriptblock: type literal as attribute
           (attribute
             (identifier)
             (attribute_argument_list))
-          (type_accelerator_literal
-            (type_accelerator_identifier))
+          (base_type_literal
+            (identifier))
           (attribute
             (identifier)
             (attribute_argument_list))
@@ -230,7 +230,7 @@ scriptblock: mixed attribute arguments
       (parameter_list
         (parameter
           (attribute
-            (type_accelerator_identifier)
+            (identifier)
             (attribute_argument_list
               (attribute_argument
                 (identifier)
@@ -240,10 +240,10 @@ scriptblock: mixed attribute arguments
                 (identifier))
               (attribute_argument
                 (expandable_string))))
-          (type_accelerator_literal
-            (type_accelerator_identifier))
+          (base_type_literal
+            (identifier))
           (attribute
-            (type_accelerator_identifier)
+            (identifier)
             (attribute_argument_list
               (attribute_argument
                 (identifier)

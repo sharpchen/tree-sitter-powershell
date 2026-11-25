@@ -24,8 +24,8 @@ $foo ??= 1
     (integer_literal))
   (assignment_expression
     (cast_expression
-      (type_accelerator_literal
-        (type_accelerator_identifier))
+      (base_type_literal
+        (identifier))
       (simple_variable
         (variable_name)))
     (integer_literal)))
@@ -245,40 +245,40 @@ unary - cast
 
 (source_file
   (cast_expression
-    (type_accelerator_literal
-      (type_accelerator_identifier))
+    (base_type_literal
+      (identifier))
     (simple_variable
       (variable_name)))
   (cast_expression
-    (type_accelerator_literal
-      (type_accelerator_identifier))
-    (type_accelerator_literal
-      (type_accelerator_identifier)))
+    (base_type_literal
+      (identifier))
+    (base_type_literal
+      (identifier)))
   (cast_expression
-    (type_accelerator_literal
-      (type_accelerator_identifier))
+    (base_type_literal
+      (identifier))
     (parenthesized_expression
       (binary_expression
         (integer_literal)
         (integer_literal))))
   (cast_expression
-    (type_accelerator_literal
-      (type_accelerator_identifier))
+    (base_type_literal
+      (identifier))
     (sub_expression
       (binary_expression
         (integer_literal)
         (integer_literal))))
   (cast_expression
-    (type_accelerator_literal
-      (type_accelerator_identifier))
+    (base_type_literal
+      (identifier))
     (array_expression
       (array_literal
         (integer_literal)
         (integer_literal)
         (integer_literal))))
   (cast_expression
-    (type_accelerator_literal
-      (type_accelerator_identifier))
+    (base_type_literal
+      (identifier))
     (hashtable_literal)))
 
 ==============================
@@ -328,8 +328,8 @@ $local:foo:: $bar. baz:: "${local:foo}":: "???". (123)
 
 (source_file
   (member_access_expression
-    (type_accelerator_literal
-      (type_accelerator_identifier))
+    (base_type_literal
+      (identifier))
     (identifier))
   (member_access_expression
     (simple_variable
@@ -476,13 +476,13 @@ $([type])[0]
     (integer_literal))
   (element_access_expression
     (parenthesized_expression
-      (type_accelerator_literal
-        (type_accelerator_identifier)))
+      (base_type_literal
+        (identifier)))
     (integer_literal))
   (element_access_expression
     (sub_expression
-      (type_accelerator_literal
-        (type_accelerator_identifier)))
+      (base_type_literal
+        (identifier)))
     (integer_literal))
   (element_access_expression
     (array_expression
@@ -505,10 +505,10 @@ element access - error
   (integer_literal)
   (ERROR
     (generic_token))
-  (type_accelerator_literal
-    (type_accelerator_identifier))
+  (base_type_literal
+    (identifier))
   (ERROR
-    (generic_token)))
+    (integer_literal)))
 
 ==============================
 access expression - mixed
@@ -630,8 +630,8 @@ $bar
 (source_file
   (invocation_expression
     (member_access_expression
-      (type_accelerator_literal
-        (type_accelerator_identifier))
+      (base_type_literal
+        (identifier))
       (identifier))
     (method_argument_list
       (verbatim_string)
