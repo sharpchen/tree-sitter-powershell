@@ -238,3 +238,54 @@ command: invocation operator
           (variable_name))
         (expandable_string)))
     (generic_token)))
+
+==============================
+command: pipeline
+==============================
+
+1,2,3 | foo | bar
+
+1,2,3 |
+ foo |
+ bar
+
+1,2,3
+ | foo
+ | bar
+
+------------------------------
+
+(source_file
+  (pipeline
+    (array_literal
+      (integer_literal)
+      (integer_literal)
+      (integer_literal))
+    (command
+      (command_name
+        (generic_token)))
+    (command
+      (command_name
+        (generic_token))))
+  (pipeline
+    (array_literal
+      (integer_literal)
+      (integer_literal)
+      (integer_literal))
+    (command
+      (command_name
+        (generic_token)))
+    (command
+      (command_name
+        (generic_token))))
+  (pipeline
+    (array_literal
+      (integer_literal)
+      (integer_literal)
+      (integer_literal))
+    (command
+      (command_name
+        (generic_token)))
+    (command
+      (command_name
+        (generic_token)))))

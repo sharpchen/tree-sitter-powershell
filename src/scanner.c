@@ -13,8 +13,14 @@ enum TokenType {
   VARIABLE_SCOPE,
   CONCAT,
   BARE_DOLLAR,
-  LABEL
+  LABEL,
+  LEADING_PIPE_CONTINUATION
 };
+
+static inline bool is_horizontal_wspace(int32_t ch)
+{
+  return ch != '\r' && ch != '\n' && iswspace(ch);
+}
 
 static inline void skip(TSLexer* lexer)
 {
@@ -252,6 +258,34 @@ static bool scan_bare_dollar(void* payload, TSLexer* lexer, const bool* valid_sy
   return true;
 }
 
+static bool scan_leading_pipe_continuation(void* payload, TSLexer* lexer, const bool* valid_symbols)
+{
+  if (!valid_symbols[LEADING_PIPE_CONTINUATION]) return false;
+  // ... ^ ... \n
+  // ... | command
+  while (is_horizontal_wspace(lexer->lookahead)) skip(lexer);
+
+  if (lexer->lookahead == '\r') {
+    skip(lexer);
+    if (lexer->lookahead == '\n') skip(lexer);
+  } else if (lexer->lookahead == '\n') {
+    skip(lexer);
+  } else {
+    // if no new line after spaces, it's not a continuation
+    return false;
+  }
+
+  while (is_horizontal_wspace(lexer->lookahead)) skip(lexer);
+
+  if (lexer->lookahead != '|') return false;
+
+  advance(lexer);
+  lexer->result_symbol = LEADING_PIPE_CONTINUATION;
+  lexer->mark_end(lexer);
+
+  return true;
+}
+
 bool tree_sitter_powershell_external_scanner_scan(
     void* payload, TSLexer* lexer, const bool* valid_symbols)
 {
@@ -281,6 +315,9 @@ bool tree_sitter_powershell_external_scanner_scan(
   if ((valid_symbols[VARIABLE_SCOPE] || valid_symbols[VARIABLE_NAMESPACE])
       && scan_variable_qualifier(payload, lexer, valid_symbols))
     return true;
+
+  if (valid_symbols[LEADING_PIPE_CONTINUATION])
+    return scan_leading_pipe_continuation(payload, lexer, valid_symbols);
 
   return false;
 }

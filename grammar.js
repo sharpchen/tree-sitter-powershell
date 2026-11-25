@@ -276,6 +276,7 @@ export default grammar({
     $._concat,
     $._bare_dollar_generic_token_extern,
     $.label,
+    $._leading_pipe_continuation,
   ],
 
   conflicts: $ => [
@@ -418,6 +419,7 @@ export default grammar({
         $.data_expression,
 
         $.command,
+        $.pipeline,
       ),
 
     statement: $ =>
@@ -1775,6 +1777,25 @@ export default grammar({
               // -parameter:value
               // note that in "-foo bar" bar is not associated with -foo
               seq(field('parameter', $.command_parameter)),
+            ),
+          ),
+        ),
+      ),
+
+    pipeline: $ =>
+      prec.right(
+        PREC.PIPE,
+        seq(
+          choice($._not_statement_expr, $.command),
+          repeat1(
+            seq(
+              choice(
+                // trailing pipe
+                seq('|', repeat(NEW_LINE)),
+                // leading pipe
+                seq(alias($._leading_pipe_continuation, '|'), repeat(NEW_LINE)),
+              ),
+              $.command,
             ),
           ),
         ),
