@@ -26,7 +26,7 @@ const VARIABLE_NAME_CHAR_U = String.raw`\p{L}\p{Nd}_?`;
 const VARIABLE_NAME_U_RE = /[\p{L}\p{Nd}_?]+/u;
 
 const MULTIPLIER_SUFFIXES = ['kb', 'mb', 'gb', 'tb', 'pb'];
-const INTEGER_LITERAL_SUFFIXES = ['y', 'uy', 's', 'us', 'l', 'u', 'ul', 'n'];
+const INTEGER_LITERAL_SUFFIXES = ['y', 's', 'l', 'n', 'u', 'uy', 'us', 'ul'];
 
 // choice(...DOUBLE_QUOTES) generates visible anonymous node
 // regex is not visible at all
@@ -60,11 +60,12 @@ const COMMAND_ARGUMENT_GENERIC_TOKEN_STARTER_CHAR_U_SET = new RegExp(
   'u',
 );
 
-// this additionally excludes #, @ and [, which differs from official spec
+// this additionally excludes #, @ and [, which differs from official spec.
+// Digit-leading command names are handled by the external scanner.
 // $ is handled separately by make_argument_generic_token, because not every
 // $-prefixed word is a command name (e.g. $foo is a variable).
-const COMMAND_TOKEN_STARTER_CHAR_U_SET_RE = new RegExp(
-  `[^#@\\[${GENERIC_TOKEN_CHAR_EXCLUDED_U}]`,
+const COMMAND_TOKEN_NON_DIGIT_STARTER_CHAR_U_SET_RE = new RegExp(
+  `[^0-9#@\\[${GENERIC_TOKEN_CHAR_EXCLUDED_U}]`,
   'u',
 );
 
@@ -107,17 +108,23 @@ function make_argument_generic_token($, opts) {
 function make_command_name_generic_token($) {
   return alias(
     choice(
+      // NOTE: DON'T MOVE THIS REGEX RULE
+      // because a charset generation to generic_token_chars.h relies on this position
+      // to get the generated char set variable name in parser.c
+      // although the name can be volatile on different ts versions
+      // it should be stable enough for a same version
       token(
         prec(
           -1,
           new RegExp(
-            `${COMMAND_TOKEN_STARTER_CHAR_U_SET_RE.source}${GENERIC_TOKEN_CHAR_U_SET_RE.source}*`,
+            `${COMMAND_TOKEN_NON_DIGIT_STARTER_CHAR_U_SET_RE.source}${GENERIC_TOKEN_CHAR_U_SET_RE.source}*`,
             'u',
           ),
         ),
       ),
       VARIABLE_LIKE_GENERIC_TOKEN_RE,
       $._bare_dollar_generic_token_extern,
+      $._command_name_number_start,
     ),
     $.generic_token,
   );
@@ -179,6 +186,7 @@ export default grammar({
     $.label,
     $._leading_pipe_continuation,
     $.redirection_descriptor,
+    $._command_name_number_start,
   ],
 
   conflicts: $ => [
@@ -252,6 +260,10 @@ export default grammar({
       ),
 
     // member_access_expression in normal context
+    // TODO: 1. and 1.d are also a valid real_literal
+    // and 1.u is a valid integer_literal
+    // TODO: IN FACT, only integer_literal without any suffix is not member accessible
+    // 0.1.length, .1.length, 1u.length are all valid member_access !
     _value_except_number: $ =>
       choice($._value_except_number_and_type, $.type_literal),
 
@@ -885,8 +897,17 @@ export default grammar({
       );
     },
 
-    // FIXME: 1?2:3 is command name, that is, condition must have at least one
-    // space to the ? to be a ternary expr
+    // FIXME: 1?2:3 is command name
+    // the diverge point is ?
+    // the pwsh engine parse it as command on command probe
+    // 1?2:3 # command
+    // 1 + 1?2:3 # ternary
+    // 1?2:3 + 1 # command
+    // $foo = 1?2:3 # command
+    // $foo = 1 + 1?2:3 # ternary
+    // that is, the token is recognized as command when it's ambiguous in the context
+    // the command has higher priority in such case
+    // so, we should add the adjacent version of ternary expression to command rule.
     conditional_expression: $ => {
       const cond = [
         $.binary_expression,
@@ -1664,7 +1685,6 @@ export default grammar({
         $.invocation_expression, // FIXME: can't contain conditional access on the invocation site
       ),
 
-    // FIXME: 7zz
     command: $ =>
       prec.left(
         seq(

@@ -13,6 +13,8 @@ echo foo>
 
 foo>1 bar
 
+1.f
+
 ------------------------------
 
 (source_file
@@ -43,7 +45,71 @@ foo>1 bar
   (command
     (command_name
       (generic_token))
-    (generic_token)))
+    (generic_token))
+  (command
+    (command_name
+      (generic_token))))
+
+==============================
+command: number-like names
+==============================
+
+7zz
+1pass
+1.f
+1[0]
+.foo
+.5foo
+0bfoo
+0xfoo
+1pfoo
+1.2foo
+1efoo
+1e+
+1e-foo
+
+------------------------------
+
+(source_file
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token))))
 
 ==============================
 command: command name concat

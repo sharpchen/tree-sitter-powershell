@@ -1,30 +1,43 @@
 param (
-    [Parameter(Mandatory)]
+    [Parameter(Mandatory, ParameterSetName = 'FromRuleName')]
     [string]$RuleName,
+
+    [Parameter(Mandatory, ParameterSetName = 'FromSetName')]
+    [string]$SetName,
 
     [Parameter(Mandatory)]
     [string]$OutFile,
 
+    [Parameter(ParameterSetName = 'FromRuleName')]
+    [Parameter(Mandatory, ParameterSetName = 'FromSetName')]
     [string]$CCharSetName,
 
+    [Parameter(ParameterSetName = 'FromRuleName')]
     [short]$CharSetIndex = 1
 )
 
 begin {
-    if (!$PSBoundParameters.ContainsKey('CCharSetName')) {
-        $CCharSetName = $RuleName
-    }
     $parser_c = Get-Item $PSScriptRoot/../src/parser.c -ErrorAction Stop
     $content = Get-Content $parser_c -Raw
 
-    if ($content -cnotmatch "\[(?<symbol>\w+)\]\s*=\s*""$RuleName"",") {
-        Write-Error @"
-    src/parser.c doesn't contain symbol name for $.$RuleName.
-"@ -ErrorAction Stop
-    }
+    switch ($PSCmdlet.ParameterSetName) {
+        FromRuleName {
+            if (!$PSBoundParameters.ContainsKey('CCharSetName')) {
+                $CCharSetName = $RuleName
+            }
+            if ($content -cnotmatch "\[(?<symbol>\w+)\]\s*=\s*""$RuleName"",") {
+                Write-Error " src/parser.c doesn't contain symbol name for $.$RuleName." -ErrorAction Stop
+            }
 
-    $symbol_name = $MATCHES.symbol
-    $character_set_name = "${symbol_name}_character_set_$CharSetIndex"
+            $symbol_name = $MATCHES.symbol
+            $character_set_name = "${symbol_name}_character_set_$CharSetIndex"
+
+        }
+
+        FromSetName {
+            $character_set_name = $SetName
+        }
+    }
 
     if (
         $content -cnotmatch

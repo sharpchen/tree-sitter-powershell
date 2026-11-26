@@ -73,6 +73,31 @@ real: omit dot
   (real_literal))
 
 ===
+number: scanner boundaries
+===
+
+1e3
+1e-3
+1.2e3
+1.2e3d
+.5
+0x1f
+0b101
+1.2
+
+---
+
+(source_file
+  (real_literal)
+  (real_literal)
+  (real_literal)
+  (real_literal)
+  (real_literal)
+  (integer_literal)
+  (integer_literal)
+  (real_literal))
+
+===
 real: exponent
 ===
 

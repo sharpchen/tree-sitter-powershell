@@ -99,9 +99,9 @@ assignment - error - non location value
 ------------------------------
 
 (source_file
+  (integer_literal)
   (ERROR
-    (integer_literal))
-  (integer_literal))
+    (assembly_version)))
 
 ==============================
 assignment - error - unsupported operator
@@ -112,15 +112,13 @@ $foo, $bar += 1,2
 ------------------------------
 
 (source_file
-  (ERROR
-    (array_literal
-      (simple_variable
-        (variable_name))
-      (simple_variable
-        (variable_name))))
   (array_literal
-    (integer_literal)
-    (integer_literal)))
+    (simple_variable
+      (variable_name))
+    (simple_variable
+      (variable_name)))
+  (ERROR
+    (assembly_version)))
 
 ==============================
 binary
@@ -142,6 +140,42 @@ binary
     (binary_expression
       (integer_literal)
       (integer_literal))
+    (integer_literal)))
+
+==============================
+binary - range
+==============================
+
+1..2
+
+1 .. 2
+
+1...2
+
+------------------------------
+
+(source_file
+  (binary_expression
+    (integer_literal)
+    (integer_literal))
+  (binary_expression
+    (integer_literal)
+    (integer_literal))
+  (binary_expression
+    (integer_literal)
+    (real_literal)))
+
+==============================
+binary - unspaced format operator
+==============================
+
+1-f2
+
+------------------------------
+
+(source_file
+  (binary_expression
+    (integer_literal)
     (integer_literal)))
 
 ==============================
@@ -502,9 +536,9 @@ element access - error
 ------------------------------
 
 (source_file
-  (integer_literal)
-  (ERROR
-    (generic_token))
+  (command
+    (command_name
+      (generic_token)))
   (base_type_literal
     (identifier))
   (ERROR

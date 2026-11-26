@@ -2,6 +2,8 @@
 #include <stdint.h>
 #include <wctype.h>
 
+#include "char_traits.h"
+#include "generic_token_chars.h"
 #include "identifier_chars.h"
 #include "identifier_starter_chars.h"
 #include "tree_sitter/parser.h"
@@ -15,7 +17,8 @@ enum TokenType {
   BARE_DOLLAR,
   LABEL,
   LEADING_PIPE_CONTINUATION,
-  REDIRECTION_DESCRIPTOR
+  REDIRECTION_DESCRIPTOR,
+  COMMAND_NAME_NUMBER_START
 };
 
 static inline bool is_horizontal_wspace(int32_t ch)
@@ -316,6 +319,204 @@ static bool scan_redirection_descriptor(void* payload, TSLexer* lexer, const boo
   return true;
 }
 
+static bool scan_command_name_number_start(void* payload, TSLexer* lexer, const bool* valid_symbols)
+{
+  if (!valid_symbols[COMMAND_NAME_NUMBER_START]) return false;
+
+  if (!iswdigit(lexer->lookahead) && lexer->lookahead != '.') return false;
+
+  bool is_decimal = false;
+  bool is_hex = false;
+  bool is_binary = false;
+
+  bool decimal_dot_met = false;
+  uint32_t consumed_digits = 0;
+  bool is_decimal_int = false;
+  // first scan number without any suffix and multiplier
+  // including decimal, hex, and binary
+  switch (lexer->lookahead) {
+    case '0':
+      advance(lexer);
+      switch (lexer->lookahead) {
+        case 'b':
+        case 'B':
+          advance(lexer);
+          consumed_digits = 0;
+          while (lexer->lookahead == '0' || lexer->lookahead == '1') {
+            advance(lexer);
+            consumed_digits++;
+          }
+          // a bare 0b is not valid number but a generic token
+          if (consumed_digits == 0) {
+            while (is_generic_token_char(lexer->lookahead)) advance(lexer);
+            lexer->result_symbol = COMMAND_NAME_NUMBER_START;
+            lexer->mark_end(lexer);
+            return true;
+          }
+          is_binary = true;
+          break;
+
+        case 'x':
+        case 'X':
+          advance(lexer);
+          consumed_digits = 0;
+          while (iswxdigit(lexer->lookahead)) {
+            advance(lexer);
+            consumed_digits++;
+          }
+          // a bare 0x is not valid number but a generic token
+          if (consumed_digits == 0) {
+            while (is_generic_token_char(lexer->lookahead)) advance(lexer);
+            lexer->result_symbol = COMMAND_NAME_NUMBER_START;
+            lexer->mark_end(lexer);
+            return true;
+          }
+          is_hex = true;
+          break;
+
+        default:
+          // a bare 0 is valid number, so we don't count here
+          // there can have only one dot in the float number
+          // the second dot is a member accessor, e.g. 1.1.length
+          decimal_dot_met = false;
+          while (iswdigit(lexer->lookahead) || (!decimal_dot_met && lexer->lookahead == '.')) {
+            if (lexer->lookahead == '.') decimal_dot_met = true;
+            advance(lexer);
+          }
+          is_decimal = true;
+          if (!decimal_dot_met) is_decimal_int = true;
+      }
+      break;
+
+    case '.':
+      advance(lexer);
+      consumed_digits = 0;
+      while (iswdigit(lexer->lookahead)) {
+        advance(lexer);
+        consumed_digits++;
+      }
+      // a bare dot is neither a valid number nor a generic_token this scanner intended to handle
+      // it should be handled by other rules
+      if (consumed_digits == 0) {
+        return false;
+      }
+      is_decimal = true;
+      break;
+
+    // other decimal digits other than '0'
+    // there is at least one decimal digit, so no need to count
+    default:
+      decimal_dot_met = false;
+      while (iswdigit(lexer->lookahead) || (!decimal_dot_met && lexer->lookahead == '.')) {
+        if (lexer->lookahead == '.') decimal_dot_met = true;
+        advance(lexer);
+      }
+      is_decimal = true;
+      if (!decimal_dot_met) is_decimal_int = true;
+      break;
+  }
+
+  bool exp_met = false;
+  switch (lexer->lookahead) {
+    case 'e':
+    case 'E':
+      advance(lexer);
+
+      if (ps_is_dash(lexer->lookahead) || lexer->lookahead == '+') advance(lexer);
+
+      consumed_digits = 0;
+      while (iswdigit(lexer->lookahead)) {
+        advance(lexer);
+        consumed_digits++;
+      }
+
+      if (consumed_digits == 0) {
+        while (is_generic_token_char(lexer->lookahead)) advance(lexer);
+        lexer->result_symbol = COMMAND_NAME_NUMBER_START;
+        lexer->mark_end(lexer);
+        return true;
+      }
+      exp_met = true;
+  }
+
+  bool suffix_met = false;
+  switch (lexer->lookahead) {
+    case 'y':
+    case 's':
+    case 'l':
+    case 'n':
+    case 'Y':
+    case 'S':
+    case 'L':
+    case 'N':
+      advance(lexer);
+      suffix_met = true;
+      break;
+    case 'u':
+    case 'U':
+      advance(lexer);
+      switch (lexer->lookahead) {
+        case 'y':
+        case 's':
+        case 'l':
+        case 'Y':
+        case 'S':
+        case 'L':
+          advance(lexer);
+      }
+      suffix_met = true;
+  }
+
+  // real literal suffix and integer literal suffix can't coexist
+  if (!suffix_met) {
+    switch (lexer->lookahead) {
+      case 'd':
+      case 'D':
+        advance(lexer);
+        suffix_met = true;
+    }
+  }
+
+  // scan multiplier, multiplier is the last component of number literal
+  bool multiplier_met = false;
+  switch (lexer->lookahead) {
+    case 'k':
+    case 'm':
+    case 'g':
+    case 't':
+    case 'p':
+    case 'K':
+    case 'M':
+    case 'G':
+    case 'T':
+    case 'P':
+      advance(lexer);
+      if (lexer->lookahead == 'b' || lexer->lookahead == 'B') {
+        advance(lexer);
+        multiplier_met = true;
+      } else {
+        while (is_generic_token_char(lexer->lookahead)) advance(lexer);
+        lexer->result_symbol = COMMAND_NAME_NUMBER_START;
+        lexer->mark_end(lexer);
+        return true;
+      }
+      break;
+  }
+
+  bool allow_dot_access =
+      !is_decimal_int || (is_decimal_int && (exp_met || suffix_met || multiplier_met));
+
+  if (lexer->eof(lexer) || ps_force_start_new_token_after_number(lexer->lookahead, false)
+      || ps_force_start_new_token(lexer->lookahead)
+      || (!allow_dot_access && lexer->lookahead == '.'))
+    return false;
+
+  while (is_generic_token_char(lexer->lookahead)) advance(lexer);
+  lexer->result_symbol = COMMAND_NAME_NUMBER_START;
+  lexer->mark_end(lexer);
+  return true;
+}
+
 bool tree_sitter_powershell_external_scanner_scan(
     void* payload, TSLexer* lexer, const bool* valid_symbols)
 {
@@ -324,6 +525,10 @@ bool tree_sitter_powershell_external_scanner_scan(
   if (valid_symbols[CONCAT] && scan_concat(payload, lexer, valid_symbols)) {
     return true;
   }
+
+  if (valid_symbols[COMMAND_NAME_NUMBER_START]
+      && scan_command_name_number_start(payload, lexer, valid_symbols))
+    return true;
 
   if (valid_symbols[LABEL] && scan_label(payload, lexer, valid_symbols)) return true;
 

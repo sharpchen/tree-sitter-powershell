@@ -402,15 +402,7 @@
                       },
                       {
                         "type": "PATTERN",
-                        "value": "(?i)uy"
-                      },
-                      {
-                        "type": "PATTERN",
                         "value": "(?i)s"
-                      },
-                      {
-                        "type": "PATTERN",
-                        "value": "(?i)us"
                       },
                       {
                         "type": "PATTERN",
@@ -418,15 +410,23 @@
                       },
                       {
                         "type": "PATTERN",
+                        "value": "(?i)n"
+                      },
+                      {
+                        "type": "PATTERN",
                         "value": "(?i)u"
                       },
                       {
                         "type": "PATTERN",
-                        "value": "(?i)ul"
+                        "value": "(?i)uy"
                       },
                       {
                         "type": "PATTERN",
-                        "value": "(?i)n"
+                        "value": "(?i)us"
+                      },
+                      {
+                        "type": "PATTERN",
+                        "value": "(?i)ul"
                       }
                     ]
                   },
@@ -519,15 +519,7 @@
                   },
                   {
                     "type": "PATTERN",
-                    "value": "(?i)uy"
-                  },
-                  {
-                    "type": "PATTERN",
                     "value": "(?i)s"
-                  },
-                  {
-                    "type": "PATTERN",
-                    "value": "(?i)us"
                   },
                   {
                     "type": "PATTERN",
@@ -535,15 +527,23 @@
                   },
                   {
                     "type": "PATTERN",
+                    "value": "(?i)n"
+                  },
+                  {
+                    "type": "PATTERN",
                     "value": "(?i)u"
                   },
                   {
                     "type": "PATTERN",
-                    "value": "(?i)ul"
+                    "value": "(?i)uy"
                   },
                   {
                     "type": "PATTERN",
-                    "value": "(?i)n"
+                    "value": "(?i)us"
+                  },
+                  {
+                    "type": "PATTERN",
+                    "value": "(?i)ul"
                   }
                 ]
               },
@@ -11568,7 +11568,7 @@
                       "value": -1,
                       "content": {
                         "type": "PATTERN",
-                        "value": "[^#@\\[{}();,|&$`\"“”„'‘’‚‛\\p{Zs}\\p{Zl}\\p{Zp}\\u0009\\u000B\\u000C\\r\\n][^{}();,|&$`\"“”„'‘’‚‛\\p{Zs}\\p{Zl}\\p{Zp}\\u0009\\u000B\\u000C\\r\\n]*",
+                        "value": "[^0-9#@\\[{}();,|&$`\"“”„'‘’‚‛\\p{Zs}\\p{Zl}\\p{Zp}\\u0009\\u000B\\u000C\\r\\n][^{}();,|&$`\"“”„'‘’‚‛\\p{Zs}\\p{Zl}\\p{Zp}\\u0009\\u000B\\u000C\\r\\n]*",
                         "flags": "u"
                       }
                     }
@@ -11581,6 +11581,10 @@
                   {
                     "type": "SYMBOL",
                     "name": "_bare_dollar_generic_token_extern"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_command_name_number_start"
                   }
                 ]
               },
@@ -12580,7 +12584,7 @@
                   "value": -1,
                   "content": {
                     "type": "PATTERN",
-                    "value": "[^#@\\[{}();,|&$`\"“”„'‘’‚‛\\p{Zs}\\p{Zl}\\p{Zp}\\u0009\\u000B\\u000C\\r\\n][^{}();,|&$`\"“”„'‘’‚‛\\p{Zs}\\p{Zl}\\p{Zp}\\u0009\\u000B\\u000C\\r\\n]*",
+                    "value": "[^0-9#@\\[{}();,|&$`\"“”„'‘’‚‛\\p{Zs}\\p{Zl}\\p{Zp}\\u0009\\u000B\\u000C\\r\\n][^{}();,|&$`\"“”„'‘’‚‛\\p{Zs}\\p{Zl}\\p{Zp}\\u0009\\u000B\\u000C\\r\\n]*",
                     "flags": "u"
                   }
                 }
@@ -12593,6 +12597,10 @@
               {
                 "type": "SYMBOL",
                 "name": "_bare_dollar_generic_token_extern"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_command_name_number_start"
               }
             ]
           },
@@ -13149,6 +13157,10 @@
     {
       "type": "SYMBOL",
       "name": "redirection_descriptor"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_command_name_number_start"
     }
   ],
   "inline": [
