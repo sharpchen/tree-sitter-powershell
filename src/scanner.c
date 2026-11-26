@@ -14,7 +14,8 @@ enum TokenType {
   CONCAT,
   BARE_DOLLAR,
   LABEL,
-  LEADING_PIPE_CONTINUATION
+  LEADING_PIPE_CONTINUATION,
+  REDIRECTION_DESCRIPTOR
 };
 
 static inline bool is_horizontal_wspace(int32_t ch)
@@ -286,6 +287,35 @@ static bool scan_leading_pipe_continuation(void* payload, TSLexer* lexer, const 
   return true;
 }
 
+static bool scan_redirection_descriptor(void* payload, TSLexer* lexer, const bool* valid_symbols)
+{
+  if (!valid_symbols[REDIRECTION_DESCRIPTOR]) return false;
+
+  while (is_horizontal_wspace(lexer->lookahead)) skip(lexer);
+
+  switch (lexer->lookahead) {
+    case '*':
+    case '1':
+    case '2':
+    case '3':
+    case '4':
+    case '5':
+    case '6':
+      break;
+    default:
+      return false;
+  }
+
+  advance(lexer);  // consume descriptor
+
+  // next immediate char must be > otherwise not a redirection
+  if (lexer->lookahead != '>') return false;
+
+  lexer->result_symbol = REDIRECTION_DESCRIPTOR;
+  lexer->mark_end(lexer);
+  return true;
+}
+
 bool tree_sitter_powershell_external_scanner_scan(
     void* payload, TSLexer* lexer, const bool* valid_symbols)
 {
@@ -316,8 +346,15 @@ bool tree_sitter_powershell_external_scanner_scan(
       && scan_variable_qualifier(payload, lexer, valid_symbols))
     return true;
 
-  if (valid_symbols[LEADING_PIPE_CONTINUATION])
+  // Redirection is tried before the leading-pipe continuation because the
+  // latter skips horizontal whitespace and a newline. A failed probe must not
+  // prevent a redirection descriptor from being recognized in the same state.
+  if (valid_symbols[REDIRECTION_DESCRIPTOR] || valid_symbols[LEADING_PIPE_CONTINUATION]) {
+    if (valid_symbols[REDIRECTION_DESCRIPTOR]
+        && scan_redirection_descriptor(payload, lexer, valid_symbols))
+      return true;
     return scan_leading_pipe_continuation(payload, lexer, valid_symbols);
+  }
 
   return false;
 }

@@ -4,6 +4,8 @@
  * @license MIT
  */
 
+// oxlint-disable no-unused-vars
+
 /// <reference types="tree-sitter-cli/dsl" />
 // @ts-check
 
@@ -51,6 +53,13 @@ const GENERIC_TOKEN_CHAR_U_SET_RE = new RegExp(
   'u',
 );
 
+// dedicatedly exclude > from being starter char
+// because it's interpreted as redirection immediately
+const COMMAND_ARGUMENT_GENERIC_TOKEN_STARTER_CHAR_U_SET = new RegExp(
+  `[^${GENERIC_TOKEN_CHAR_EXCLUDED_U}>]`,
+  'u',
+);
+
 // this additionally excludes #, @ and [, which differs from official spec
 // $ is handled separately by make_argument_generic_token, because not every
 // $-prefixed word is a command name (e.g. $foo is a variable).
@@ -78,7 +87,10 @@ function make_argument_generic_token($, opts) {
   return alias(
     choice(
       // no $ allowed, otherwise $foo in `echo $foo$bar` is not parsed as variable
-      new RegExp(`${GENERIC_TOKEN_CHAR_U_SET_RE.source}+`, 'u'),
+      new RegExp(
+        `${COMMAND_ARGUMENT_GENERIC_TOKEN_STARTER_CHAR_U_SET.source}${GENERIC_TOKEN_CHAR_U_SET_RE.source}*`,
+        'u',
+      ),
       VARIABLE_LIKE_GENERIC_TOKEN_RE,
       // standalone $ is only valid where no variable branch competes
       ...(opts.allow_bare_dollar ? [$._bare_dollar_generic_token_extern] : []),
@@ -166,6 +178,7 @@ export default grammar({
     $._bare_dollar_generic_token_extern,
     $.label,
     $._leading_pipe_continuation,
+    $.redirection_descriptor,
   ],
 
   conflicts: $ => [
@@ -287,8 +300,9 @@ export default grammar({
     _pipeline: $ =>
       choice(
         $._not_statement_expr,
-        // TODO: redirected_expression
         $.command,
+        $.redirected_expression,
+        $.pipeline,
       ),
 
     expression: $ =>
@@ -308,6 +322,7 @@ export default grammar({
 
         $.command,
         $.pipeline,
+        $.redirected_expression,
       ),
 
     statement: $ =>
@@ -1174,6 +1189,8 @@ export default grammar({
           ['-shl', PREC.COMPARISON],
 
           ['-f', PREC.FORMAT_OPERATOR],
+          // FIXME: 1..2 is not binary_expression
+          // but 1 .. 2 is
           ['..', PREC.RANGE_OPERATOR],
 
           ['+', PREC.ADDITIVE_BINARY],
@@ -1674,7 +1691,7 @@ export default grammar({
       prec.right(
         PREC.PIPE,
         seq(
-          choice($._not_statement_expr, $.command),
+          choice($._not_statement_expr, $.command, $.redirected_expression),
           repeat1(
             seq(
               choice(
@@ -1683,7 +1700,89 @@ export default grammar({
                 // leading pipe
                 seq(alias($._leading_pipe_continuation, '|'), repeat(NEW_LINE)),
               ),
-              $.command,
+              choice($._not_statement_expr, $.command),
+            ),
+          ),
+        ),
+      ),
+
+    file_redirection: $ =>
+      // if redirection_descriptor presents, it requires adjacency to >
+      // if not present, no adjacency required, so we separated it with two seq
+      // instead of using optional($.redirection_descriptor)
+      choice(
+        seq(
+          field('descriptor', $.redirection_descriptor),
+          // choice of tokens made visible in tree
+          choice(token.immediate('>'), token.immediate('>>')),
+          // https://github.com/PowerShell/PowerShell/blob/ef64132f0a6e8d0e05ae8dc23753931caa89be7f/src/System.Management.Automation/engine/parser/Parser.cs#L6180-L6180
+          field('destination', $._command_argument),
+        ),
+        // without a descriptor `>` is separated from the command by whitespace
+        seq(
+          choice(token('>'), token('>>')),
+          // https://github.com/PowerShell/PowerShell/blob/ef64132f0a6e8d0e05ae8dc23753931caa89be7f/src/System.Management.Automation/engine/parser/Parser.cs#L6180-L6180
+          field('destination', $._command_argument),
+        ),
+      ),
+
+    variable_redirection: $ => {
+      const dest = field(
+        'destination',
+        alias(
+          token(
+            // prec against file_redirection
+            // as variable:foo is a valid _command_argument
+            prec(
+              1,
+              seq(
+                insensitive('variable:'),
+                token.immediate(VARIABLE_NAME_U_RE),
+              ),
+            ),
+          ),
+          $.variable_qualifier,
+        ),
+      );
+      // if redirection_descriptor presents, it requires adjacency to >
+      // if not present, no adjacency required, so we separated it with two seq
+      // instead of using optional($.redirection_descriptor)
+      return choice(
+        seq(
+          field('descriptor', $.redirection_descriptor),
+          // choice of tokens made visible in tree
+          choice(token.immediate('>'), token.immediate('>>')),
+          dest,
+        ),
+        seq(choice(token('>'), token('>>')), dest),
+      );
+    },
+
+    stream_redirection: $ =>
+      seq(
+        field('descriptor', $.redirection_descriptor),
+        token.immediate('>&'),
+        // can only redirect to 1 and 2 stream
+        field(
+          'destination',
+          // choice of tokens made visible in tree
+          choice(token.immediate('1'), token.immediate('2')),
+        ),
+      ),
+
+    redirected_expression: $ =>
+      prec.right(
+        PREC.REDIRECT,
+        seq(
+          field('body', choice($._not_statement_expr, $.command, $.pipeline)),
+          repeat1(
+            field(
+              'redirection',
+              choice(
+                $.variable_redirection,
+                $.file_redirection,
+                $.stream_redirection,
+              ),
             ),
           ),
         ),

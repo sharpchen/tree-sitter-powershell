@@ -9,6 +9,10 @@ $ $ $ $
 
 echo --
 
+echo foo>
+
+foo>1 bar
+
 ------------------------------
 
 (source_file
@@ -27,6 +31,14 @@ echo --
       (generic_token))
     (generic_token)
     (generic_token)
+    (generic_token))
+  (command
+    (command_name
+      (generic_token))
+    (generic_token))
+  (command
+    (command_name
+      (generic_token))
     (generic_token))
   (command
     (command_name
@@ -289,3 +301,92 @@ command: pipeline
     (command
       (command_name
         (generic_token)))))
+
+==============================
+command: redirected
+==============================
+
+1 *>&2
+
+1 *>$null
+
+1 2>&1
+
+foo 2>&1
+
+foo > foo.txt 2>>bar.txt 2>&1 1>$null
+
+foo 1>&2 | bar >>variable:bar | baz >> baz.txt
+
+------------------------------
+
+(source_file
+  (redirected_expression
+    (integer_literal)
+    (stream_redirection
+      (redirection_descriptor)))
+  (redirected_expression
+    (integer_literal)
+    (file_redirection
+      (redirection_descriptor)
+      (simple_variable
+        (variable_name))))
+  (redirected_expression
+    (integer_literal)
+    (stream_redirection
+      (redirection_descriptor)))
+  (redirected_expression
+    (command
+      (command_name
+        (generic_token)))
+    (stream_redirection
+      (redirection_descriptor)))
+  (redirected_expression
+    (command
+      (command_name
+        (generic_token)))
+    (file_redirection
+      (generic_token))
+    (file_redirection
+      (redirection_descriptor)
+      (generic_token))
+    (stream_redirection
+      (redirection_descriptor))
+    (file_redirection
+      (redirection_descriptor)
+      (simple_variable
+        (variable_name))))
+  (redirected_expression
+    (pipeline
+      (redirected_expression
+        (pipeline
+          (redirected_expression
+            (command
+              (command_name
+                (generic_token)))
+            (stream_redirection
+              (redirection_descriptor)))
+          (command
+            (command_name
+              (generic_token))))
+        (variable_redirection
+          (variable_qualifier)))
+      (command
+        (command_name
+          (generic_token))))
+    (file_redirection
+      (generic_token))))
+
+==============================
+command: error - incomplete redirect
+==============================
+
+foo >
+
+------------------------------
+
+(source_file
+  (command
+    (command_name
+      (generic_token)))
+  (ERROR))
