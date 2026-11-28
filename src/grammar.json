@@ -1729,12 +1729,37 @@
         }
       ]
     },
+    "_function_argument": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_primary_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "prefix_unary_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "cast_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "binary_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "conditional_expression"
+        }
+      ]
+    },
     "attribute_argument": {
       "type": "CHOICE",
       "members": [
         {
           "type": "SYMBOL",
-          "name": "expression"
+          "name": "_function_argument"
         },
         {
           "type": "SYMBOL",
@@ -1760,7 +1785,7 @@
             },
             {
               "type": "SYMBOL",
-              "name": "expression"
+              "name": "_function_argument"
             }
           ]
         }
@@ -2009,7 +2034,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "expression"
+                  "name": "_function_argument"
                 }
               ]
             },
@@ -2949,7 +2974,7 @@
             "members": [
               {
                 "type": "SYMBOL",
-                "name": "expression"
+                "name": "_function_argument"
               },
               {
                 "type": "REPEAT",
@@ -2988,7 +3013,7 @@
                     },
                     {
                       "type": "SYMBOL",
-                      "name": "expression"
+                      "name": "_function_argument"
                     }
                   ]
                 }
@@ -3067,6 +3092,18 @@
                 }
               ]
             }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "type_argument_list"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           },
           {
             "type": "FIELD",

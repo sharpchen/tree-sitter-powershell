@@ -659,6 +659,8 @@ $bar
 "foo"
 )
 
+[array]::empty [string]()
+
 ------------------------------
 
 (source_file
@@ -672,4 +674,12 @@ $bar
       (simple_variable
         (variable_name))
       (integer_literal)
-      (expandable_string))))
+      (expandable_string)))
+  (invocation_expression
+    (member_access_expression
+      (base_type_literal
+        (identifier))
+      (identifier))
+    (type_argument_list
+      (identifier))
+    (method_argument_list)))

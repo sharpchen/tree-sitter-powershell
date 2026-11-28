@@ -733,12 +733,22 @@ export default grammar({
         '}',
       ),
 
-    attribute_argument: $ =>
+    _function_argument: $ =>
       choice(
-        $.expression,
-        $.identifier,
-        seq($.identifier, '=', repeat(NEW_LINE), $.expression),
+        $._primary_expression,
+        $.prefix_unary_expression,
+        $.cast_expression,
+        $.binary_expression,
+        $.conditional_expression,
       ),
+
+    attribute_argument: $ => {
+      return choice(
+        $._function_argument,
+        $.identifier,
+        seq($.identifier, '=', repeat(NEW_LINE), $._function_argument),
+      );
+    },
 
     _attribute_arguments: $ =>
       prec.left(
@@ -788,7 +798,7 @@ export default grammar({
       seq(
         optional($._parameter_annotation_list),
         $.variable,
-        optional(seq('=', repeat(NEW_LINE), $.expression)), // default value
+        optional(seq('=', repeat(NEW_LINE), $._function_argument)), // default value
       ),
 
     parameter_list: $ =>
@@ -987,11 +997,11 @@ export default grammar({
         seq(field('expression', $._indexable_expr), $._indexer_argument_list),
       ),
 
-    _method_arguments: $ =>
-      prec.left(
+    _method_arguments: $ => {
+      return prec.left(
         seq(
           sep1(
-            $.expression,
+            $._function_argument,
             seq(
               repeat(NEW_LINE),
               token(prec(PREC.COMMA_BINARY + 1, ',')),
@@ -1000,7 +1010,8 @@ export default grammar({
           ),
           repeat(NEW_LINE),
         ),
-      ),
+      );
+    },
 
     method_argument_list: $ =>
       seq(
@@ -1011,6 +1022,9 @@ export default grammar({
       ),
 
     // NOTE: only member access expression can be called
+    // TODO: add $foo.bar{...} shorthand, where {...} is a script block
+    // and must be adjacent to member name
+    // e.g. 1d.foreach{ $_ * 20 }
     invocation_expression: $ =>
       prec(
         PREC.INVOCATION,
@@ -1025,6 +1039,7 @@ export default grammar({
               ),
             ),
           ),
+          optional($.type_argument_list),
           field('arguments', $.method_argument_list),
         ),
       ),
@@ -1210,8 +1225,6 @@ export default grammar({
           ['-shl', PREC.COMPARISON],
 
           ['-f', PREC.FORMAT_OPERATOR],
-          // FIXME: 1..2 is not binary_expression
-          // but 1 .. 2 is
           ['..', PREC.RANGE_OPERATOR],
 
           ['+', PREC.ADDITIVE_BINARY],
@@ -1504,6 +1517,7 @@ export default grammar({
     // hence I didn't include it here
     _label_expr: $ => choice($.identifier, $._primary_expression),
 
+    // FIXME: breakfoo is a break_statement is instead of command
     break_statement: $ =>
       seq(keyword('break'), field('label', optional($._label_expr))),
 
@@ -1685,6 +1699,7 @@ export default grammar({
         $.invocation_expression, // FIXME: can't contain conditional access on the invocation site
       ),
 
+    // FIXME: get dotnet work
     command: $ =>
       prec.left(
         seq(

@@ -15,10 +15,21 @@
 - Everything is expression: anything can evaluate to a assignable value is an "expression", including flow control statement(e.g. `if`, `for` statement etc.)
 - Parsing type identifiers: identifiers in type literals like ``[Dictionary`2[[System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089], [System.String, mscorlib]]]`` are not part of the language but specific to .NET, they are still parsed structurally.
 
-## Known Limitations
+## Known limitations
 
 - LHS list of elements in the assignment expression are not limited to location values, that means `1,2 = 1,2` also parses.
 - Parenthesized location value list not supported, e.g. `((($foo), ($bar)), $baz) = ...`.
+- Contextual null-coalescing expression and ternary expression not always correct.
+
+```ps1
+1??2 # command, good
+1 ?? 2 # binary_expression, good
+1?2:3 # command, good
+1 ?2:3 # conditional_expression, good
+
+$foo = 1??2 # rhs is expected to be command but parsed as binary_expression
+$foo = 1?2:3 # rhs is expected to be command but parsed as conditional_expression
+```
 
 ## Acknowledgements
 
