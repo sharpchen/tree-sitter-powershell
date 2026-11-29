@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <wctype.h>
 
 /*
  * Character trait constants and ASCII lookup table adapted from PowerShell:
@@ -216,7 +217,7 @@ static inline bool ps_is_whitespace(int32_t c)
   }
 
   // FIXME: this is not a equivalence of char.IsSeparator from dotnet
-  return c == ' ';
+  return c != '\r' && c != '\n' && c != '\f' && iswspace(c);
 }
 
 static inline bool ps_force_start_new_token(int32_t c)

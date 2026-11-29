@@ -743,4 +743,43 @@ static inline bool is_variable_name_char(int32_t ch)
       sizeof(VARIABLE_NAME_CHARACTER_SET) / sizeof(VARIABLE_NAME_CHARACTER_SET[0]), ch);
 }
 
+static inline size_t consume_variable_name_chars(TSLexer* lexer)
+{
+  size_t count = 0;
+
+  while (!lexer->eof(lexer) && is_variable_name_char(lexer->lookahead)) {
+    lexer->advance(lexer, false);
+    count++;
+  }
+
+  return count;
+}
+
+static inline size_t consume_variable_name_chars_to_buf(TSLexer* lexer, char* buf, size_t max)
+{
+  size_t count = 0;
+
+  while (!lexer->eof(lexer) && is_variable_name_char(lexer->lookahead)) {
+    if (count < max) {
+      buf[count] = (char)lexer->lookahead;
+    }
+    lexer->advance(lexer, false);
+    count++;
+  }
+
+  return count;
+}
+
+static inline size_t skip_variable_name_chars(TSLexer* lexer)
+{
+  size_t count = 0;
+
+  while (!lexer->eof(lexer) && is_variable_name_char(lexer->lookahead)) {
+    lexer->advance(lexer, true);
+    count++;
+  }
+
+  return count;
+}
+
 #endif

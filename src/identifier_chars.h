@@ -742,4 +742,43 @@ static inline bool is_identifier_char(int32_t ch)
       sizeof(IDENTIFIER_CHARACTER_SET) / sizeof(IDENTIFIER_CHARACTER_SET[0]), ch);
 }
 
+static inline size_t consume_identifier_chars(TSLexer* lexer)
+{
+  size_t count = 0;
+
+  while (!lexer->eof(lexer) && is_identifier_char(lexer->lookahead)) {
+    lexer->advance(lexer, false);
+    count++;
+  }
+
+  return count;
+}
+
+static inline size_t consume_identifier_chars_to_buf(TSLexer* lexer, char* buf, size_t max)
+{
+  size_t count = 0;
+
+  while (!lexer->eof(lexer) && is_identifier_char(lexer->lookahead)) {
+    if (count < max) {
+      buf[count] = (char)lexer->lookahead;
+    }
+    lexer->advance(lexer, false);
+    count++;
+  }
+
+  return count;
+}
+
+static inline size_t skip_identifier_chars(TSLexer* lexer)
+{
+  size_t count = 0;
+
+  while (!lexer->eof(lexer) && is_identifier_char(lexer->lookahead)) {
+    lexer->advance(lexer, true);
+    count++;
+  }
+
+  return count;
+}
+
 #endif

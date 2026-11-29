@@ -64,8 +64,9 @@ const COMMAND_ARGUMENT_GENERIC_TOKEN_STARTER_CHAR_U_SET = new RegExp(
 // Digit-leading command names are handled by the external scanner.
 // $ is handled separately by make_argument_generic_token, because not every
 // $-prefixed word is a command name (e.g. $foo is a variable).
+// excluded +, dash and ! as they're handled by scanner
 const COMMAND_TOKEN_NON_DIGIT_STARTER_CHAR_U_SET_RE = new RegExp(
-  `[^0-9#@\\[${GENERIC_TOKEN_CHAR_EXCLUDED_U}]`,
+  `[^0-9#@!+${DASHES.map(d => (d === '-' ? '\\-' : d)).join('')}\\[${GENERIC_TOKEN_CHAR_EXCLUDED_U}]`,
   'u',
 );
 
@@ -1161,6 +1162,7 @@ export default grammar({
       choice(
         ...[
           ['-not', PREC.UNARY],
+          ['!', PREC.UNARY],
           ['-bnot', PREC.UNARY],
 
           ['-', PREC.UNARY],

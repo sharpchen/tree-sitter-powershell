@@ -32,4 +32,43 @@ static inline bool is_generic_token_char(int32_t ch)
       sizeof(GENERIC_TOKEN_CHARACTER_SET) / sizeof(GENERIC_TOKEN_CHARACTER_SET[0]), ch);
 }
 
+static inline size_t consume_generic_token_chars(TSLexer* lexer)
+{
+  size_t count = 0;
+
+  while (!lexer->eof(lexer) && is_generic_token_char(lexer->lookahead)) {
+    lexer->advance(lexer, false);
+    count++;
+  }
+
+  return count;
+}
+
+static inline size_t consume_generic_token_chars_to_buf(TSLexer* lexer, char* buf, size_t max)
+{
+  size_t count = 0;
+
+  while (!lexer->eof(lexer) && is_generic_token_char(lexer->lookahead)) {
+    if (count < max) {
+      buf[count] = (char)lexer->lookahead;
+    }
+    lexer->advance(lexer, false);
+    count++;
+  }
+
+  return count;
+}
+
+static inline size_t skip_generic_token_chars(TSLexer* lexer)
+{
+  size_t count = 0;
+
+  while (!lexer->eof(lexer) && is_generic_token_char(lexer->lookahead)) {
+    lexer->advance(lexer, true);
+    count++;
+  }
+
+  return count;
+}
+
 #endif

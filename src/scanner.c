@@ -1,5 +1,5 @@
 #include <stdbool.h>
-#include <stdint.h>
+#include <string.h>
 #include <wctype.h>
 
 #include "char_traits.h"
@@ -18,12 +18,26 @@ enum TokenType {
   LABEL,
   LEADING_PIPE_CONTINUATION,
   REDIRECTION_DESCRIPTOR,
-  COMMAND_NAME_NUMBER_START
+  COMMAND_NAME_NUMBER_OR_UNARY_START
 };
 
-static inline bool is_horizontal_wspace(int32_t ch)
+/**
+ * @brief Return true if and only if the first `n` bytes are identical(case-insensitive) from both
+ * `buf` and `keyword`
+ *
+ * @param buf
+ * @param n the number of bytes to compare
+ * @param keyword case-insensitive keyword
+ * @return bool
+ */
+static bool buf_equals_ci(const char* buf, size_t n, const char* keyword)
 {
-  return ch != '\r' && ch != '\n' && iswspace(ch);
+  size_t klen = strlen(keyword);
+  if (n != klen) return false;
+  for (size_t i = 0; i < n; i++) {
+    if (towlower((unsigned char)buf[i]) != towlower((unsigned char)keyword[i])) return false;
+  }
+  return true;
 }
 
 static inline void skip(TSLexer* lexer)
@@ -59,6 +73,8 @@ static bool scan_label(void* payload, TSLexer* lexer, const bool* valid_symbols)
   advance(lexer);  // consume :
   // label and colon must be adjacent, that's why this scanner is required
   // if it's not a valid label char, fail
+  // see:
+  // https://github.com/PowerShell/PowerShell/blob/dcf67544451425c98580d79a8381e9a07775c86d/src/System.Management.Automation/engine/parser/tokenizer.cs#L4579-L4579
   if (!is_identifier_starter_char(lexer->lookahead)) return false;
 
   static const char* const keywords[] = {
@@ -77,6 +93,7 @@ static bool scan_label(void* payload, TSLexer* lexer, const bool* valid_symbols)
 
   // consume label name
   advance(lexer);  // consume label starter char
+  // https://github.com/PowerShell/PowerShell/blob/dcf67544451425c98580d79a8381e9a07775c86d/src/System.Management.Automation/engine/parser/tokenizer.cs#L4593-L4593
   while (is_identifier_char(lexer->lookahead)) advance(lexer);
   lexer->mark_end(lexer);
 
@@ -90,8 +107,7 @@ static bool scan_label(void* payload, TSLexer* lexer, const bool* valid_symbols)
   while (is_loop_kw_char(lexer->lookahead)) {
     for (unsigned i = 0; i < count; i++) {
       if (keyword_matches[i]
-          && (keywords[i][pos] == '\0'
-              || towlower((wint_t)lexer->lookahead) != (wint_t)keywords[i][pos])) {
+          && (keywords[i][pos] == '\0' || towlower(lexer->lookahead) != keywords[i][pos])) {
         keyword_matches[i] = false;
       }
     }
@@ -135,8 +151,7 @@ static bool scan_variable_qualifier(void* payload, TSLexer* lexer, const bool* v
   while (is_variable_name_char(lexer->lookahead)) {
     for (unsigned i = 0; i < scope_count; i++) {
       if (scope_matches[i]
-          && (scopes[i][pos] == '\0'
-              || towlower((wint_t)lexer->lookahead) != (wint_t)scopes[i][pos])) {
+          && (scopes[i][pos] == '\0' || towlower(lexer->lookahead) != scopes[i][pos])) {
         scope_matches[i] = false;
       }
     }
@@ -267,7 +282,7 @@ static bool scan_leading_pipe_continuation(void* payload, TSLexer* lexer, const 
   if (!valid_symbols[LEADING_PIPE_CONTINUATION]) return false;
   // ... ^ ... \n
   // ... | command
-  while (is_horizontal_wspace(lexer->lookahead)) skip(lexer);
+  while (ps_is_whitespace(lexer->lookahead)) skip(lexer);
 
   if (lexer->lookahead == '\r') {
     skip(lexer);
@@ -279,7 +294,7 @@ static bool scan_leading_pipe_continuation(void* payload, TSLexer* lexer, const 
     return false;
   }
 
-  while (is_horizontal_wspace(lexer->lookahead)) skip(lexer);
+  while (ps_is_whitespace(lexer->lookahead)) skip(lexer);
 
   if (lexer->lookahead != '|') return false;
 
@@ -294,7 +309,7 @@ static bool scan_redirection_descriptor(void* payload, TSLexer* lexer, const boo
 {
   if (!valid_symbols[REDIRECTION_DESCRIPTOR]) return false;
 
-  while (is_horizontal_wspace(lexer->lookahead)) skip(lexer);
+  while (ps_is_whitespace(lexer->lookahead)) skip(lexer);
 
   switch (lexer->lookahead) {
     case '*':
@@ -319,12 +334,138 @@ static bool scan_redirection_descriptor(void* payload, TSLexer* lexer, const boo
   return true;
 }
 
-static bool scan_command_name_number_start(void* payload, TSLexer* lexer, const bool* valid_symbols)
+static bool scan_command_name_number_or_unary_start(
+    void* payload, TSLexer* lexer, const bool* valid_symbols, bool* consumed)
 {
-  if (!valid_symbols[COMMAND_NAME_NUMBER_START]) return false;
+  *consumed = false;
+  if (!valid_symbols[COMMAND_NAME_NUMBER_OR_UNARY_START]) return false;
+  while (ps_is_whitespace(lexer->lookahead)) skip(lexer);
 
-  if (!iswdigit(lexer->lookahead) && lexer->lookahead != '.') return false;
+  // +, dash and ! are special unary operator that can potentially start a bare command name
+  // the command unary never start a command name so not included here.
+  // number literal can also start a command name
+  if (!iswdigit(lexer->lookahead) && lexer->lookahead != '.' && !ps_is_dash(lexer->lookahead)
+      && lexer->lookahead != '!' && lexer->lookahead != '+')
+    return false;
 
+  if (iswdigit(lexer->lookahead) || lexer->lookahead == '.') {
+    *consumed = true;
+    goto SCAN_NUMBER;
+  }
+
+  /**
+   * scan unary operator
+   */
+
+  int32_t op = lexer->lookahead;
+  advance(lexer);  // consume unary op
+  *consumed = true;
+  // if more than one unary operator exist, it's never a command name
+  switch (lexer->lookahead) {
+    case '+':
+    case '!':
+      return false;
+    default:
+      if (ps_is_dash(lexer->lookahead)) return false;
+  }
+
+  // if operator has a whitespace or new line followed,
+  // it should be a continuation of unary expression
+  // eof after op is continuation of unary expression
+  if (lexer->eof(lexer) || iswspace(lexer->lookahead)) return false;
+
+  // if it has number start after unary operator
+  // go scan number since unary op plus a valid number
+  // is also a valid expression, it would also need to consume at least
+  // one more generic token char to be a command name
+  if (iswdigit(lexer->lookahead) || lexer->lookahead == '.') goto SCAN_NUMBER;
+
+  // a command name can start with AT MOST one unary op (- or + or !)
+  // e.g. +1de +.1de
+  switch (op) {
+    case '+':
+      // + can never start a bare command name unless it has a valid number followed
+      // so if it has no digit or dot followed, abort immediately
+      // e.g. +foo
+      if (!iswdigit(lexer->lookahead) && lexer->lookahead != '.') return false;
+      break;
+    default:
+      // - and ! allow generic token chars following
+      // e.g. -foo
+      if (!ps_is_dash(op)) break;
+      static const char* const dash_unary_op_names[] = {
+          "not",
+          "bnot",
+          "join",
+          "split",
+          "isplit",
+          "csplit",
+      };
+    case '!':
+      if (ps_is_dash(op)) {
+        const unsigned op_name_count = sizeof(dash_unary_op_names) / sizeof(dash_unary_op_names[0]);
+        // longest operator name is csplit, which is 6 chars
+        // buf should be big enough just in case
+        char buf[6 + 1 + 1];
+        size_t len = 0;
+
+        // consume chars after -
+        while (is_generic_token_char(lexer->lookahead)) {
+          if (len < 6) {
+            buf[len++] = (char)lexer->lookahead;
+            // for each consume we check if any operator name
+            // already matches with current state of buf
+            // this fortunately works because current unary keyword operators
+            // doesn't have any overlap from start
+            for (unsigned i = 0; i < op_name_count; i++) {
+              if (buf_equals_ci(buf, len, dash_unary_op_names[i])) {
+                // lookahead added to buf but not consumed yet
+                // we need to advance here to peek after the valid op
+                advance(lexer);
+                // if next char after a valid unary keyword operator
+                // is not a-zA-Z, it's not a command name
+                // see:
+                // https://github.com/PowerShell/PowerShell/blob/dcf67544451425c98580d79a8381e9a07775c86d/src/System.Management.Automation/engine/parser/tokenizer.cs#L3282-L3282
+                if (!iswalpha(lexer->lookahead)) return false;
+                goto CONTINUE_CONSUME;
+              }
+            }
+          }
+          advance(lexer);
+        CONTINUE_CONSUME:;
+        }
+
+        // consume is already completed, reduce
+        lexer->result_symbol = COMMAND_NAME_NUMBER_OR_UNARY_START;
+        lexer->mark_end(lexer);
+        return true;
+      }
+
+      // consume after ! op
+      /**
+       * - ! followed by an identifier start becomes a generic command token:
+       *      !f    -> Generic<!f>
+       *      !_f   -> Generic<!_f>
+       *      !True -> Generic<!True>
+       *  - ! followed by other characters becomes the Exclaim token. The next character is
+       * tokenized independently:
+       *      !@    -> Exclaim<!>, Unknown<@>
+       *      !@x   -> Exclaim<!>, SplattedVariable<@x>
+       *      !1    -> Exclaim<!>, Number<1>
+       *      !$x   -> Exclaim<!>, Variable<$x>
+       *      !($x) -> Exclaim<!>, parenthesized expression
+       */
+
+      // see:
+      // https://github.com/PowerShell/PowerShell/blob/dcf67544451425c98580d79a8381e9a07775c86d/src/System.Management.Automation/engine/parser/tokenizer.cs#L4998-L4998
+      if (!is_identifier_starter_char(lexer->lookahead)) return false;
+      consume_generic_token_chars(lexer);
+      lexer->result_symbol = COMMAND_NAME_NUMBER_OR_UNARY_START;
+      lexer->mark_end(lexer);
+      return true;
+  }
+
+SCAN_NUMBER:
   bool is_decimal = false;
   bool is_hex = false;
   bool is_binary = false;
@@ -349,7 +490,7 @@ static bool scan_command_name_number_start(void* payload, TSLexer* lexer, const 
           // a bare 0b is not valid number but a generic token
           if (consumed_digits == 0) {
             while (is_generic_token_char(lexer->lookahead)) advance(lexer);
-            lexer->result_symbol = COMMAND_NAME_NUMBER_START;
+            lexer->result_symbol = COMMAND_NAME_NUMBER_OR_UNARY_START;
             lexer->mark_end(lexer);
             return true;
           }
@@ -367,7 +508,7 @@ static bool scan_command_name_number_start(void* payload, TSLexer* lexer, const 
           // a bare 0x is not valid number but a generic token
           if (consumed_digits == 0) {
             while (is_generic_token_char(lexer->lookahead)) advance(lexer);
-            lexer->result_symbol = COMMAND_NAME_NUMBER_START;
+            lexer->result_symbol = COMMAND_NAME_NUMBER_OR_UNARY_START;
             lexer->mark_end(lexer);
             return true;
           }
@@ -432,7 +573,7 @@ static bool scan_command_name_number_start(void* payload, TSLexer* lexer, const 
 
       if (consumed_digits == 0) {
         while (is_generic_token_char(lexer->lookahead)) advance(lexer);
-        lexer->result_symbol = COMMAND_NAME_NUMBER_START;
+        lexer->result_symbol = COMMAND_NAME_NUMBER_OR_UNARY_START;
         lexer->mark_end(lexer);
         return true;
       }
@@ -496,7 +637,7 @@ static bool scan_command_name_number_start(void* payload, TSLexer* lexer, const 
         multiplier_met = true;
       } else {
         while (is_generic_token_char(lexer->lookahead)) advance(lexer);
-        lexer->result_symbol = COMMAND_NAME_NUMBER_START;
+        lexer->result_symbol = COMMAND_NAME_NUMBER_OR_UNARY_START;
         lexer->mark_end(lexer);
         return true;
       }
@@ -512,7 +653,7 @@ static bool scan_command_name_number_start(void* payload, TSLexer* lexer, const 
     return false;
 
   while (is_generic_token_char(lexer->lookahead)) advance(lexer);
-  lexer->result_symbol = COMMAND_NAME_NUMBER_START;
+  lexer->result_symbol = COMMAND_NAME_NUMBER_OR_UNARY_START;
   lexer->mark_end(lexer);
   return true;
 }
@@ -526,9 +667,12 @@ bool tree_sitter_powershell_external_scanner_scan(
     return true;
   }
 
-  if (valid_symbols[COMMAND_NAME_NUMBER_START]
-      && scan_command_name_number_start(payload, lexer, valid_symbols))
-    return true;
+  if (valid_symbols[COMMAND_NAME_NUMBER_OR_UNARY_START]) {
+    bool consumed = false;
+    if (scan_command_name_number_or_unary_start(payload, lexer, valid_symbols, &consumed))
+      return true;
+    if (consumed) return false;
+  }
 
   if (valid_symbols[LABEL] && scan_label(payload, lexer, valid_symbols)) return true;
 

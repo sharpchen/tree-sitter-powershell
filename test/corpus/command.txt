@@ -112,6 +112,62 @@ command: number-like names
       (generic_token))))
 
 ==============================
+command: operator-prefixed names
+==============================
+
+-notfoo
+-joinfoo
+-foo
+!foo
+-1foo
+
+------------------------------
+
+(source_file
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token))))
+
+==============================
+command: operator-prefixed pipeline stages
+==============================
+
+echo | -notfoo
+
+echo | -notlike bar
+
+------------------------------
+
+(source_file
+  (pipeline
+    (command
+      (command_name
+        (generic_token)))
+    (command
+      (command_name
+        (generic_token))))
+  (pipeline
+    (command
+      (command_name
+        (generic_token)))
+    (command
+      (command_name
+        (generic_token))
+      (generic_token))))
+
+==============================
 command: command name concat
 ==============================
 

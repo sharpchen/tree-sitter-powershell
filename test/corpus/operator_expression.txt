@@ -234,6 +234,32 @@ $foo++
       (variable_name))))
 
 ==============================
+unary - error - invalid operand @
+==============================
+
+!@
+
+------------------------------
+
+(source_file
+  (prefix_unary_expression
+    (simple_variable
+      (MISSING variable_name))))
+
+==============================
+unary - error - invalid operand $
+==============================
+
+!$
+
+------------------------------
+
+(source_file
+  (prefix_unary_expression
+    (simple_variable
+      (MISSING variable_name))))
+
+==============================
 unary - line continuation
 ==============================
 
