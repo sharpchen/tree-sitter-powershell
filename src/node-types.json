@@ -1202,6 +1202,18 @@
           "named": true
         },
         {
+          "type": "function_declaration",
+          "named": true
+        },
+        {
+          "type": "named_block",
+          "named": true
+        },
+        {
+          "type": "param_block",
+          "named": true
+        },
+        {
           "type": "return_statement",
           "named": true
         },
@@ -3493,6 +3505,46 @@
     }
   },
   {
+    "type": "function_declaration",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "block",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "concatenation",
+            "named": true
+          },
+          {
+            "type": "generic_token",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "parameter_list",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "hashtable_entry",
     "named": true,
     "fields": {
@@ -5043,6 +5095,10 @@
           "named": true
         },
         {
+          "type": "function_declaration",
+          "named": true
+        },
+        {
           "type": "named_block",
           "named": true
         },
@@ -5124,6 +5180,10 @@
         },
         {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "function_declaration",
           "named": true
         },
         {
@@ -6351,6 +6411,10 @@
     "named": false
   },
   {
+    "type": "filter",
+    "named": false
+  },
+  {
     "type": "finally",
     "named": false
   },
@@ -6360,6 +6424,10 @@
   },
   {
     "type": "foreach",
+    "named": false
+  },
+  {
+    "type": "function",
     "named": false
   },
   {
@@ -6385,6 +6453,10 @@
   {
     "type": "label",
     "named": true
+  },
+  {
+    "type": "param",
+    "named": false
   },
   {
     "type": "process",

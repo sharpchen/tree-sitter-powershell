@@ -345,7 +345,8 @@ export default grammar({
         $.trap_statement,
       ),
 
-    _expression_or_statement: $ => choice($.expression, $.statement),
+    _script_element: $ =>
+      choice($.expression, $.statement, $.function_declaration),
 
     // NOTE: recursive rule must not be hidden otherwise nodes are flattened.
     // A.B.C
@@ -723,7 +724,7 @@ export default grammar({
       seq(
         repeat(NEW_LINE),
         '{',
-        sep_tailOpt($._expression_or_statement, $._terminator),
+        sep_tailOpt($._script_element, $._terminator),
         '}',
       ),
 
@@ -803,7 +804,7 @@ export default grammar({
     param_block: $ =>
       seq(
         optional($.attribute_list),
-        token(insensitive('param')),
+        keyword('param'),
         repeat(NEW_LINE),
         '(',
         repeat(NEW_LINE),
@@ -833,17 +834,17 @@ export default grammar({
         ),
       ),
 
-    // at least one expression
-    _expression_list: $ =>
+    _script_element_list: $ =>
       prec.left(
         seq(
-          $._expression_or_statement,
-          repeat(seq(repeat1($._terminator), $._expression_or_statement)),
+          $._script_element,
+          repeat(seq(repeat1($._terminator), $._script_element)),
           repeat($._terminator),
         ),
       ),
 
-    _script_block_body: $ => choice($._named_block_list, $._expression_list),
+    _script_block_body: $ =>
+      choice($._named_block_list, $._script_element_list),
 
     _script_block_content: $ =>
       prec.left(
@@ -1559,6 +1560,41 @@ export default grammar({
       ),
 
     /**
+     * Declaration
+     */
+
+    function_declaration: $ => {
+      return prec.right(
+        seq(
+          choice(keyword('function'), keyword('filter')),
+          repeat(NEW_LINE),
+          // see: https://github.com/PowerShell/PowerShell/blob/ef64132f0a6e8d0e05ae8dc23753931caa89be7f/src/System.Management.Automation/engine/parser/Parser.cs#L5331-L5331
+          field(
+            'name',
+            choice(
+              make_argument_generic_token($),
+              alias('$', $.generic_token),
+              alias($._command_argument_concatenation, $.concatenation),
+            ),
+          ),
+          repeat(NEW_LINE),
+          choice(
+            field('body', alias($.scriptblock_literal, $.block)),
+            seq(
+              '(',
+              repeat(NEW_LINE),
+              optional(seq($.parameter_list, repeat(NEW_LINE))),
+              ')',
+              repeat(NEW_LINE),
+              // no param block allowed
+              field('body', alias($._script_block_body, $.block)),
+            ),
+          ),
+        ),
+      );
+    },
+
+    /**
      * Command
      */
 
@@ -1658,6 +1694,7 @@ export default grammar({
         ),
       ),
 
+    // TODO: verbatim command arg --%
     // TODO: support array literal(with generic_token element allowed)
     // what can appear as command argument
     // FIXME: comma-separated array doesn't require brace here
@@ -1689,6 +1726,16 @@ export default grammar({
         $.invocation_expression, // FIXME: can't contain conditional access on the invocation site
       ),
 
+    // NOTE: Keep this rule BELOW statement declarations such as
+    // break_statement, continue_statement, return_statement, and
+    // function_declaration.
+    //
+    // Tree-sitter assigns lexical token IDs in grammar traversal order. When a
+    // keyword token and command_name generic_token match the same length and
+    // precedence, the earlier/lower token ID wins. Moving `command` above those
+    // declarations makes `break` and `function` lex as command names instead of
+    // their statement forms. Longer tokens such as `breakfoo` and `functionfoo`
+    // still win through longest-match.
     command: $ =>
       prec.left(
         seq(

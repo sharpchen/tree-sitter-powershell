@@ -1,0 +1,37 @@
+==============================
+function
+==============================
+
+function foo` bar ()
+{
+    begin {}
+}
+
+function foo"bar"
+{
+    param()
+}
+
+filter foo {}
+
+------------------------------
+
+(source_file
+  (function_declaration
+    (concatenation
+      (generic_token)
+      (escaped_character)
+      (generic_token))
+    (block
+      (scriptblock_literal
+        (named_block
+          (block)))))
+  (function_declaration
+    (concatenation
+      (generic_token)
+      (expandable_string))
+    (block
+      (param_block)))
+  (function_declaration
+    (generic_token)
+    (block)))
