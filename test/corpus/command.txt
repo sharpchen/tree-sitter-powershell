@@ -141,6 +141,59 @@ command: operator-prefixed names
       (generic_token))))
 
 ==============================
+command: keyword-prefixed names
+==============================
+
+breakfoo
+break-something
+Break-Something
+continuefoo
+continue-something
+if-foo
+while-foo
+return-foo
+function-foo
+data-foo
+dotnet
+
+------------------------------
+
+(source_file
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token))))
+
+==============================
 command: operator-prefixed pipeline stages
 ==============================
 

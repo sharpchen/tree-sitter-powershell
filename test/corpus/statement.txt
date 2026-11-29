@@ -566,3 +566,22 @@ $var = data -supportedcommand Format-Xml, 'Format-Xml'
         (generic_token))
       (verbatim_string)
       (block))))
+
+==============================
+statement: break and continue
+==============================
+
+break
+break foo
+continue
+continue bar
+
+------------------------------
+
+(source_file
+  (break_statement)
+  (break_statement
+    (identifier))
+  (continue_statement)
+  (continue_statement
+    (identifier)))

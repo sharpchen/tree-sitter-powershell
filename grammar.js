@@ -45,7 +45,6 @@ const COMMAND_PARAMETER_CHAR_U_SET = String.raw`[^{}();,|&.\[${WHITESPACE_U}:\r\
 
 const NEW_LINE = /(\r?\n|\r)/;
 
-// TODO: need to confirm its real set from source code
 // see: generic-token-char
 const GENERIC_TOKEN_CHAR_EXCLUDED_U = `{}();,|&$\u0060${DOUBLE_QUOTES.join('')}${SINGLE_QUOTES.join('')}${WHITESPACE_U}\r\n`;
 const GENERIC_TOKEN_CHAR_U_SET_RE = new RegExp(
@@ -115,12 +114,9 @@ function make_command_name_generic_token($) {
       // although the name can be volatile on different ts versions
       // it should be stable enough for a same version
       token(
-        prec(
-          -1,
-          new RegExp(
-            `${COMMAND_TOKEN_NON_DIGIT_STARTER_CHAR_U_SET_RE.source}${GENERIC_TOKEN_CHAR_U_SET_RE.source}*`,
-            'u',
-          ),
+        new RegExp(
+          `${COMMAND_TOKEN_NON_DIGIT_STARTER_CHAR_U_SET_RE.source}${GENERIC_TOKEN_CHAR_U_SET_RE.source}*`,
+          'u',
         ),
       ),
       VARIABLE_LIKE_GENERIC_TOKEN_RE,
@@ -616,7 +612,6 @@ export default grammar({
      * Expressions
      */
 
-    // TODO: support cast_expression as location_value
     // TODO: ([string]$foo, $bar) = 1,2 is also valid
     // HENCE a list of lvalue is valid lvalue
     // (([string]$foo, $bar)) = 1,2 is also valid, so it should be a
@@ -712,8 +707,6 @@ export default grammar({
       ),
 
     // NOTE: this requires only one expression, no terminator allowed
-    // FIXME: can't contain control-flow expressions
-    // TODO: add "pipeline" component
     parenthesized_expression: $ =>
       seq('(', seq(repeat(NEW_LINE), $._pipeline, repeat(NEW_LINE)), ')'),
 
@@ -1286,9 +1279,6 @@ export default grammar({
      * Statement Expression
      */
 
-    // TODO: statement expression can only appear in $(), @(), and rhs of assignment_expression
-    // do need to restrict it to reduce the STATE_COUNT
-
     elseif_clause: $ =>
       seq(
         keyword('elseif'),
@@ -1519,14 +1509,12 @@ export default grammar({
     // hence I didn't include it here
     _label_expr: $ => choice($.identifier, $._primary_expression),
 
-    // FIXME: breakfoo is a break_statement is instead of command
     break_statement: $ =>
       seq(keyword('break'), field('label', optional($._label_expr))),
 
     continue_statement: $ =>
       seq(keyword('continue'), field('label', optional($._label_expr))),
 
-    // TODO: change to "pipeline"
     return_statement: $ => seq(keyword('return'), optional($._pipeline)),
     exit_statement: $ => seq(keyword('exit'), optional($._pipeline)),
     throw_statement: $ => seq(keyword('throw'), optional($._pipeline)),
@@ -1574,7 +1562,7 @@ export default grammar({
      * Command
      */
 
-    // TODO: echo $foo"foo">foo.txt
+    // FIXME: echo $foo"foo">foo.txt
     // immediate > after concatenation is interpreted as literal
 
     // only escaped_character and quoted string can be concatenated
@@ -1701,7 +1689,6 @@ export default grammar({
         $.invocation_expression, // FIXME: can't contain conditional access on the invocation site
       ),
 
-    // FIXME: get dotnet work
     command: $ =>
       prec.left(
         seq(
