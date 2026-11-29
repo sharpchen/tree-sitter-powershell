@@ -346,7 +346,12 @@ export default grammar({
       ),
 
     _script_element: $ =>
-      choice($.expression, $.statement, $.function_declaration),
+      choice(
+        $.expression,
+        $.statement,
+        $.function_declaration,
+        $.enum_declaration,
+      ),
 
     // NOTE: recursive rule must not be hidden otherwise nodes are flattened.
     // A.B.C
@@ -1593,6 +1598,31 @@ export default grammar({
         ),
       );
     },
+
+    enum_member: $ =>
+      seq(
+        // https://github.com/PowerShell/PowerShell/blob/ef64132f0a6e8d0e05ae8dc23753931caa89be7f/src/System.Management.Automation/engine/parser/Parser.cs#L4835-L4835
+        field('name', $.identifier),
+        optional(seq('=', field('value', $._function_argument))),
+      ),
+
+    enum_declaration: $ =>
+      seq(
+        optional($.attribute_list),
+        keyword('enum'),
+        repeat(NEW_LINE),
+        // https://github.com/PowerShell/PowerShell/blob/ef64132f0a6e8d0e05ae8dc23753931caa89be7f/src/System.Management.Automation/engine/parser/Parser.cs#L4720-L4720
+        field('name', $.identifier),
+        field(
+          'underlying_type',
+          optional(seq(':', repeat(NEW_LINE), $._type_identifier)),
+        ),
+        repeat(NEW_LINE),
+        '{',
+        repeat(NEW_LINE),
+        optional(head_sep_termOpt($.enum_member, repeat1($._terminator))),
+        '}',
+      ),
 
     /**
      * Command
