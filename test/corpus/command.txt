@@ -553,6 +553,25 @@ foo 1>&2 | bar >>variable:bar | baz >> baz.txt
       (generic_token))))
 
 ==============================
+command: contextual array_literal for command argument
+==============================
+
+echo foo, bar"baz" foo
+
+------------------------------
+
+(source_file
+  (command
+    (command_name
+      (generic_token))
+    (array_literal
+      (generic_token)
+      (concatenation
+        (generic_token)
+        (expandable_string)))
+    (generic_token)))
+
+==============================
 command: error - incomplete redirect
 ==============================
 

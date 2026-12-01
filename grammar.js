@@ -1916,17 +1916,23 @@ export default grammar({
         ),
       ),
 
-    // TODO: verbatim command arg --%
-    // TODO: support array literal(with generic_token element allowed)
-    // what can appear as command argument
-    // FIXME: comma-separated array doesn't require brace here
-    // hence it's not really a binary_expression, we need to refactor it
-    // to a flattened "comma_expression"
-    // but also NOTE that command argument can have a command-separated list
-    // of generic_tokens, and hybrid with other expressions, this needs to be
-    // figured out in source code
-    // https://github.com/PowerShell/PowerShell/blob/ef64132f0a6e8d0e05ae8dc23753931caa89be7f/src/System.Management.Automation/engine/parser/Parser.cs#L6417-L6417
-    _command_argument: $ =>
+    _command_argument_array_literal: $ => {
+      return prec.left(
+        PREC.COMMA_BINARY,
+        seq(
+          // can't be nested
+          $._command_argument_except_array_literal,
+          repeat1(
+            seq(
+              seq(',', repeat(NEW_LINE)),
+              $._command_argument_except_array_literal,
+            ),
+          ),
+        ),
+      );
+    },
+
+    _command_argument_except_array_literal: $ =>
       choice(
         make_argument_generic_token($),
         // The external token is not yet valid before command_name reduces, so
@@ -1946,6 +1952,15 @@ export default grammar({
         $.element_access_expression,
 
         $.invocation_expression, // FIXME: can't contain conditional access on the invocation site
+      ),
+
+    // TODO: verbatim command arg --%
+    // TODO: support array literal(with generic_token element allowed)
+    // what can appear as command argument
+    _command_argument: $ =>
+      choice(
+        $._command_argument_except_array_literal,
+        alias($._command_argument_array_literal, $.array_literal),
       ),
 
     // NOTE: Keep this rule BELOW statement declarations such as

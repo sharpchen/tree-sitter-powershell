@@ -239,6 +239,10 @@
           "named": true
         },
         {
+          "type": "concatenation",
+          "named": true
+        },
+        {
           "type": "conditional_access_expression",
           "named": true
         },
@@ -247,11 +251,7 @@
           "named": true
         },
         {
-          "type": "expandable_here_string",
-          "named": true
-        },
-        {
-          "type": "expandable_string",
+          "type": "generic_token",
           "named": true
         },
         {
@@ -259,11 +259,11 @@
           "named": true
         },
         {
-          "type": "integer_literal",
+          "type": "invocation_expression",
           "named": true
         },
         {
-          "type": "invocation_expression",
+          "type": "literal",
           "named": true
         },
         {
@@ -283,10 +283,6 @@
           "named": true
         },
         {
-          "type": "real_literal",
-          "named": true
-        },
-        {
           "type": "scriptblock_literal",
           "named": true
         },
@@ -300,14 +296,6 @@
         },
         {
           "type": "variable",
-          "named": true
-        },
-        {
-          "type": "verbatim_here_string",
-          "named": true
-        },
-        {
-          "type": "verbatim_string",
           "named": true
         }
       ]
@@ -1577,6 +1565,10 @@
             "named": true
           },
           {
+            "type": "array_literal",
+            "named": true
+          },
+          {
             "type": "concatenation",
             "named": true
           },
@@ -1657,6 +1649,10 @@
           "named": true
         },
         {
+          "type": "array_literal",
+          "named": true
+        },
+        {
           "type": "concatenation",
           "named": true
         },
@@ -1713,6 +1709,10 @@
         "types": [
           {
             "type": "array_expression",
+            "named": true
+          },
+          {
+            "type": "array_literal",
             "named": true
           },
           {
@@ -3322,6 +3322,10 @@
         "types": [
           {
             "type": "array_expression",
+            "named": true
+          },
+          {
+            "type": "array_literal",
             "named": true
           },
           {
@@ -5967,6 +5971,10 @@
           "named": true
         },
         {
+          "type": "array_literal",
+          "named": true
+        },
+        {
           "type": "block",
           "named": true
         },
@@ -6142,6 +6150,10 @@
       "types": [
         {
           "type": "array_expression",
+          "named": true
+        },
+        {
+          "type": "array_literal",
           "named": true
         },
         {
