@@ -2881,20 +2881,23 @@
                 }
               },
               {
-                "type": "IMMEDIATE_TOKEN",
-                "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "STRING",
-                      "value": "::"
-                    },
-                    {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "IMMEDIATE_TOKEN",
+                    "content": {
                       "type": "STRING",
                       "value": "."
                     }
-                  ]
-                }
+                  },
+                  {
+                    "type": "IMMEDIATE_TOKEN",
+                    "content": {
+                      "type": "STRING",
+                      "value": "::"
+                    }
+                  }
+                ]
               },
               {
                 "type": "REPEAT",
@@ -2953,20 +2956,23 @@
             }
           },
           {
-            "type": "IMMEDIATE_TOKEN",
-            "content": {
-              "type": "CHOICE",
-              "members": [
-                {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "IMMEDIATE_TOKEN",
+                "content": {
                   "type": "STRING",
                   "value": "."
-                },
-                {
+                }
+              },
+              {
+                "type": "IMMEDIATE_TOKEN",
+                "content": {
                   "type": "STRING",
                   "value": "::"
                 }
-              ]
-            }
+              }
+            ]
           },
           {
             "type": "REPEAT",

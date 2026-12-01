@@ -977,7 +977,7 @@ export default grammar({
           PREC.MEMBER_ACCESS,
           seq(
             field('expression', $.type_literal),
-            token.immediate(choice('::', '.')),
+            choice(token.immediate('.'), token.immediate('::')),
             repeat(NEW_LINE),
             field(
               'name',
@@ -999,7 +999,7 @@ export default grammar({
             // _primary_expression without number, postfix_unary_expression
             choice($._indexable_expr, $.type_literal),
           ),
-          token.immediate(choice('.', '::')),
+          choice(token.immediate('.'), token.immediate('::')),
           repeat(NEW_LINE),
           field(
             'name',
