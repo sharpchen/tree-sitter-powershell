@@ -618,14 +618,7 @@ export default grammar({
             repeat(
               choice(
                 /[^\r\n]/,
-                // official spec doesn't exclude whitespace here
-                // but it's required to get non-adjacent closing mark ERROR
-                // otherwise a newline + space is allowed right before the
-                // closing mark
-                new RegExp(
-                  `${NEW_LINE.source}[^${WHITESPACE_U}${SINGLE_QUOTES.join('')}]`,
-                  'u',
-                ),
+                new RegExp(`${NEW_LINE.source}[^${SINGLE_QUOTES.join('')}]`),
                 new RegExp(`${NEW_LINE.source}[${SINGLE_QUOTES.join('')}][^@]`),
               ),
             ),

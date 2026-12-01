@@ -99,9 +99,9 @@ assignment - error - non location value
 ------------------------------
 
 (source_file
-  (integer_literal)
   (ERROR
-    (assembly_version)))
+    (integer_literal))
+  (integer_literal))
 
 ==============================
 assignment - error - unsupported operator
@@ -112,13 +112,15 @@ $foo, $bar += 1,2
 ------------------------------
 
 (source_file
-  (array_literal
-    (simple_variable
-      (variable_name))
-    (simple_variable
-      (variable_name)))
   (ERROR
-    (assembly_version)))
+    (array_literal
+      (simple_variable
+        (variable_name))
+      (simple_variable
+        (variable_name))))
+  (array_literal
+    (integer_literal)
+    (integer_literal)))
 
 ==============================
 binary

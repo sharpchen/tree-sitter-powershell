@@ -153,6 +153,25 @@ verbatim here string
   (verbatim_here_string))
 
 ===
+verbatim here string - indented content
+===
+
+@'
+public class BasicTest
+{
+    public static int Add(int a, int b)
+    {
+        return (a + b);
+    }
+}
+'@
+
+---
+
+(source_file
+  (verbatim_here_string))
+
+===
 verbatim here string - non-adjacent closing mark
 ===
 
