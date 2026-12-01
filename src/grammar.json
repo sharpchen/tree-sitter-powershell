@@ -840,8 +840,13 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_dollar_left_brace_adjacent_extern"
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_dollar_left_brace_adjacent_extern"
+          },
+          "named": false,
+          "value": "${"
         },
         {
           "type": "SEQ",
@@ -14785,10 +14790,6 @@
     ],
     [
       "background_expression",
-      "expression"
-    ],
-    [
-      "_pipeline",
       "expression"
     ]
   ],

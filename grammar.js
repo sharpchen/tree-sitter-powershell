@@ -461,8 +461,10 @@ export default grammar({
     // the qualified variable name must be adjacent between ${ and }
     _left_brace_adjacent_variable_expr: $ =>
       seq(
-        // TODO: alias this extern rule to ${
-        $._dollar_left_brace_adjacent_extern, // adjacent ${
+        alias(
+          $._dollar_left_brace_adjacent_extern, // adjacent ${
+          '${',
+        ),
         seq(
           optional(
             choice(
