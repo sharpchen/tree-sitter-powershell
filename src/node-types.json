@@ -16,11 +16,19 @@
         "named": true
       },
       {
+        "type": "background_expression",
+        "named": true
+      },
+      {
         "type": "binary_expression",
         "named": true
       },
       {
         "type": "cast_expression",
+        "named": true
+      },
+      {
+        "type": "chain",
         "named": true
       },
       {
@@ -661,6 +669,129 @@
       "types": [
         {
           "type": "attribute",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "background_expression",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "array_expression",
+          "named": true
+        },
+        {
+          "type": "array_literal",
+          "named": true
+        },
+        {
+          "type": "assignment_expression",
+          "named": true
+        },
+        {
+          "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "cast_expression",
+          "named": true
+        },
+        {
+          "type": "chain",
+          "named": true
+        },
+        {
+          "type": "command",
+          "named": true
+        },
+        {
+          "type": "conditional_access_expression",
+          "named": true
+        },
+        {
+          "type": "conditional_expression",
+          "named": true
+        },
+        {
+          "type": "element_access_expression",
+          "named": true
+        },
+        {
+          "type": "expandable_here_string",
+          "named": true
+        },
+        {
+          "type": "expandable_string",
+          "named": true
+        },
+        {
+          "type": "hashtable_literal",
+          "named": true
+        },
+        {
+          "type": "integer_literal",
+          "named": true
+        },
+        {
+          "type": "invocation_expression",
+          "named": true
+        },
+        {
+          "type": "member_access_expression",
+          "named": true
+        },
+        {
+          "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "pipeline",
+          "named": true
+        },
+        {
+          "type": "postfix_unary_expression",
+          "named": true
+        },
+        {
+          "type": "prefix_unary_expression",
+          "named": true
+        },
+        {
+          "type": "real_literal",
+          "named": true
+        },
+        {
+          "type": "redirected_expression",
+          "named": true
+        },
+        {
+          "type": "scriptblock_literal",
+          "named": true
+        },
+        {
+          "type": "sub_expression",
+          "named": true
+        },
+        {
+          "type": "type_literal",
+          "named": true
+        },
+        {
+          "type": "variable",
+          "named": true
+        },
+        {
+          "type": "verbatim_here_string",
+          "named": true
+        },
+        {
+          "type": "verbatim_string",
           "named": true
         }
       ]
@@ -1505,6 +1636,129 @@
       "types": [
         {
           "type": "type_literal",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "chain",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "array_expression",
+          "named": true
+        },
+        {
+          "type": "array_literal",
+          "named": true
+        },
+        {
+          "type": "assignment_expression",
+          "named": true
+        },
+        {
+          "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "cast_expression",
+          "named": true
+        },
+        {
+          "type": "chain",
+          "named": true
+        },
+        {
+          "type": "command",
+          "named": true
+        },
+        {
+          "type": "conditional_access_expression",
+          "named": true
+        },
+        {
+          "type": "conditional_expression",
+          "named": true
+        },
+        {
+          "type": "element_access_expression",
+          "named": true
+        },
+        {
+          "type": "expandable_here_string",
+          "named": true
+        },
+        {
+          "type": "expandable_string",
+          "named": true
+        },
+        {
+          "type": "hashtable_literal",
+          "named": true
+        },
+        {
+          "type": "integer_literal",
+          "named": true
+        },
+        {
+          "type": "invocation_expression",
+          "named": true
+        },
+        {
+          "type": "member_access_expression",
+          "named": true
+        },
+        {
+          "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "pipeline",
+          "named": true
+        },
+        {
+          "type": "postfix_unary_expression",
+          "named": true
+        },
+        {
+          "type": "prefix_unary_expression",
+          "named": true
+        },
+        {
+          "type": "real_literal",
+          "named": true
+        },
+        {
+          "type": "redirected_expression",
+          "named": true
+        },
+        {
+          "type": "scriptblock_literal",
+          "named": true
+        },
+        {
+          "type": "sub_expression",
+          "named": true
+        },
+        {
+          "type": "type_literal",
+          "named": true
+        },
+        {
+          "type": "variable",
+          "named": true
+        },
+        {
+          "type": "verbatim_here_string",
+          "named": true
+        },
+        {
+          "type": "verbatim_string",
           "named": true
         }
       ]
@@ -2463,11 +2717,19 @@
             "named": true
           },
           {
+            "type": "background_expression",
+            "named": true
+          },
+          {
             "type": "binary_expression",
             "named": true
           },
           {
             "type": "cast_expression",
+            "named": true
+          },
+          {
+            "type": "chain",
             "named": true
           },
           {
@@ -2866,11 +3128,19 @@
             "named": true
           },
           {
+            "type": "background_expression",
+            "named": true
+          },
+          {
             "type": "binary_expression",
             "named": true
           },
           {
             "type": "cast_expression",
+            "named": true
+          },
+          {
+            "type": "chain",
             "named": true
           },
           {
@@ -3158,11 +3428,19 @@
           "named": true
         },
         {
+          "type": "background_expression",
+          "named": true
+        },
+        {
           "type": "binary_expression",
           "named": true
         },
         {
           "type": "cast_expression",
+          "named": true
+        },
+        {
+          "type": "chain",
           "named": true
         },
         {
@@ -3423,11 +3701,19 @@
             "named": true
           },
           {
+            "type": "background_expression",
+            "named": true
+          },
+          {
             "type": "binary_expression",
             "named": true
           },
           {
             "type": "cast_expression",
+            "named": true
+          },
+          {
+            "type": "chain",
             "named": true
           },
           {
@@ -3537,11 +3823,19 @@
             "named": true
           },
           {
+            "type": "background_expression",
+            "named": true
+          },
+          {
             "type": "binary_expression",
             "named": true
           },
           {
             "type": "cast_expression",
+            "named": true
+          },
+          {
+            "type": "chain",
             "named": true
           },
           {
@@ -3651,11 +3945,19 @@
             "named": true
           },
           {
+            "type": "background_expression",
+            "named": true
+          },
+          {
             "type": "binary_expression",
             "named": true
           },
           {
             "type": "cast_expression",
+            "named": true
+          },
+          {
+            "type": "chain",
             "named": true
           },
           {
@@ -3782,11 +4084,19 @@
           "named": true
         },
         {
+          "type": "background_expression",
+          "named": true
+        },
+        {
           "type": "binary_expression",
           "named": true
         },
         {
           "type": "cast_expression",
+          "named": true
+        },
+        {
+          "type": "chain",
           "named": true
         },
         {
@@ -4076,11 +4386,19 @@
             "named": true
           },
           {
+            "type": "background_expression",
+            "named": true
+          },
+          {
             "type": "binary_expression",
             "named": true
           },
           {
             "type": "cast_expression",
+            "named": true
+          },
+          {
+            "type": "chain",
             "named": true
           },
           {
@@ -4938,11 +5256,19 @@
           "named": true
         },
         {
+          "type": "background_expression",
+          "named": true
+        },
+        {
           "type": "binary_expression",
           "named": true
         },
         {
           "type": "cast_expression",
+          "named": true
+        },
+        {
+          "type": "chain",
           "named": true
         },
         {
@@ -5641,11 +5967,19 @@
           "named": true
         },
         {
+          "type": "background_expression",
+          "named": true
+        },
+        {
           "type": "binary_expression",
           "named": true
         },
         {
           "type": "cast_expression",
+          "named": true
+        },
+        {
+          "type": "chain",
           "named": true
         },
         {
@@ -6046,11 +6380,19 @@
             "named": true
           },
           {
+            "type": "background_expression",
+            "named": true
+          },
+          {
             "type": "binary_expression",
             "named": true
           },
           {
             "type": "cast_expression",
+            "named": true
+          },
+          {
+            "type": "chain",
             "named": true
           },
           {
@@ -6228,11 +6570,19 @@
           "named": true
         },
         {
+          "type": "background_expression",
+          "named": true
+        },
+        {
           "type": "binary_expression",
           "named": true
         },
         {
           "type": "cast_expression",
+          "named": true
+        },
+        {
+          "type": "chain",
           "named": true
         },
         {
@@ -6571,11 +6921,19 @@
             "named": true
           },
           {
+            "type": "background_expression",
+            "named": true
+          },
+          {
             "type": "binary_expression",
             "named": true
           },
           {
             "type": "cast_expression",
+            "named": true
+          },
+          {
+            "type": "chain",
             "named": true
           },
           {
@@ -6712,6 +7070,10 @@
   },
   {
     "type": "&",
+    "named": false
+  },
+  {
+    "type": "&&",
     "named": false
   },
   {
@@ -7310,6 +7672,10 @@
   },
   {
     "type": "|",
+    "named": false
+  },
+  {
+    "type": "||",
     "named": false
   },
   {

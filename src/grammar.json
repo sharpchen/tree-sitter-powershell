@@ -272,11 +272,19 @@
         },
         {
           "type": "SYMBOL",
+          "name": "pipeline"
+        },
+        {
+          "type": "SYMBOL",
           "name": "redirected_expression"
         },
         {
           "type": "SYMBOL",
-          "name": "pipeline"
+          "name": "chain"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "background_expression"
         }
       ]
     },
@@ -334,6 +342,14 @@
         {
           "type": "SYMBOL",
           "name": "redirected_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "chain"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "background_expression"
         }
       ]
     },
@@ -14092,6 +14108,119 @@
         }
       ]
     },
+    "chain": {
+      "type": "PREC_LEFT",
+      "value": 1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_not_statement_expr"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "command"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "pipeline"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "redirected_expression"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "chain"
+              }
+            ]
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "&&"
+              },
+              {
+                "type": "STRING",
+                "value": "||"
+              }
+            ]
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "PATTERN",
+              "value": "(\\r?\\n|\\r)"
+            }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_not_statement_expr"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "command"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "pipeline"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "redirected_expression"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "chain"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "background_expression": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_not_statement_expr"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "command"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "pipeline"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "redirected_expression"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "chain"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": "&"
+        }
+      ]
+    },
     "line_comment": {
       "type": "TOKEN",
       "content": {
@@ -14653,6 +14782,14 @@
     ],
     [
       "try_expression"
+    ],
+    [
+      "background_expression",
+      "expression"
+    ],
+    [
+      "_pipeline",
+      "expression"
     ]
   ],
   "precedences": [],

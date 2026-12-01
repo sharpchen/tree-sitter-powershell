@@ -198,6 +198,7 @@ export default grammar({
     [$.qualified_type_identifier],
     [$.if_expression],
     [$.try_expression],
+    [$.background_expression, $.expression],
   ],
 
   supertypes: $ => [$.type_literal, $.expression, $.literal, $.variable],
@@ -322,9 +323,12 @@ export default grammar({
     _pipeline: $ =>
       choice(
         $._not_statement_expr,
+
         $.command,
-        $.redirected_expression,
         $.pipeline,
+        $.redirected_expression,
+        $.chain,
+        $.background_expression,
       ),
 
     expression: $ =>
@@ -345,6 +349,8 @@ export default grammar({
         $.command,
         $.pipeline,
         $.redirected_expression,
+        $.chain,
+        $.background_expression,
       ),
 
     statement: $ =>
@@ -455,6 +461,7 @@ export default grammar({
     // the qualified variable name must be adjacent between ${ and }
     _left_brace_adjacent_variable_expr: $ =>
       seq(
+        // TODO: alias this extern rule to ${
         $._dollar_left_brace_adjacent_extern, // adjacent ${
         seq(
           optional(
@@ -1955,7 +1962,6 @@ export default grammar({
       ),
 
     // TODO: verbatim command arg --%
-    // TODO: support array literal(with generic_token element allowed)
     // what can appear as command argument
     _command_argument: $ =>
       choice(
@@ -1973,6 +1979,8 @@ export default grammar({
     // declarations makes `break` and `function` lex as command names instead of
     // their statement forms. Longer tokens such as `breakfoo` and `functionfoo`
     // still win through longest-match.
+    // TODO: background operator
+    // TODO: chained command
     command: $ =>
       prec.left(
         seq(
@@ -2148,6 +2156,36 @@ export default grammar({
       choice(
         alias($._command_name_concatenation, $.concatenation),
         make_command_name_generic_token($),
+      ),
+
+    chain: $ => {
+      // background_expression can't appear in as operand
+      const operand = choice(
+        $._not_statement_expr,
+
+        $.command,
+        $.pipeline,
+        $.redirected_expression,
+        $.chain,
+      );
+
+      return prec.left(
+        PREC.PIPELINE_CHAIN,
+        seq(operand, choice('&&', '||'), repeat(NEW_LINE), operand),
+      );
+    },
+
+    background_expression: $ =>
+      seq(
+        // background_expression can't nest
+        choice(
+          $._not_statement_expr,
+          $.command,
+          $.pipeline,
+          $.redirected_expression,
+          $.chain,
+        ),
+        '&',
       ),
 
     /**

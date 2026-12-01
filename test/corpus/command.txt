@@ -584,3 +584,102 @@ foo >
     (command_name
       (generic_token)))
   (ERROR))
+
+==============================
+command: chained
+==============================
+
+rg -foo *>$null ||
+
+echo error &&
+
+bar | grep
+
+
+1 &&
+2
+
+------------------------------
+
+(source_file
+  (chain
+    (chain
+      (redirected_expression
+        (command
+          (command_name
+            (generic_token))
+          (command_parameter))
+        (file_redirection
+          (redirection_descriptor)
+          (simple_variable
+            (variable_name))))
+      (command
+        (command_name
+          (generic_token))
+        (generic_token)))
+    (pipeline
+      (command
+        (command_name
+          (generic_token)))
+      (command
+        (command_name
+          (generic_token)))))
+  (chain
+    (integer_literal)
+    (integer_literal)))
+
+==============================
+command: chained - error
+==============================
+
+foo & || bar &
+
+
+------------------------------
+
+(source_file
+  (ERROR
+    (background_expression
+      (command
+        (command_name
+          (generic_token))))
+    (UNEXPECTED 'r')))
+
+
+
+==============================
+command: background
+==============================
+
+foo &
+$job = 1 &
+
+------------------------------
+
+(source_file
+  (background_expression
+    (command
+      (command_name
+        (generic_token))))
+  (assignment_expression
+    (simple_variable
+      (variable_name))
+    (background_expression
+      (integer_literal))))
+
+==============================
+command: background - error
+==============================
+
+foo & &
+
+------------------------------
+
+(source_file
+  (background_expression
+    (command
+      (command_name
+        (generic_token))))
+  (ERROR))
+
+
