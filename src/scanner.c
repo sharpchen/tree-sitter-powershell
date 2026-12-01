@@ -671,6 +671,7 @@ static bool scan_method_parameter_equal(void* payload, TSLexer* lexer, const boo
   while (ps_is_whitespace(lexer->lookahead)) skip(lexer);
 
 SKIP:
+  // NOTE: might have comment in between, same problem as scan_label
   if (lexer->lookahead == '\r') {
     skip(lexer);
     if (lexer->lookahead == '\n') skip(lexer);

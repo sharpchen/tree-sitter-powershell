@@ -5886,6 +5886,10 @@
         {
           "type": "trap_statement",
           "named": true
+        },
+        {
+          "type": "using_directive",
+          "named": true
         }
       ]
     }
@@ -6411,6 +6415,53 @@
         },
         {
           "type": "qualified_type_identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "using_directive",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "escaped_character",
+          "named": true
+        },
+        {
+          "type": "expandable_here_string",
+          "named": true
+        },
+        {
+          "type": "expandable_string",
+          "named": true
+        },
+        {
+          "type": "generic_token",
+          "named": true
+        },
+        {
+          "type": "hashtable_literal",
+          "named": true
+        },
+        {
+          "type": "sub_expression",
+          "named": true
+        },
+        {
+          "type": "variable",
+          "named": true
+        },
+        {
+          "type": "verbatim_here_string",
+          "named": true
+        },
+        {
+          "type": "verbatim_string",
           "named": true
         }
       ]
@@ -7032,6 +7083,10 @@
     "named": false
   },
   {
+    "type": "assembly",
+    "named": false
+  },
+  {
     "type": "assembly_version",
     "named": true
   },
@@ -7152,6 +7207,14 @@
     "named": true
   },
   {
+    "type": "module",
+    "named": false
+  },
+  {
+    "type": "namespace",
+    "named": false
+  },
+  {
     "type": "param",
     "named": false
   },
@@ -7197,6 +7260,10 @@
   },
   {
     "type": "until",
+    "named": false
+  },
+  {
+    "type": "using",
     "named": false
   },
   {

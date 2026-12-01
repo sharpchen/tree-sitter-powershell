@@ -208,9 +208,17 @@ export default grammar({
     // valid: $foo; $bar
     // valid: $foo\n $bar
     source_file: $ =>
-      choice(
-        repeat($._terminator),
-        seq(repeat($._terminator), $._script_block_content),
+      seq(
+        optional(
+          seq(
+            repeat($._terminator),
+            sep1($.using_directive, repeat($._terminator)),
+          ),
+        ),
+        choice(
+          repeat($._terminator),
+          seq(repeat($._terminator), $._script_block_content),
+        ),
       ),
 
     // new line is not extra in pwsh
@@ -1766,6 +1774,34 @@ export default grammar({
         ),
         '}',
       ),
+
+    // no new line allowed, has to be in same line
+    // NOTE: non-top-level using are parsed as command
+    // because this rule is only used in head of source_file
+    // but I think it's fine, it's pretty rare
+    using_directive: $ => {
+      const name = choice(
+        $._string_literal,
+        $._command_argument_concatenation,
+        make_argument_generic_token($),
+      );
+
+      return seq(
+        keyword('using'),
+        choice(
+          seq(
+            // namespace and assembly share same name pattern
+            choice(keyword('namespace'), keyword('assembly')),
+            name,
+          ),
+          seq(
+            // module name has additional hashtable form
+            keyword('module'),
+            choice(name, $.hashtable_literal),
+          ),
+        ),
+      );
+    },
 
     // has to be lower than class_declaration
     // see command rule for same reason

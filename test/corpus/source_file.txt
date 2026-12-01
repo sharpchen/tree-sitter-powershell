@@ -52,3 +52,48 @@ clean {};
     (block))
   (named_block
     (block)))
+
+==============================
+source_file - using directive
+==============================
+
+
+using namespace System.Text
+
+using namespace System".Text"
+
+using assembly './YamlDotNet.dll'
+
+using module @{
+    ModuleName = 'Foo'
+    RequiredVersion = '1.0'
+}
+
+begin {
+    echo foo
+}
+
+------------------------------
+
+(source_file
+  (using_directive
+    (generic_token))
+  (using_directive
+    (generic_token)
+    (expandable_string))
+  (using_directive
+    (verbatim_string))
+  (using_directive
+    (hashtable_literal
+      (hashtable_entry
+        (identifier)
+        (verbatim_string))
+      (hashtable_entry
+        (identifier)
+        (verbatim_string))))
+  (named_block
+    (block
+      (command
+        (command_name
+          (generic_token))
+        (generic_token)))))

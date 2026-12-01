@@ -585,3 +585,58 @@ continue bar
   (continue_statement)
   (continue_statement
     (identifier)))
+
+==============================
+statement: using directive
+==============================
+
+using namespace System.Text
+
+using namespace System".Text"
+
+using assembly './YamlDotNet.dll'
+
+using module @{
+    ModuleName = 'Foo'
+    RequiredVersion = '1.0'
+}
+
+
+------------------------------
+
+(source_file
+  (using_directive
+    (generic_token))
+  (using_directive
+    (generic_token)
+    (expandable_string))
+  (using_directive
+    (verbatim_string))
+  (using_directive
+    (hashtable_literal
+      (hashtable_entry
+        (identifier)
+        (verbatim_string))
+      (hashtable_entry
+        (identifier)
+        (verbatim_string)))))
+
+==============================
+statement: using directive - error - not top-level
+==============================
+
+echo foo
+using namespace System.Text
+
+------------------------------
+
+(source_file
+  (command
+    (command_name
+      (generic_token))
+    (generic_token))
+  (command
+    (command_name
+      (generic_token))
+    (generic_token)
+    (generic_token)))
