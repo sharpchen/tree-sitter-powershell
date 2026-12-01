@@ -53,14 +53,18 @@ static inline void advance(TSLexer* lexer)
 
 static inline bool is_loop_kw_char(int32_t ch)
 {
-  // FIXME: case-insensitive
   // clang-format off
   switch (ch) {
     case 's': case 'w': case 'i': case 't': case 'c': case 'h':
+    case 'S': case 'W': case 'I': case 'T': case 'C': case 'H':
     case 'f': case 'o': case 'r':
+    case 'F': case 'O': case 'R':
     case 'e': case 'a': // case 'c': case 'h':
+    case 'E': case 'A': // case 'C': case 'H':
      /* case 'w': case 'h': case 'i': */ case 'l': /* case 'e': */
+     /* case 'W': case 'H': case 'I': */ case 'L': /* case 'E': */
     case 'd': // case 'o':
+    case 'D': // case 'O':
       return true;
     default:
       return false;

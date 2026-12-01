@@ -478,7 +478,7 @@ statement: labeled
 ==============================
 
 $foo = :outer while (0) {
-    :inner while (1) {
+    :inner WhIlE (1) {
         break outer
         continue 'inner'
     }
