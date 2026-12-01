@@ -18,7 +18,8 @@ enum TokenType {
   LABEL,
   LEADING_PIPE_CONTINUATION,
   REDIRECTION_DESCRIPTOR,
-  COMMAND_NAME_NUMBER_OR_UNARY_START
+  COMMAND_NAME_NUMBER_OR_UNARY_START,
+  METHOD_PARAMETER_EQUAL
 };
 
 /**
@@ -52,6 +53,7 @@ static inline void advance(TSLexer* lexer)
 
 static inline bool is_loop_kw_char(int32_t ch)
 {
+  // FIXME: case-insensitive
   // clang-format off
   switch (ch) {
     case 's': case 'w': case 'i': case 't': case 'c': case 'h':
@@ -658,6 +660,37 @@ SCAN_NUMBER:
   return true;
 }
 
+static bool scan_method_parameter_equal(void* payload, TSLexer* lexer, const bool* valid_symbols)
+{
+  if (!valid_symbols[METHOD_PARAMETER_EQUAL]) return false;
+
+  while (ps_is_whitespace(lexer->lookahead)) skip(lexer);
+
+SKIP:
+  if (lexer->lookahead == '\r') {
+    skip(lexer);
+    if (lexer->lookahead == '\n') skip(lexer);
+  } else if (lexer->lookahead == '\n') {
+    skip(lexer);
+  }
+
+  while (ps_is_whitespace(lexer->lookahead)) skip(lexer);
+
+  // if we skipped a new line and then skip spaces again
+  // it still reach a new line, that means it's a blank line
+  // repeat the skip until it find a non-empty line
+  if (lexer->lookahead == '\r' || lexer->lookahead == '\n') goto SKIP;
+
+  // we expect the next visible char after where this scanner begin
+  // is a = sign
+  if (lexer->lookahead != '=') return false;
+
+  advance(lexer);
+  lexer->result_symbol = METHOD_PARAMETER_EQUAL;
+  lexer->mark_end(lexer);
+  return true;
+}
+
 bool tree_sitter_powershell_external_scanner_scan(
     void* payload, TSLexer* lexer, const bool* valid_symbols)
 {
@@ -704,6 +737,9 @@ bool tree_sitter_powershell_external_scanner_scan(
       return true;
     return scan_leading_pipe_continuation(payload, lexer, valid_symbols);
   }
+
+  if (valid_symbols[METHOD_PARAMETER_EQUAL])
+    return scan_method_parameter_equal(payload, lexer, valid_symbols);
 
   return false;
 }

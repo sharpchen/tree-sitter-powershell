@@ -184,6 +184,7 @@ export default grammar({
     $._leading_pipe_continuation,
     $.redirection_descriptor,
     $._command_name_number_start,
+    $._method_parameter_equal,
   ],
 
   conflicts: $ => [
@@ -215,8 +216,6 @@ export default grammar({
     // new line is not extra in pwsh
     // see: https://learn.microsoft.com/en-us/powershell/scripting/lang-spec/chapter-15?view=powershell-7.6#b11-line-terminators
     _terminator: $ => choice(NEW_LINE, ';'),
-
-    identifier: $ => SIMPLE_NAME_PATTERN_U_RE,
 
     literal: $ => choice($.integer_literal, $.real_literal, $._string_literal),
 
@@ -351,6 +350,7 @@ export default grammar({
         $.statement,
         $.function_declaration,
         $.enum_declaration,
+        $.class_declaration,
       ),
 
     // NOTE: recursive rule must not be hidden otherwise nodes are flattened.
@@ -784,8 +784,9 @@ export default grammar({
         ']',
       ),
 
+    // NOTE: consumes trailing new lines
     attribute_list: $ =>
-      seq($.attribute, repeat(choice($.attribute, NEW_LINE))),
+      prec.left(seq($.attribute, repeat(choice($.attribute, NEW_LINE)))),
 
     _parameter_annotation_list: $ =>
       seq(
@@ -1045,7 +1046,7 @@ export default grammar({
       ),
 
     cast_expression: $ =>
-      prec.right(
+      prec.left(
         PREC.CAST,
         seq(
           field('type', $.type_literal),
@@ -1623,6 +1624,152 @@ export default grammar({
         optional(head_sep_termOpt($.enum_member, repeat1($._terminator))),
         '}',
       ),
+
+    _class_member_modifier: $ =>
+      alias(choice(keyword('hidden'), keyword('static')), $.modifier),
+
+    _class_member_modifiers: $ =>
+      prec.left(repeat1(seq($._class_member_modifier, repeat(NEW_LINE)))),
+
+    property_declaration: $ =>
+      seq(
+        optional($.attribute_list),
+        optional($._class_member_modifiers),
+        optional(seq(field('type', $.type_literal), repeat(NEW_LINE))),
+        field('property', $.variable),
+        optional(seq('=', repeat(NEW_LINE), $._function_argument)),
+      ),
+
+    // no attribute allowed compare to script parameter
+    method_parameter: $ =>
+      seq(
+        field('type', optional(seq($.type_literal, repeat(NEW_LINE)))),
+        $.variable,
+        // This must be an external token: a parameter default may put `=` on
+        // a later line, possibly after blank lines. With a normal
+        // `repeat(NEW_LINE) '='` sequence, the parser has to decide at each
+        // newline whether the parameter ends or a default follows. Neither
+        // prec.left nor prec.right handles both `$x\n)` and `$x\n=\nvalue`.
+        // The scanner looks ahead and emits `=` only when it is actually there.
+        optional(
+          seq(
+            alias($._method_parameter_equal, '='),
+            repeat(NEW_LINE),
+            $._function_argument,
+          ),
+        ),
+      ),
+
+    method_parameter_list: $ =>
+      prec.right(
+        seq(
+          sep1(
+            $.method_parameter,
+            seq(
+              repeat(NEW_LINE),
+              token(prec(PREC.COMMA_BINARY + 1, ',')),
+              repeat(NEW_LINE),
+            ),
+          ),
+          // consumes trailing new lines
+          // it's not a good solution
+          // I did this because somehow method_declaration
+          // produces error when new lines is expected to be consumed on that side
+          repeat(NEW_LINE),
+        ),
+      ),
+
+    // Foo() {} can be a ctor or method
+    // when no :base() followed
+    // prec method in this case
+    method_declaration: $ =>
+      prec(
+        1,
+        seq(
+          optional($.attribute_list),
+          optional($._class_member_modifiers),
+          optional(seq(field('return_type', $.type_literal), repeat(NEW_LINE))),
+          field('name', $.identifier),
+          repeat(NEW_LINE),
+          '(',
+          repeat(NEW_LINE),
+          optional($.method_parameter_list),
+          ')',
+          $.block,
+        ),
+      ),
+
+    constructor_initializer: $ =>
+      seq(
+        ':',
+        repeat(NEW_LINE),
+        keyword('base'),
+        repeat(NEW_LINE),
+        '(',
+        repeat(NEW_LINE),
+        optional($._method_arguments),
+        ')',
+      ),
+
+    constructor_declaration: $ =>
+      seq(
+        optional($.attribute_list),
+        optional($._class_member_modifiers),
+        field('name', $.identifier),
+        repeat(NEW_LINE),
+        '(',
+        repeat(NEW_LINE),
+        optional(seq($.method_parameter_list, repeat(NEW_LINE))),
+        ')',
+        optional(seq(repeat(NEW_LINE), $.constructor_initializer)),
+        $.block,
+      ),
+
+    class_declaration: $ =>
+      seq(
+        optional($.attribute_list),
+        keyword('class'),
+        repeat(NEW_LINE),
+        // https://github.com/PowerShell/PowerShell/blob/ef64132f0a6e8d0e05ae8dc23753931caa89be7f/src/System.Management.Automation/engine/parser/Parser.cs#L4248-L4248
+        field('name', $.identifier),
+        optional(
+          seq(
+            repeat(NEW_LINE),
+            ':',
+            repeat(NEW_LINE),
+            alias(
+              choice(
+                sep1(
+                  $._type_identifier,
+                  seq(repeat(NEW_LINE), ',', repeat(NEW_LINE)),
+                ),
+              ),
+              $.base_type_list,
+            ),
+          ),
+        ),
+        repeat(NEW_LINE),
+        '{',
+        repeat(NEW_LINE),
+        optional(
+          seq(
+            sep1(
+              choice(
+                $.property_declaration,
+                $.method_declaration,
+                $.constructor_declaration,
+              ),
+              repeat1(NEW_LINE),
+            ),
+            repeat(NEW_LINE),
+          ),
+        ),
+        '}',
+      ),
+
+    // has to be lower than class_declaration
+    // see command rule for same reason
+    identifier: $ => SIMPLE_NAME_PATTERN_U_RE,
 
     /**
      * Command

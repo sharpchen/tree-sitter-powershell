@@ -83,3 +83,312 @@ enum foo : byte {
       (identifier))
     (enum_member
       (identifier))))
+
+==============================
+class
+==============================
+
+[Serializable()]
+class
+NewlineBase
+{
+    NewlineBase(
+        [int]$value =
+            0,
+        [int]$other =
+            0
+    )
+    {
+    }
+}
+
+[Serializable()]
+class
+NewlineClass
+    :
+    NewlineBase
+    ,
+    System.IDisposable
+{
+    [Obsolete()]
+    hidden
+    static
+    [int]
+    $StaticValue =
+        1
+
+    [ValidateRange(0, 100)]
+    [int]
+    $Value =
+        (
+            1 +
+            1
+        )
+
+    hidden
+    [string]
+    $Secret =
+        "hidden"
+
+    static
+    [int[]]
+    $Numbers =
+        @(
+            1,
+            2
+        )
+
+    $Untyped =
+        "value"
+
+    static
+    NewlineClass()
+    {
+    }
+
+    NewlineClass(
+        [int]$value =
+            2,
+        [int]$other =
+            0
+    )
+    :
+    base
+    (
+        $value
+        ,
+        $other
+    )
+    {
+        $this.Value = $value
+    }
+
+    [int]
+    GetValue(
+        [int]
+        $offset
+        =
+            0
+        ,
+        [int]
+        $multiplier =
+            1
+    )
+    {
+        return (
+            ($this.Value + $offset) *
+            $multiplier
+        )
+    }
+
+    [Obsolete()]
+    static
+    hidden
+    [int]
+    Add(
+        [int]$left,
+        [int]$right
+    )
+    {
+        return $left + $right
+    }
+
+    Reset()
+    {
+    }
+
+    [void]
+    Dispose()
+    {
+    }
+}
+
+class
+EmptyClass
+{
+}
+
+------------------------------
+
+(source_file
+  (class_declaration
+    (attribute_list
+      (attribute
+        (identifier)
+        (attribute_argument_list)))
+    (identifier)
+    (method_declaration
+      (identifier)
+      (method_parameter_list
+        (method_parameter
+          (base_type_literal
+            (identifier))
+          (simple_variable
+            (variable_name))
+          (integer_literal))
+        (method_parameter
+          (base_type_literal
+            (identifier))
+          (simple_variable
+            (variable_name))
+          (integer_literal)))
+      (block)))
+  (class_declaration
+    (attribute_list
+      (attribute
+        (identifier)
+        (attribute_argument_list)))
+    (identifier)
+    (base_type_list
+      (identifier))
+    (base_type_list
+      (qualified_type_identifier
+        (dot_qualified_path
+          (identifier)
+          (identifier))))
+    (property_declaration
+      (attribute_list
+        (attribute
+          (identifier)
+          (attribute_argument_list)))
+      (base_type_literal
+        (identifier))
+      (simple_variable
+        (variable_name))
+      (integer_literal))
+    (property_declaration
+      (attribute_list
+        (attribute
+          (identifier)
+          (attribute_argument_list
+            (attribute_argument
+              (integer_literal))
+            (attribute_argument
+              (integer_literal)))))
+      (base_type_literal
+        (identifier))
+      (simple_variable
+        (variable_name))
+      (parenthesized_expression
+        (binary_expression
+          (integer_literal)
+          (integer_literal))))
+    (property_declaration
+      (base_type_literal
+        (identifier))
+      (simple_variable
+        (variable_name))
+      (expandable_string))
+    (property_declaration
+      (array_type_literal
+        (array_type_identifier
+          (identifier)
+          (array_rank_specifier)))
+      (simple_variable
+        (variable_name))
+      (array_expression
+        (array_literal
+          (integer_literal)
+          (integer_literal))))
+    (property_declaration
+      (simple_variable
+        (variable_name))
+      (expandable_string))
+    (method_declaration
+      (identifier)
+      (block))
+    (constructor_declaration
+      (identifier)
+      (method_parameter_list
+        (method_parameter
+          (base_type_literal
+            (identifier))
+          (simple_variable
+            (variable_name))
+          (integer_literal))
+        (method_parameter
+          (base_type_literal
+            (identifier))
+          (simple_variable
+            (variable_name))
+          (integer_literal)))
+      (constructor_initializer
+        (simple_variable
+          (variable_name))
+        (simple_variable
+          (variable_name)))
+      (block
+        (assignment_expression
+          (member_access_expression
+            (simple_variable
+              (variable_name))
+            (identifier))
+          (simple_variable
+            (variable_name)))))
+    (method_declaration
+      (base_type_literal
+        (identifier))
+      (identifier)
+      (method_parameter_list
+        (method_parameter
+          (base_type_literal
+            (identifier))
+          (simple_variable
+            (variable_name))
+          (integer_literal))
+        (method_parameter
+          (base_type_literal
+            (identifier))
+          (simple_variable
+            (variable_name))
+          (integer_literal)))
+      (block
+        (return_statement
+          (parenthesized_expression
+            (binary_expression
+              (parenthesized_expression
+                (binary_expression
+                  (member_access_expression
+                    (simple_variable
+                      (variable_name))
+                    (identifier))
+                  (simple_variable
+                    (variable_name))))
+              (simple_variable
+                (variable_name)))))))
+    (method_declaration
+      (attribute_list
+        (attribute
+          (identifier)
+          (attribute_argument_list)))
+      (base_type_literal
+        (identifier))
+      (identifier)
+      (method_parameter_list
+        (method_parameter
+          (base_type_literal
+            (identifier))
+          (simple_variable
+            (variable_name)))
+        (method_parameter
+          (base_type_literal
+            (identifier))
+          (simple_variable
+            (variable_name))))
+      (block
+        (return_statement
+          (binary_expression
+            (simple_variable
+              (variable_name))
+            (simple_variable
+              (variable_name))))))
+    (method_declaration
+      (identifier)
+      (block))
+    (method_declaration
+      (base_type_literal
+        (identifier))
+      (identifier)
+      (block)))
+  (class_declaration
+    (identifier)))

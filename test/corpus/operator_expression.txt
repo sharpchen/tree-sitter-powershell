@@ -485,9 +485,9 @@ $local:foo? [$idx]
     (variable_name))
   (ERROR
     (ERROR
-      (base_type_literal
-        (ERROR)
-        (identifier))
+      (simple_variable
+        (variable_name))
+      (ERROR)
       (simple_variable
         (variable_scope)
         (variable_name)))
