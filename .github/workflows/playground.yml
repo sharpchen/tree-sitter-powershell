@@ -1,0 +1,72 @@
+name: Playground
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Cache Tree-sitter toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/tree-sitter
+          key: tree-sitter-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      # src/parser.c is intentionally untracked. Avoid the package's
+      # node-gyp-build install step before the parser is generated.
+      - run: npm ci --ignore-scripts
+
+      - name: Install Tree-sitter CLI
+        working-directory: node_modules/tree-sitter-cli
+        run: node install.js
+
+      - name: Generate parser
+        run: npx tree-sitter generate
+
+      - name: Build Wasm parser
+        run: npx tree-sitter build --wasm
+
+      - name: Export playground
+        run: |
+          rm -rf _site
+          npx tree-sitter playground --export _site
+          # Project Pages live under /<repo>/, but the exported HTML defaults
+          # LANGUAGE_BASE_URL to "", which resolves the Wasm against the domain
+          # root. Use the page's own directory instead.
+          sed -i 's|LANGUAGE_BASE_URL = "";|LANGUAGE_BASE_URL = ".";|' _site/index.html
+          touch _site/.nojekyll
+          test -s _site/tree-sitter-parser.wasm
+          grep -q 'LANGUAGE_BASE_URL = ".";' _site/index.html
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
