@@ -54,8 +54,9 @@ const GENERIC_TOKEN_CHAR_U_SET_RE = new RegExp(
 
 // dedicatedly exclude > from being starter char
 // because it's interpreted as redirection immediately
+// excluded # because it's interpreted as comment immediately
 const COMMAND_ARGUMENT_GENERIC_TOKEN_STARTER_CHAR_U_SET = new RegExp(
-  `[^${GENERIC_TOKEN_CHAR_EXCLUDED_U}>]`,
+  `[^${GENERIC_TOKEN_CHAR_EXCLUDED_U}>#]`,
   'u',
 );
 
@@ -172,7 +173,12 @@ export default grammar({
   name: 'powershell',
 
   // see: https://learn.microsoft.com/en-us/powershell/scripting/lang-spec/chapter-15?view=powershell-7.6#b13-white-space
-  extras: $ => [WHITESPACE_U_SET_RE, /\u0060\r?\n/],
+  extras: $ => [
+    WHITESPACE_U_SET_RE,
+    /\u0060\r?\n/,
+    $.line_comment,
+    $.block_comment,
+  ],
 
   externals: $ => [
     $._dollar_left_brace_adjacent_extern,
@@ -352,6 +358,7 @@ export default grammar({
         $.trap_statement,
       ),
 
+    // things can appear in statement block or script(source_file, scriptblock etc.)
     _script_element: $ =>
       choice(
         $.expression,
@@ -519,6 +526,7 @@ export default grammar({
         $.verbatim_here_string,
       ),
 
+    // FIXME: "^\s.*$" parsed incomplete variable
     expandable_string: $ =>
       seq(
         choice(...DOUBLE_QUOTES),
@@ -541,6 +549,7 @@ export default grammar({
         choice(...DOUBLE_QUOTES),
       ),
 
+    // FIXME: "^\s.*$" parsed incomplete variable
     expandable_here_string: $ =>
       seq(
         new RegExp(`@[${DOUBLE_QUOTES.join('')}]`),
@@ -2130,7 +2139,9 @@ export default grammar({
      * Comment
      */
 
-    // TODO:
+    // see: input-character
+    line_comment: _ => token(prec(-10, /#[^\r\n]*/)),
+    block_comment: _ => token(seq('<#', choice(/[^<]*/, /<[^#]*/), '#>')),
 
     /**
      * Types

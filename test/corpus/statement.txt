@@ -477,7 +477,11 @@ catch
 statement: labeled
 ==============================
 
-$foo = :outer while (0) {
+$foo = :outer
+
+
+
+while (0) {
     :inner WhIlE (1) {
         break outer
         continue 'inner'

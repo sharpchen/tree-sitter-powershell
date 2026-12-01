@@ -107,6 +107,7 @@ static bool scan_label(void* payload, TSLexer* lexer, const bool* valid_symbols)
   // that would require a dedicated function to skip
   // but I don't want to handle it for now as it's rare
   // NOTE: don't use "skip" after mark_end
+  // NOTE: can cross multiple new lines, hence iswspace used here
   while (iswspace(lexer->lookahead)) advance(lexer);
 
   // now try peek the keyword
