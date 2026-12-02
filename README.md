@@ -42,6 +42,29 @@
   }
   ```
 
+## Installation
+
+### Neovim
+
+With [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter):
+
+```lua
+vim.api.nvim_create_autocmd('User', {
+  pattern = 'TSUpdate',
+  callback = function()
+    require('nvim-treesitter.parsers').powershell = {
+      install_info = {
+        url = 'https://github.com/sharpchen/tree-sitter-powershell',
+        generate = true,
+        queries = 'queries/nvim-treesitter',
+      },
+    }
+  end,
+})
+```
+
+Then you might need to run `:TSInstall powershell`.
+
 ## Acknowledgements
 
 - [tree-sitter-bash](https://github.com/tree-sitter/tree-sitter-bash)
