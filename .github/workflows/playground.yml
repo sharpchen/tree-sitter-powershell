@@ -3,6 +3,8 @@ name: Playground
 on:
   push:
     branches: [main]
+    paths:
+      - src/grammar.json
   workflow_dispatch:
 
 permissions:
