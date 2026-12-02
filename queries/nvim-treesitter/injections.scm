@@ -22,7 +22,8 @@
   ] @injection.content
   (#match? @_cmd "\\c^Add-Type$")
   ; the minimum match to -TypeDefinition is -t
-  (#match? @_param "\\c^-T(ypeDefinition)?$")
+  (#match? @_param
+    "\\c^-(T|Ty|Typ|Type|TypeD|TypeDe|TypeDef|TypeDefi|TypeDefin|TypeDefini|TypeDefinit|TypeDefiniti|TypeDefinitio|TypeDefinition)$")
   ; exclude quotes @".."@
   (#offset! @injection.content 0 2 0 -2)
   (#set! injection.language "c_sharp"))
@@ -38,7 +39,8 @@
   ] @injection.content
   (#match? @_cmd "\\c^Add-Type$")
   ; the minimum match to -MemberDefinition is -m
-  (#match? @_param "\\c^-M(emberDefinition)?$")
+  (#match? @_param
+    "\\c^-(M|Me|Mem|Memb|Membe|Member|MemberD|MemberDe|MemberDef|MemberDefi|MemberDefin|MemberDefini|MemberDefinit|MemberDefiniti|MemberDefinitio|MemberDefinition)$")
   ; exclude quotes @".."@
   (#offset! @injection.content 0 2 0 -2)
   (#set! injection.language "c_sharp"))
