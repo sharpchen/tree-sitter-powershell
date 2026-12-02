@@ -1,4 +1,5 @@
 #include <stdbool.h>
+#include <stdint.h>
 #include <string.h>
 #include <wctype.h>
 
@@ -480,6 +481,7 @@ SCAN_NUMBER:
   bool decimal_dot_met = false;
   uint32_t consumed_digits = 0;
   bool is_decimal_int = false;
+  bool no_digit_after_dot = false;
   // first scan number without any suffix and multiplier
   // including decimal, hex, and binary
   switch (lexer->lookahead) {
@@ -555,12 +557,16 @@ SCAN_NUMBER:
     // there is at least one decimal digit, so no need to count
     default:
       decimal_dot_met = false;
+      uint32_t digits_after_dot = 0;
       while (iswdigit(lexer->lookahead) || (!decimal_dot_met && lexer->lookahead == '.')) {
+        if (decimal_dot_met) digits_after_dot++;
         if (lexer->lookahead == '.') decimal_dot_met = true;
         advance(lexer);
       }
       is_decimal = true;
       if (!decimal_dot_met) is_decimal_int = true;
+      // 123.
+      if (decimal_dot_met && digits_after_dot == 0) no_digit_after_dot = true;
       break;
   }
 
@@ -651,12 +657,18 @@ SCAN_NUMBER:
       break;
   }
 
-  bool allow_dot_access =
-      !is_decimal_int || (is_decimal_int && (exp_met || suffix_met || multiplier_met));
+  // real literals like 123.
+  // no suffix at all
+  // a 123..length is not a command name nor dot access
+  bool is_digits_plus_trailing_dot =
+      no_digit_after_dot && !(exp_met || suffix_met || multiplier_met);
 
-  if (lexer->eof(lexer) || ps_force_start_new_token_after_number(lexer->lookahead, false)
-      || ps_force_start_new_token(lexer->lookahead)
-      || (!allow_dot_access && lexer->lookahead == '.'))
+  bool allow_dot_access = (!is_decimal_int && !is_digits_plus_trailing_dot)
+                          || (is_decimal_int && (exp_met || suffix_met || multiplier_met));
+
+  if (lexer->eof(lexer) || (allow_dot_access && lexer->lookahead == '.')
+      || ps_force_start_new_token_after_number(lexer->lookahead, false)
+      || ps_force_start_new_token(lexer->lookahead))
     return false;
 
   while (is_generic_token_char(lexer->lookahead)) advance(lexer);

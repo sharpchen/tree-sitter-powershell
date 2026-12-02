@@ -65,8 +65,9 @@ const COMMAND_ARGUMENT_GENERIC_TOKEN_STARTER_CHAR_U_SET = new RegExp(
 // $ is handled separately by make_argument_generic_token, because not every
 // $-prefixed word is a command name (e.g. $foo is a variable).
 // excluded +, dash and ! as they're handled by scanner
+// excluded dot(.) as it's handled by the same scanner for digit start
 const COMMAND_TOKEN_NON_DIGIT_STARTER_CHAR_U_SET_RE = new RegExp(
-  `[^0-9#@!+${DASHES.map(d => (d === '-' ? '\\-' : d)).join('')}\\[${GENERIC_TOKEN_CHAR_EXCLUDED_U}]`,
+  `[^0-9.#@!+${DASHES.map(d => (d === '-' ? '\\-' : d)).join('')}\\[${GENERIC_TOKEN_CHAR_EXCLUDED_U}]`,
   'u',
 );
 
@@ -388,20 +389,42 @@ export default grammar({
      * Number Literals
      */
 
-    integer_literal: $ => {
+    // this is special because it's the only kind of integer can't have
+    // dot access in normal context
+    // so we need to separated it here
+    _special_integer: _ => token(/[0-9]+/),
+
+    _special_integer_with_suffix: _ => {
+      const suffix = INTEGER_LITERAL_SUFFIXES.map(insensitive);
+      const multiplier = MULTIPLIER_SUFFIXES.map(insensitive);
+      const digits = /[0-9]+/;
+
+      return token(
+        choice(
+          seq(digits, choice(...suffix)),
+          seq(digits, choice(...multiplier)),
+          seq(digits, choice(...suffix), choice(...multiplier)),
+        ),
+      );
+    },
+
+    _integer_literal_except_special: $ => {
       const suffix = INTEGER_LITERAL_SUFFIXES.map(insensitive);
       const multiplier = MULTIPLIER_SUFFIXES.map(insensitive);
       const exponent = new RegExp(`[eE][+${DASHES.join('')}]?[0-9]+`);
       const digits = /[0-9]+/;
 
-      return token(
+      const binary_and_hex = token(
+        seq(
+          choice(/0[xX][0-9a-fA-F]+/, /0[bB][01]+/),
+          // number type suffix and be combined with multiplier suffix, e.g. 1ukb
+          optional(choice(...suffix)),
+          optional(choice(...multiplier)),
+        ),
+      );
+
+      const integer_with_float_start = token(
         choice(
-          seq(
-            choice(/[0-9]+/, /0[xX][0-9a-fA-F]+/, /0[bB][01]+/),
-            // number type suffix and be combined with multiplier suffix, e.g. 1ukb
-            optional(choice(...suffix)),
-            optional(choice(...multiplier)),
-          ),
           seq(
             // .123L, 0.123e3ukb are also valid integers
             seq(optional(digits), '.', digits),
@@ -409,17 +432,58 @@ export default grammar({
             choice(...suffix),
             optional(choice(...multiplier)),
           ),
+          // 1.e3umb
+          seq(
+            digits,
+            '.',
+            optional(exponent),
+            choice(...suffix),
+            optional(choice(...multiplier)),
+          ),
+          // 1e3u, suffix is required, otherwise not a integer
+          seq(
+            digits,
+            exponent,
+            choice(...suffix),
+            optional(choice(...multiplier)),
+          ),
         ),
+      );
+
+      return choice(
+        binary_and_hex,
+        integer_with_float_start,
+        $._special_integer_with_suffix,
       );
     },
 
-    real_literal: $ => {
+    integer_literal: $ => {
+      return choice($._integer_literal_except_special, $._special_integer);
+    },
+
+    _special_float_with_suffix: _ => {
       const suffix = /[dD]/;
       const exponent = new RegExp(`[eE][+${DASHES.join('')}]?[0-9]+`);
       const digits = /[0-9]+/;
       const multiplier = MULTIPLIER_SUFFIXES.map(insensitive);
 
       return token(
+        choice(
+          seq(digits, '.', exponent),
+          seq(digits, '.', optional(exponent), suffix),
+          seq(digits, '.', optional(exponent), choice(...multiplier)),
+          seq(digits, '.', optional(exponent), suffix, choice(...multiplier)),
+        ),
+      );
+    },
+
+    _real_literal_except_special: $ => {
+      const suffix = /[dD]/;
+      const exponent = new RegExp(`[eE][+${DASHES.join('')}]?[0-9]+`);
+      const digits = /[0-9]+/;
+      const multiplier = MULTIPLIER_SUFFIXES.map(insensitive);
+
+      const float = token(
         seq(
           choice(
             // without dot, suffix makes it a float
@@ -439,6 +503,20 @@ export default grammar({
           ),
           optional(choice(...multiplier)),
         ),
+      );
+
+      return choice($._special_float_with_suffix, float);
+    },
+
+    real_literal: $ => {
+      return choice(
+        $._real_literal_except_special,
+        // NOTE: don't make this token(seq(digits, '.')). That token would
+        // greedily consume the first dot of `..`, turning `1..2` into `1.` +
+        // `.` + `2` instead of `1` + `..` + `2`. Keeping the integer and dot
+        // separate lets the lexer choose `..` when present; prec.right only
+        // resolves the remaining single-dot ambiguity, e.g. `$a.1.`.
+        prec.right(1, seq($._special_integer, token.immediate('.'))),
       );
     },
 
@@ -983,8 +1061,30 @@ export default grammar({
     // NOTE: no spaces allowed BEFORE accessor token
     // e.g. `[int]::  MaxValue` is valid
     // NOTE: accessor + new line continues line
-    member_access_expression: $ =>
-      prec(
+    member_access_expression: $ => {
+      const dot_access = prec(
+        PREC.MEMBER_ACCESS,
+        seq(
+          field(
+            'expression',
+            // _primary_expression without decimal number(no suffix), postfix_unary_expression
+            choice(
+              $._indexable_expr,
+              $.type_literal,
+              alias($._integer_literal_except_special, $.integer_literal),
+              $.real_literal,
+            ),
+          ),
+          token.immediate('.'),
+          repeat(NEW_LINE),
+          field(
+            'name',
+            choice($.identifier, $._value, $.prefix_unary_expression),
+          ),
+        ),
+      );
+
+      const static_access = prec(
         PREC.MEMBER_ACCESS,
         seq(
           field(
@@ -992,14 +1092,17 @@ export default grammar({
             // _primary_expression without number, postfix_unary_expression
             choice($._indexable_expr, $.type_literal),
           ),
-          choice(token.immediate('.'), token.immediate('::')),
+          token.immediate('::'),
           repeat(NEW_LINE),
           field(
             'name',
             choice($.identifier, $._value, $.prefix_unary_expression),
           ),
         ),
-      ),
+      );
+
+      return choice(dot_access, static_access);
+    },
 
     _indexable_expr: $ =>
       choice(
@@ -1011,6 +1114,7 @@ export default grammar({
 
     _member_access_base: $ => choice($._indexable_expr, $.type_literal),
 
+    // FIXME: $foo[] also parses??? There's a ghost integer_literal inside
     element_access_expression: $ =>
       prec(
         PREC.MEMBER_ACCESS,
@@ -1578,6 +1682,7 @@ export default grammar({
             // TODO: this regex is invisible in tree, use alias as flag/parameter or something
             // should be done after command rule is finished
             token(widen_dash('-SupportedCommand')),
+            // TODO: change this to _command_argument, I confirmed
             comma_sep1(choice($.command_name, $._string_literal)),
           ),
         ),

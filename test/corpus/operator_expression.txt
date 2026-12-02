@@ -99,9 +99,8 @@ assignment - error - non location value
 ------------------------------
 
 (source_file
-  (ERROR
-    (integer_literal))
-  (integer_literal))
+  (integer_literal)
+  (ERROR))
 
 ==============================
 assignment - error - unsupported operator
@@ -386,6 +385,21 @@ $env::      Static
 $global::   Static
 $local:foo:: $bar. baz:: "${local:foo}":: "???". (123)
 
+1d.length
+1mb.length
+0b01.length
+0xaa.length
+.1.length
+1.1.length
+.1u.length
+1u.length
+1.L.length
+1.pb.length
+1e3.length
+1dmb.length
+1.2e3.length
+0.1.length
+
 ------------------------------
 
 (source_file
@@ -426,7 +440,82 @@ $local:foo:: $bar. baz:: "${local:foo}":: "???". (123)
             (variable_name))))
       (expandable_string))
     (parenthesized_expression
-      (integer_literal))))
+      (integer_literal)))
+  (member_access_expression
+    (real_literal)
+    (identifier))
+  (member_access_expression
+    (integer_literal)
+    (identifier))
+  (member_access_expression
+    (integer_literal)
+    (identifier))
+  (member_access_expression
+    (integer_literal)
+    (identifier))
+  (member_access_expression
+    (real_literal)
+    (identifier))
+  (member_access_expression
+    (real_literal)
+    (identifier))
+  (member_access_expression
+    (integer_literal)
+    (identifier))
+  (member_access_expression
+    (integer_literal)
+    (identifier))
+  (member_access_expression
+    (integer_literal)
+    (identifier))
+  (member_access_expression
+    (real_literal)
+    (identifier))
+  (member_access_expression
+    (real_literal)
+    (identifier))
+  (member_access_expression
+    (real_literal)
+    (identifier))
+  (member_access_expression
+    (real_literal)
+    (identifier))
+  (member_access_expression
+    (real_literal)
+    (identifier)))
+
+==============================
+number-like command names
+==============================
+
+1.length
+1.foo
+
+------------------------------
+
+(source_file
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token))))
+
+==============================
+member access - error - number
+==============================
+
+1..length
+
+------------------------------
+
+(source_file
+  (binary_expression
+    (integer_literal)
+    (ERROR
+      (identifier))
+    (integer_literal
+      (MISSING _special_integer))))
 
 ==============================
 conditional access
@@ -569,8 +658,7 @@ element access - error
       (generic_token)))
   (base_type_literal
     (identifier))
-  (ERROR
-    (integer_literal)))
+  (ERROR))
 
 ==============================
 access expression - mixed

@@ -40,10 +40,31 @@ integer: implicit with real base
 .1Lkb
 1.2N
 .1e3uGB
+1.umb
 
 ---
 
 (source_file
+  (integer_literal)
+  (integer_literal)
+  (integer_literal)
+  (integer_literal))
+
+===
+integer: exponent with suffix
+===
+
+1e3u
+1e-3u
+1e+3u
+1e3ukb
+1e3uGB
+
+---
+
+(source_file
+  (integer_literal)
+  (integer_literal)
   (integer_literal)
   (integer_literal)
   (integer_literal))
@@ -70,6 +91,19 @@ real: omit dot
 ---
 
 (source_file
+  (real_literal))
+
+===
+real: no digit after dot
+===
+
+123.
+1.dmb
+
+---
+
+(source_file
+  (real_literal)
   (real_literal))
 
 ===
