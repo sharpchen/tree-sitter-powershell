@@ -28,7 +28,7 @@ $env:foo
     (variable_name)))
 
 ===
-simple: splatted
+splatted - error - standalone
 ===
 
 @foo
@@ -38,14 +38,23 @@ simple: splatted
 ---
 
 (source_file
-  (simple_variable
-    (variable_name))
-  (simple_variable
-    (variable_scope)
-    (variable_name))
-  (simple_variable
-    (variable_namespace)
-    (variable_name)))
+  (command
+    (command_name
+      (MISSING generic_token))
+    (splatted_variable
+      (variable_name)))
+  (command
+    (command_name
+      (MISSING generic_token))
+    (splatted_variable
+      (variable_scope)
+      (variable_name)))
+  (command
+    (command_name
+      (MISSING generic_token))
+    (splatted_variable
+      (variable_namespace)
+      (variable_name))))
 
 ===
 braced

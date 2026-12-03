@@ -295,6 +295,10 @@
           "named": true
         },
         {
+          "type": "splatted_variable",
+          "named": true
+        },
+        {
           "type": "sub_expression",
           "named": true
         },
@@ -1859,6 +1863,10 @@
             "named": true
           },
           {
+            "type": "splatted_variable",
+            "named": true
+          },
+          {
             "type": "sub_expression",
             "named": true
           },
@@ -1943,6 +1951,10 @@
           "named": true
         },
         {
+          "type": "splatted_variable",
+          "named": true
+        },
+        {
           "type": "sub_expression",
           "named": true
         },
@@ -2003,6 +2015,10 @@
           },
           {
             "type": "scriptblock_literal",
+            "named": true
+          },
+          {
+            "type": "splatted_variable",
             "named": true
           },
           {
@@ -3640,6 +3656,10 @@
           },
           {
             "type": "scriptblock_literal",
+            "named": true
+          },
+          {
+            "type": "splatted_variable",
             "named": true
           },
           {
@@ -6156,7 +6176,7 @@
     "fields": {
       "name": {
         "multiple": false,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "variable_name",
@@ -6248,6 +6268,42 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "splatted_variable",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "variable_name",
+            "named": true
+          }
+        ]
+      },
+      "namespace": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "variable_namespace",
+            "named": true
+          }
+        ]
+      },
+      "scope": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "variable_scope",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -6364,6 +6420,10 @@
         },
         {
           "type": "scriptblock_literal",
+          "named": true
+        },
+        {
+          "type": "splatted_variable",
           "named": true
         },
         {
@@ -6550,6 +6610,10 @@
         },
         {
           "type": "scriptblock_literal",
+          "named": true
+        },
+        {
+          "type": "splatted_variable",
           "named": true
         },
         {
@@ -7059,19 +7123,7 @@
     "named": false
   },
   {
-    "type": "$$",
-    "named": false
-  },
-  {
     "type": "$(",
-    "named": false
-  },
-  {
-    "type": "$?",
-    "named": false
-  },
-  {
-    "type": "$^",
     "named": false
   },
   {

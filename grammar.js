@@ -36,6 +36,8 @@ const SINGLE_QUOTES = ["'", '\u2018', '\u2019', '\u201A', '\u201B'];
 
 const DASHES = ['-', '\u2013', '\u2014', '\u2015'];
 
+const SPECIAL_VARIABLE_NAMES = ['$', '?', '^'];
+
 // see: https://learn.microsoft.com/en-us/powershell/scripting/lang-spec/chapter-15?view=powershell-7.6#b13-white-space
 const WHITESPACE_U = String.raw`\p{Zs}\p{Zl}\p{Zp}\u0009\u000B\u000C`;
 const WHITESPACE_U_SET_RE = new RegExp(`[${WHITESPACE_U}]`, 'u');
@@ -55,8 +57,9 @@ const GENERIC_TOKEN_CHAR_U_SET_RE = new RegExp(
 // dedicatedly exclude > from being starter char
 // because it's interpreted as redirection immediately
 // excluded # because it's interpreted as comment immediately
+// excluded @ since argument can't start with it, echo @ is a parse error
 const COMMAND_ARGUMENT_GENERIC_TOKEN_STARTER_CHAR_U_SET = new RegExp(
-  `[^${GENERIC_TOKEN_CHAR_EXCLUDED_U}>#]`,
+  `[^${GENERIC_TOKEN_CHAR_EXCLUDED_U}>#@]`,
   'u',
 );
 
@@ -578,28 +581,57 @@ export default grammar({
         ),
       ),
 
-    // FIXME: dollar must be adjacent to variable name
-    // if fixed, add test for "echo $ bar" which should produce two arguments
-    // FIXME: add $_, don't forget to add it in scanner.c
-    // somehow VARIABLE_NAME_U_RE doesn't match _, that's strange
-    // FIXME: should support $local:$ etc.
-    // NOTE: $local:$ and $local:^ aren't valid
-    simple_variable: $ =>
-      choice(
-        '$$',
-        '$?',
-        '$^',
-        seq(
-          choice('$', '@'), // FIXME: @foo can't appear alone as an expression, see TokenKind.SplattedVariable
-          optional(
-            choice(
-              field('scope', $.variable_scope),
-              field('namespace', $.variable_namespace),
-            ),
-          ),
-          field('name', alias(VARIABLE_NAME_U_RE, $.variable_name)),
+    // TODO: if the token starts with $foo: then it must be interpreted as variable otherwise a error
+    // e.g. echo $foo: bar is an error, even in command mode
+    simple_variable: $ => {
+      const special = field(
+        'name',
+        alias(
+          choice(...SPECIAL_VARIABLE_NAMES.map(n => token.immediate(n))),
+          $.variable_name,
         ),
-      ),
+      );
+
+      const normal = seq(
+        optional(
+          choice(
+            field('scope', $.variable_scope),
+            field('namespace', $.variable_namespace),
+          ),
+        ),
+        field(
+          'name',
+          alias(token.immediate(VARIABLE_NAME_U_RE), $.variable_name),
+        ),
+      );
+
+      return seq('$', choice(special, normal));
+    },
+
+    splatted_variable: $ => {
+      const special = field(
+        'name',
+        alias(
+          choice(...SPECIAL_VARIABLE_NAMES.map(n => token.immediate(n))),
+          $.variable_name,
+        ),
+      );
+
+      const normal = seq(
+        optional(
+          choice(
+            field('scope', $.variable_scope),
+            field('namespace', $.variable_namespace),
+          ),
+        ),
+        field(
+          'name',
+          alias(token.immediate(VARIABLE_NAME_U_RE), $.variable_name),
+        ),
+      );
+
+      return seq('@', choice(special, normal));
+    },
 
     /**
      * String
@@ -2048,6 +2080,7 @@ export default grammar({
         alias($._command_argument_concatenation, $.concatenation),
         $.literal,
         $.variable,
+        $.splatted_variable,
         // every expression with operands as command argument should be braced
         $.sub_expression,
         $.array_expression,
