@@ -95,6 +95,8 @@ braced: scoped
 
 ${env:foo}
 
+${env:     foo}
+
 ${env:foo    }
 
 ${env:foo bar}
@@ -102,6 +104,9 @@ ${env:foo bar}
 ---
 
 (source_file
+  (braced_variable
+    (variable_namespace)
+    (variable_name))
   (braced_variable
     (variable_namespace)
     (variable_name))
@@ -126,6 +131,20 @@ ${ local:foo}
     (variable_name))
   (braced_variable
     (variable_name)))
+
+===
+braced - error - no variable name
+===
+
+${local:}
+
+---
+
+(source_file
+  (braced_variable
+    (variable_scope)
+    (variable_name
+      (MISSING escaped_character))))
 
 ===
 simple: namespace colon lookahead

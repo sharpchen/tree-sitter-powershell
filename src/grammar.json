@@ -1422,16 +1422,26 @@
                       "type": "FIELD",
                       "name": "scope",
                       "content": {
-                        "type": "SYMBOL",
-                        "name": "variable_scope"
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_braced_variable_scope_extern"
+                        },
+                        "named": true,
+                        "value": "variable_scope"
                       }
                     },
                     {
                       "type": "FIELD",
                       "name": "namespace",
                       "content": {
-                        "type": "SYMBOL",
-                        "name": "variable_namespace"
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_braced_variable_namespace_extern"
+                        },
+                        "named": true,
+                        "value": "variable_namespace"
                       }
                     }
                   ]
@@ -1579,16 +1589,26 @@
                           "type": "FIELD",
                           "name": "scope",
                           "content": {
-                            "type": "SYMBOL",
-                            "name": "variable_scope"
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_simple_variable_scope_extern"
+                            },
+                            "named": true,
+                            "value": "variable_scope"
                           }
                         },
                         {
                           "type": "FIELD",
                           "name": "namespace",
                           "content": {
-                            "type": "SYMBOL",
-                            "name": "variable_namespace"
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_simple_variable_namespace_extern"
+                            },
+                            "named": true,
+                            "value": "variable_namespace"
                           }
                         }
                       ]
@@ -1679,16 +1699,26 @@
                           "type": "FIELD",
                           "name": "scope",
                           "content": {
-                            "type": "SYMBOL",
-                            "name": "variable_scope"
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_simple_variable_scope_extern"
+                            },
+                            "named": true,
+                            "value": "variable_scope"
                           }
                         },
                         {
                           "type": "FIELD",
                           "name": "namespace",
                           "content": {
-                            "type": "SYMBOL",
-                            "name": "variable_namespace"
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_simple_variable_namespace_extern"
+                            },
+                            "named": true,
+                            "value": "variable_namespace"
                           }
                         }
                       ]
@@ -14016,7 +14046,7 @@
             "value": 1,
             "content": {
               "type": "PATTERN",
-              "value": "[-–—―][\\p{L}\\p{Nd}_?][^{}();,|&.\\[\\p{Zs}\\p{Zl}\\p{Zp}\\u0009\\u000B\\u000C:\\r\\n]*",
+              "value": "[-–—―][\\p{L}\\p{Nd}_?][^{}();,|&.\\[\\p{Zs}\\p{Zl}\\p{Zp}\\u0009\\u000B\\u000C\"“”„'‘’‚‛:\\r\\n]*",
               "flags": "u"
             }
           }
@@ -15560,11 +15590,19 @@
     },
     {
       "type": "SYMBOL",
-      "name": "variable_namespace"
+      "name": "_simple_variable_namespace_extern"
     },
     {
       "type": "SYMBOL",
-      "name": "variable_scope"
+      "name": "_simple_variable_scope_extern"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_braced_variable_namespace_extern"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_braced_variable_scope_extern"
     },
     {
       "type": "SYMBOL",

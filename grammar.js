@@ -186,8 +186,10 @@ export default grammar({
 
   externals: $ => [
     $._dollar_left_brace_adjacent_extern,
-    $.variable_namespace,
-    $.variable_scope,
+    $._simple_variable_namespace_extern,
+    $._simple_variable_scope_extern,
+    $._braced_variable_namespace_extern,
+    $._braced_variable_scope_extern,
     $._concat,
     $._bare_dollar_generic_token_extern,
     $.label,
@@ -549,9 +551,18 @@ export default grammar({
         seq(
           optional(
             choice(
-              field('scope', $.variable_scope),
+              field(
+                'scope',
+                alias($._braced_variable_scope_extern, $.variable_scope),
+              ),
               // any variable namespace e.g. env:, function:
-              field('namespace', $.variable_namespace),
+              field(
+                'namespace',
+                alias(
+                  $._braced_variable_namespace_extern,
+                  $.variable_namespace,
+                ),
+              ),
             ),
           ),
           field(
@@ -595,8 +606,14 @@ export default grammar({
       const normal = seq(
         optional(
           choice(
-            field('scope', $.variable_scope),
-            field('namespace', $.variable_namespace),
+            field(
+              'scope',
+              alias($._simple_variable_scope_extern, $.variable_scope),
+            ),
+            field(
+              'namespace',
+              alias($._simple_variable_namespace_extern, $.variable_namespace),
+            ),
           ),
         ),
         field(
@@ -620,8 +637,14 @@ export default grammar({
       const normal = seq(
         optional(
           choice(
-            field('scope', $.variable_scope),
-            field('namespace', $.variable_namespace),
+            field(
+              'scope',
+              alias($._simple_variable_scope_extern, $.variable_scope),
+            ),
+            field(
+              'namespace',
+              alias($._simple_variable_namespace_extern, $.variable_namespace),
+            ),
           ),
         ),
         field(

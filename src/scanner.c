@@ -12,8 +12,10 @@
 
 enum TokenType {
   DOLLAR_LBRACE_ADJACENT,
-  VARIABLE_NAMESPACE,
-  VARIABLE_SCOPE,
+  SIMPLE_VARIABLE_NAMESPACE,
+  SIMPLE_VARIABLE_SCOPE,
+  BRACED_VARIABLE_NAMESPACE,
+  BRACED_VARIABLE_SCOPE,
   CONCAT,
   BARE_DOLLAR,
   LABEL,
@@ -137,7 +139,14 @@ static bool scan_label(void* payload, TSLexer* lexer, const bool* valid_symbols)
   return false;
 }
 
-static bool scan_variable_qualifier(void* payload, TSLexer* lexer, const bool* valid_symbols)
+/**
+ * @brief scan variable qualifier(scope or namespace) for both simple variable and braced variable
+ *
+ * @param is_simple whether scanning for simple_variable
+ * @return bool
+ */
+static bool scan_variable_qualifier(
+    void* payload, TSLexer* lexer, const bool* valid_symbols, bool is_simple)
 {
   static const char* const scopes[] = {
       "global",
@@ -177,7 +186,13 @@ static bool scan_variable_qualifier(void* payload, TSLexer* lexer, const bool* v
   // if char after : is not a variable char,
   // (e.g. another :, which should be :: accessor)
   // invalid!
-  if (!is_variable_name_char(lexer->lookahead)) return false;
+  if (is_simple && !is_variable_name_char(lexer->lookahead)) return false;
+
+  // intentionally we don't check lookahead after : for braced variable
+  // because it allows almost every Unicode char except immediate }
+  // if we return false for } then ${local:} won't contain ERROR
+  // so we keep it clean here to let the internal rule to generate expected ERROR
+  if (!is_simple) {}
 
   bool is_scope = false;
   for (unsigned i = 0; i < scope_count; i++) {
@@ -188,7 +203,11 @@ static bool scan_variable_qualifier(void* payload, TSLexer* lexer, const bool* v
     }
   }
 
-  lexer->result_symbol = is_scope ? VARIABLE_SCOPE : VARIABLE_NAMESPACE;
+  if (is_simple) {
+    lexer->result_symbol = is_scope ? SIMPLE_VARIABLE_SCOPE : SIMPLE_VARIABLE_NAMESPACE;
+  } else {
+    lexer->result_symbol = is_scope ? BRACED_VARIABLE_SCOPE : BRACED_VARIABLE_NAMESPACE;
+  }
   lexer->mark_end(lexer);
   return true;
 }
@@ -747,8 +766,12 @@ bool tree_sitter_powershell_external_scanner_scan(
     return false;
   }
 
-  if ((valid_symbols[VARIABLE_SCOPE] || valid_symbols[VARIABLE_NAMESPACE])
-      && scan_variable_qualifier(payload, lexer, valid_symbols))
+  if ((valid_symbols[SIMPLE_VARIABLE_SCOPE] || valid_symbols[SIMPLE_VARIABLE_NAMESPACE])
+      && scan_variable_qualifier(payload, lexer, valid_symbols, true))
+    return true;
+
+  if ((valid_symbols[BRACED_VARIABLE_SCOPE] || valid_symbols[BRACED_VARIABLE_NAMESPACE])
+      && scan_variable_qualifier(payload, lexer, valid_symbols, false))
     return true;
 
   // Redirection is tried before the leading-pipe continuation because the
