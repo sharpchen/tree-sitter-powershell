@@ -7199,6 +7199,26 @@
     "named": false
   },
   {
+    "type": "-Exact",
+    "named": false
+  },
+  {
+    "type": "-File",
+    "named": false
+  },
+  {
+    "type": "-Regex",
+    "named": false
+  },
+  {
+    "type": "-SupportedCommand",
+    "named": false
+  },
+  {
+    "type": "-Wildcard",
+    "named": false
+  },
+  {
     "type": "-and",
     "named": false
   },

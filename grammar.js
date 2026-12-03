@@ -1602,22 +1602,18 @@ export default grammar({
         ')',
       ),
 
-    // TODO: regex is invisible in tree, use alias as flag/parameter or something
-    // should be done after command rule is finished
     _switch_file: $ =>
       seq(
-        token(widen_dash('-file')),
+        alias(token(widen_dash('-File')), '-File'),
         repeat(NEW_LINE),
         // https://github.com/PowerShell/PowerShell/blob/ef64132f0a6e8d0e05ae8dc23753931caa89be7f/src/System.Management.Automation/engine/parser/Parser.cs#L6396-L6396
         $._command_argument,
       ),
 
-    // TODO: regex is invisible in tree, use alias as flag/parameter or something
-    // should be done after command rule is finished
     _switch_common_flag: $ =>
       choice(
-        ...['-regex', '-wildcard', '-exact'].map(p => {
-          return token(widen_dash(p));
+        ...['-Regex', '-Wildcard', '-Exact'].map(p => {
+          return alias(token(widen_dash(p)), p);
         }),
       ),
 
@@ -1731,9 +1727,7 @@ export default grammar({
         optional(
           seq(
             repeat(NEW_LINE),
-            // TODO: this regex is invisible in tree, use alias as flag/parameter or something
-            // should be done after command rule is finished
-            token(widen_dash('-SupportedCommand')),
+            alias(token(widen_dash('-SupportedCommand')), '-SupportedCommand'),
             // TODO: change this to _command_argument, I confirmed
             comma_sep1(choice($.command_name, $._string_literal)),
           ),

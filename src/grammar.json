@@ -11655,11 +11655,16 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "TOKEN",
+          "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "(?i)[-–—―]file"
-          }
+            "type": "TOKEN",
+            "content": {
+              "type": "PATTERN",
+              "value": "(?i)[-–—―]File"
+            }
+          },
+          "named": false,
+          "value": "-File"
         },
         {
           "type": "REPEAT",
@@ -11678,25 +11683,40 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "TOKEN",
+          "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "(?i)[-–—―]regex"
-          }
+            "type": "TOKEN",
+            "content": {
+              "type": "PATTERN",
+              "value": "(?i)[-–—―]Regex"
+            }
+          },
+          "named": false,
+          "value": "-Regex"
         },
         {
-          "type": "TOKEN",
+          "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "(?i)[-–—―]wildcard"
-          }
+            "type": "TOKEN",
+            "content": {
+              "type": "PATTERN",
+              "value": "(?i)[-–—―]Wildcard"
+            }
+          },
+          "named": false,
+          "value": "-Wildcard"
         },
         {
-          "type": "TOKEN",
+          "type": "ALIAS",
           "content": {
-            "type": "PATTERN",
-            "value": "(?i)[-–—―]exact"
-          }
+            "type": "TOKEN",
+            "content": {
+              "type": "PATTERN",
+              "value": "(?i)[-–—―]Exact"
+            }
+          },
+          "named": false,
+          "value": "-Exact"
         }
       ]
     },
@@ -12416,11 +12436,16 @@
                   }
                 },
                 {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(?i)[-–—―]SupportedCommand"
-                  }
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(?i)[-–—―]SupportedCommand"
+                    }
+                  },
+                  "named": false,
+                  "value": "-SupportedCommand"
                 },
                 {
                   "type": "SEQ",
