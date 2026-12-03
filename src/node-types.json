@@ -4533,11 +4533,15 @@
     "named": true,
     "fields": {
       "arguments": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
             "type": "method_argument_list",
+            "named": true
+          },
+          {
+            "type": "scriptblock_literal",
             "named": true
           }
         ]

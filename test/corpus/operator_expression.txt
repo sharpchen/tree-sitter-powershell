@@ -800,3 +800,43 @@ $bar
     (type_argument_list
       (identifier))
     (method_argument_list)))
+
+==============================
+invocation: shorthand
+==============================
+
+$foo.foreach{ $_ * 10 }
+
+------------------------------
+
+(source_file
+  (invocation_expression
+    (member_access_expression
+      (simple_variable
+        (variable_name))
+      (identifier))
+    (scriptblock_literal
+      (binary_expression
+        (simple_variable
+          (variable_name))
+        (integer_literal)))))
+
+==============================
+invocation: shorthand - error - not immediate
+==============================
+
+$foo.foreach { $_ * 10 }
+
+------------------------------
+
+(source_file
+  (ERROR
+    (member_access_expression
+      (simple_variable
+        (variable_name))
+      (identifier)))
+  (scriptblock_literal
+    (binary_expression
+      (simple_variable
+        (variable_name))
+      (integer_literal))))

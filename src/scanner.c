@@ -24,7 +24,8 @@ enum TokenType {
   REDIRECTION_DESCRIPTOR,
   COMMAND_NAME_NUMBER_OR_UNARY_START,
   METHOD_PARAMETER_EQUAL,
-  COMMAND_PARAMETER
+  COMMAND_PARAMETER,
+  IMMEDIATE_LEFT_CURLY_BRACE
 };
 
 /**
@@ -806,6 +807,16 @@ static bool scan_command_parameter(
   return false;
 }
 
+static bool scan_immediate_left_curly_brace_zero_width(
+    void* payload, TSLexer* lexer, const bool* valid_symbols)
+{
+  if (!valid_symbols[IMMEDIATE_LEFT_CURLY_BRACE]) return false;
+  if (lexer->lookahead != '{') return false;
+
+  lexer->result_symbol = IMMEDIATE_LEFT_CURLY_BRACE;
+  return true;
+}
+
 bool tree_sitter_powershell_external_scanner_scan(
     void* payload, TSLexer* lexer, const bool* valid_symbols)
 {
@@ -818,6 +829,8 @@ bool tree_sitter_powershell_external_scanner_scan(
   // only used in simple_variable rule after $
   // so it's fine to fall through
   if (scan_simple_variable_special(payload, lexer, valid_symbols)) return true;
+
+  if (scan_immediate_left_curly_brace_zero_width(payload, lexer, valid_symbols)) return true;
 
   if (valid_symbols[COMMAND_PARAMETER]) {
     bool consumed = false;

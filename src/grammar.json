@@ -3945,8 +3945,26 @@
             "type": "FIELD",
             "name": "arguments",
             "content": {
-              "type": "SYMBOL",
-              "name": "method_argument_list"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "method_argument_list"
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_immediate_left_curly_brace_zw_extern"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "scriptblock_literal"
+                    }
+                  ]
+                }
+              ]
             }
           }
         ]
@@ -15595,6 +15613,10 @@
     {
       "type": "SYMBOL",
       "name": "_command_parameter_extern"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_immediate_left_curly_brace_zw_extern"
     }
   ],
   "inline": [

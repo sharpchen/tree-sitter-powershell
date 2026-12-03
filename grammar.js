@@ -196,6 +196,7 @@ export default grammar({
     $._command_name_number_start,
     $._method_parameter_equal,
     $._command_parameter_extern,
+    $._immediate_left_curly_brace_zw_extern,
   ],
 
   conflicts: $ => [
@@ -1190,9 +1191,6 @@ export default grammar({
       ),
 
     // NOTE: only member access expression can be called
-    // TODO: add $foo.bar{...} shorthand, where {...} is a script block
-    // and must be adjacent to member name
-    // e.g. 1d.foreach{ $_ * 20 }
     invocation_expression: $ =>
       prec(
         PREC.INVOCATION,
@@ -1208,7 +1206,17 @@ export default grammar({
             ),
           ),
           optional($.type_argument_list),
-          field('arguments', $.method_argument_list),
+          field(
+            'arguments',
+            choice(
+              $.method_argument_list,
+              // shorthand form like $foo.bar{...}
+              seq(
+                $._immediate_left_curly_brace_zw_extern,
+                $.scriptblock_literal,
+              ),
+            ),
+          ),
         ),
       ),
 
