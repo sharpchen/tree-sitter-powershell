@@ -36,14 +36,13 @@ const SINGLE_QUOTES = ["'", '\u2018', '\u2019', '\u201A', '\u201B'];
 
 const DASHES = ['-', '\u2013', '\u2014', '\u2015'];
 
-const SPECIAL_VARIABLE_NAMES = ['$', '?', '^'];
-
 // see: https://learn.microsoft.com/en-us/powershell/scripting/lang-spec/chapter-15?view=powershell-7.6#b13-white-space
 const WHITESPACE_U = String.raw`\p{Zs}\p{Zl}\p{Zp}\u0009\u000B\u000C`;
 const WHITESPACE_U_SET_RE = new RegExp(`[${WHITESPACE_U}]`, 'u');
 
 const FIRST_COMMAND_PARAMETER_CHAR_U_SET = String.raw`[\p{L}\p{Nd}_?]`;
-const COMMAND_PARAMETER_CHAR_U_SET = String.raw`[^{}();,|&.\[${WHITESPACE_U}:\r\n]`;
+// additionally excluded quotes, the spec is incomplete
+const COMMAND_PARAMETER_CHAR_U_SET = String.raw`[^{}();,|&.\[${WHITESPACE_U}${DOUBLE_QUOTES.join('')}${SINGLE_QUOTES.join('')}:\r\n]`;
 
 const NEW_LINE = /(\r?\n|\r)/;
 
@@ -186,6 +185,7 @@ export default grammar({
 
   externals: $ => [
     $._dollar_left_brace_adjacent_extern,
+    $._simple_variable_special_extern,
     $._simple_variable_namespace_extern,
     $._simple_variable_scope_extern,
     $._braced_variable_namespace_extern,
@@ -597,10 +597,7 @@ export default grammar({
     simple_variable: $ => {
       const special = field(
         'name',
-        alias(
-          choice(...SPECIAL_VARIABLE_NAMES.map(n => token.immediate(n))),
-          $.variable_name,
-        ),
+        alias($._simple_variable_special_extern, $.variable_name),
       );
 
       const normal = seq(
@@ -628,10 +625,7 @@ export default grammar({
     splatted_variable: $ => {
       const special = field(
         'name',
-        alias(
-          choice(...SPECIAL_VARIABLE_NAMES.map(n => token.immediate(n))),
-          $.variable_name,
-        ),
+        alias($._simple_variable_special_extern, $.variable_name),
       );
 
       const normal = seq(
@@ -2426,6 +2420,10 @@ export default grammar({
         $.array_type_identifier,
       ),
 
+    // TODO:
+    // rename type_literal to _type_literal
+    // and rename base_type_literal to type_literal
+    // also rename in the queries
     base_type_literal: $ =>
       seq(
         '[',

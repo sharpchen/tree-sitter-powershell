@@ -1547,30 +1547,8 @@
               "content": {
                 "type": "ALIAS",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "IMMEDIATE_TOKEN",
-                      "content": {
-                        "type": "STRING",
-                        "value": "$"
-                      }
-                    },
-                    {
-                      "type": "IMMEDIATE_TOKEN",
-                      "content": {
-                        "type": "STRING",
-                        "value": "?"
-                      }
-                    },
-                    {
-                      "type": "IMMEDIATE_TOKEN",
-                      "content": {
-                        "type": "STRING",
-                        "value": "^"
-                      }
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_simple_variable_special_extern"
                 },
                 "named": true,
                 "value": "variable_name"
@@ -1657,30 +1635,8 @@
               "content": {
                 "type": "ALIAS",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "IMMEDIATE_TOKEN",
-                      "content": {
-                        "type": "STRING",
-                        "value": "$"
-                      }
-                    },
-                    {
-                      "type": "IMMEDIATE_TOKEN",
-                      "content": {
-                        "type": "STRING",
-                        "value": "?"
-                      }
-                    },
-                    {
-                      "type": "IMMEDIATE_TOKEN",
-                      "content": {
-                        "type": "STRING",
-                        "value": "^"
-                      }
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_simple_variable_special_extern"
                 },
                 "named": true,
                 "value": "variable_name"
@@ -15587,6 +15543,10 @@
     {
       "type": "SYMBOL",
       "name": "_dollar_left_brace_adjacent_extern"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_simple_variable_special_extern"
     },
     {
       "type": "SYMBOL",

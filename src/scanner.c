@@ -12,6 +12,7 @@
 
 enum TokenType {
   DOLLAR_LBRACE_ADJACENT,
+  SIMPLE_VARIABLE_SPECIAL,
   SIMPLE_VARIABLE_NAMESPACE,
   SIMPLE_VARIABLE_SCOPE,
   BRACED_VARIABLE_NAMESPACE,
@@ -228,6 +229,23 @@ static bool scan_dollar_left_brace_adjacent(
   lexer->mark_end(lexer);
 
   return true;
+}
+
+static bool scan_simple_variable_special(void* payload, TSLexer* lexer, const bool* valid_symbols)
+{
+  if (!valid_symbols[SIMPLE_VARIABLE_SPECIAL]) return false;
+
+  switch (lexer->lookahead) {
+    case '$':
+    case '?':
+    case '^':
+      advance(lexer);
+      lexer->result_symbol = SIMPLE_VARIABLE_SPECIAL;
+      lexer->mark_end(lexer);
+      return true;
+    default:
+      return false;
+  }
 }
 
 static bool scan_concat(void* payload, TSLexer* lexer, const bool* valid_symbols)
@@ -741,6 +759,10 @@ bool tree_sitter_powershell_external_scanner_scan(
   if (valid_symbols[CONCAT] && scan_concat(payload, lexer, valid_symbols)) {
     return true;
   }
+
+  // only used in simple_variable rule after $
+  // so it's fine to fall through
+  if (scan_simple_variable_special(payload, lexer, valid_symbols)) return true;
 
   if (valid_symbols[COMMAND_NAME_NUMBER_OR_UNARY_START]) {
     bool consumed = false;

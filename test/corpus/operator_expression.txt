@@ -111,16 +111,15 @@ $foo, $bar += 1,2
 ------------------------------
 
 (source_file
-  (assignment_expression
+  (ERROR
     (array_literal
       (simple_variable
         (variable_name))
       (simple_variable
-        (variable_name)))
-    (ERROR)
-    (array_literal
-      (integer_literal)
-      (integer_literal))))
+        (variable_name))))
+  (array_literal
+    (integer_literal)
+    (integer_literal)))
 
 ==============================
 binary
@@ -580,13 +579,13 @@ $local:foo? [$idx]
     (ERROR
       (simple_variable
         (variable_name))
-      (ERROR))
+      (ERROR)
+      (simple_variable
+        (variable_scope)
+        (variable_name)))
     (simple_variable
-      (variable_scope)
       (variable_name))
-    (ERROR
-      (variable_name)
-      (UNEXPECTED 'd'))))
+    (ERROR)))
 
 ==============================
 conditional access - line continuation
