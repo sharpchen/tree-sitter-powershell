@@ -54,6 +54,21 @@ expandable: interpolated
           (integer_literal))))))
 
 ===
+expandable: bare dollar
+===
+
+"^\s.*$"
+"foo$"
+"$"
+
+---
+
+(source_file
+  (expandable_string)
+  (expandable_string)
+  (expandable_string))
+
+===
 expandable here string - empty
 ===
 
@@ -90,6 +105,19 @@ expandable here string - escap & expand
           (integer_literal)
           (integer_literal))))
     (escaped_character)))
+
+===
+expandable here string - bare dollar
+===
+
+@"
+foo$
+"@
+
+---
+
+(source_file
+  (expandable_here_string))
 
 ===
 expandable here string - non-adjacent closing mark

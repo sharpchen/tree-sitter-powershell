@@ -1763,6 +1763,10 @@
               },
               {
                 "type": "SYMBOL",
+                "name": "_bare_dollar_extern"
+              },
+              {
+                "type": "SYMBOL",
                 "name": "variable"
               },
               {
@@ -1856,6 +1860,10 @@
                       {
                         "type": "PATTERN",
                         "value": "(\\r?\\n|\\r)[\"“”„][^@]"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_bare_dollar_extern"
                       },
                       {
                         "type": "SYMBOL",
@@ -12511,7 +12519,7 @@
                       },
                       {
                         "type": "SYMBOL",
-                        "name": "_bare_dollar_generic_token_extern"
+                        "name": "_bare_dollar_extern"
                       }
                     ]
                   },
@@ -13664,7 +13672,7 @@
                           },
                           {
                             "type": "SYMBOL",
-                            "name": "_bare_dollar_generic_token_extern"
+                            "name": "_bare_dollar_extern"
                           }
                         ]
                       },
@@ -13718,7 +13726,7 @@
                               },
                               {
                                 "type": "SYMBOL",
-                                "name": "_bare_dollar_generic_token_extern"
+                                "name": "_bare_dollar_extern"
                               }
                             ]
                           },
@@ -13770,7 +13778,7 @@
                   },
                   {
                     "type": "SYMBOL",
-                    "name": "_bare_dollar_generic_token_extern"
+                    "name": "_bare_dollar_extern"
                   },
                   {
                     "type": "SYMBOL",
@@ -13816,7 +13824,7 @@
                         },
                         {
                           "type": "SYMBOL",
-                          "name": "_bare_dollar_generic_token_extern"
+                          "name": "_bare_dollar_extern"
                         }
                       ]
                     },
@@ -13912,7 +13920,7 @@
                   },
                   {
                     "type": "SYMBOL",
-                    "name": "_bare_dollar_generic_token_extern"
+                    "name": "_bare_dollar_extern"
                   }
                 ]
               },
@@ -13958,7 +13966,7 @@
                         },
                         {
                           "type": "SYMBOL",
-                          "name": "_bare_dollar_generic_token_extern"
+                          "name": "_bare_dollar_extern"
                         }
                       ]
                     },
@@ -14090,7 +14098,7 @@
               },
               {
                 "type": "SYMBOL",
-                "name": "_bare_dollar_generic_token_extern"
+                "name": "_bare_dollar_extern"
               }
             ]
           },
@@ -14837,7 +14845,7 @@
               },
               {
                 "type": "SYMBOL",
-                "name": "_bare_dollar_generic_token_extern"
+                "name": "_bare_dollar_extern"
               },
               {
                 "type": "SYMBOL",
@@ -15562,7 +15570,7 @@
     },
     {
       "type": "SYMBOL",
-      "name": "_bare_dollar_generic_token_extern"
+      "name": "_bare_dollar_extern"
     },
     {
       "type": "SYMBOL",

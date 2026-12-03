@@ -94,7 +94,7 @@ function make_argument_generic_token($, opts) {
       ),
       VARIABLE_LIKE_GENERIC_TOKEN_RE,
       // standalone $ is only valid where no variable branch competes
-      ...(opts.allow_bare_dollar ? [$._bare_dollar_generic_token_extern] : []),
+      ...(opts.allow_bare_dollar ? [$._bare_dollar_extern] : []),
     ),
     $.generic_token,
   );
@@ -120,7 +120,7 @@ function make_command_name_generic_token($) {
         ),
       ),
       VARIABLE_LIKE_GENERIC_TOKEN_RE,
-      $._bare_dollar_generic_token_extern,
+      $._bare_dollar_extern,
       $._command_name_number_start,
     ),
     $.generic_token,
@@ -187,7 +187,7 @@ export default grammar({
     $._braced_variable_namespace_extern,
     $._braced_variable_scope_extern,
     $._concat,
-    $._bare_dollar_generic_token_extern,
+    $._bare_dollar_extern,
     $.label,
     $._leading_pipe_continuation,
     $.redirection_descriptor,
@@ -659,13 +659,13 @@ export default grammar({
         $.verbatim_here_string,
       ),
 
-    // FIXME: "^\s.*$" parsed incomplete variable
     expandable_string: $ =>
       seq(
         choice(...DOUBLE_QUOTES),
         repeat(
           choice(
             new RegExp(`[^$\u0060${DOUBLE_QUOTES.join('')}]`),
+            $._bare_dollar_extern,
             $.variable,
             $.escaped_character,
             prec(1, $.sub_expression),
@@ -682,7 +682,6 @@ export default grammar({
         choice(...DOUBLE_QUOTES),
       ),
 
-    // FIXME: "^\s.*$" parsed incomplete variable
     expandable_here_string: $ =>
       seq(
         new RegExp(`@[${DOUBLE_QUOTES.join('')}]`),
@@ -698,6 +697,7 @@ export default grammar({
                 ),
                 new RegExp(`${NEW_LINE.source}[^${DOUBLE_QUOTES.join('')}]`),
                 new RegExp(`${NEW_LINE.source}[${DOUBLE_QUOTES.join('')}][^@]`),
+                $._bare_dollar_extern,
                 $.variable,
                 $.escaped_character,
                 prec(1, $.sub_expression),
@@ -1160,7 +1160,7 @@ export default grammar({
 
     _member_access_base: $ => choice($._indexable_expr, $.type_literal),
 
-    // FIXME: $foo[] also parses??? There's a ghost integer_literal inside
+    //NOTE: $foo[] also parses, but it seems a internal error recovery, we might not need to fix it.
     element_access_expression: $ =>
       prec(
         PREC.MEMBER_ACCESS,
@@ -2283,7 +2283,6 @@ export default grammar({
         choice(...SINGLE_QUOTES),
       ),
 
-    // FIXME: $, $# should be generic_token
     // command name with no invocation operator, e.g
     // ec'ho' foo
     // ec"`ho" foo
