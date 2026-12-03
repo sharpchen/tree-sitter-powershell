@@ -44,3 +44,61 @@
   ; exclude quotes @".."@
   (#offset! @injection.content 0 2 0 -2)
   (#set! injection.language "c_sharp"))
+
+(binary_expression
+  operator: [
+    "-replace"
+    "-creplace"
+    "-ireplace"
+  ]
+  .
+  (array_literal
+    .
+    (verbatim_string) @injection.content)
+  (#offset! @injection.content 0 1 0 -1)
+  (#set! injection.language "regex"))
+
+(binary_expression
+  operator: [
+    "-match"
+    "-notmatch"
+    "-cmatch"
+    "-cnotmatch"
+    "-imatch"
+    "-inotmatch"
+  ]
+  .
+  (verbatim_string) @injection.content
+  (#offset! @injection.content 0 1 0 -1)
+  (#set! injection.language "regex"))
+
+; split with one arg
+(binary_expression
+  operator: [
+    "-split"
+    "-isplit"
+    "-csplit"
+  ]
+  .
+  (verbatim_string) @injection.content
+  (#offset! @injection.content 0 1 0 -1)
+  (#set! injection.language "regex"))
+
+; split with two arg
+(binary_expression
+  operator: [
+    "-split"
+    "-isplit"
+    "-csplit"
+  ]
+  .
+  (array_literal
+    .
+    (verbatim_string) @injection.content)
+  (#offset! @injection.content 0 1 0 -1)
+  (#set! injection.language "regex"))
+
+; TODO: inject regex only when 1) there's exist three elements in array_literal
+; 2) and the third element contains not "SimpleMatch" option
+; note that the split options follows the same matching rule like command parameter
+; also word boundary atom \< and \> doesn't seem to work in #not-vim-match?

@@ -95,6 +95,11 @@
   name: (command_name
     (generic_token) @function))
 
+(command
+  name: (command_name
+    (concatenation
+      (generic_token) @function)))
+
 (attribute
   name: (identifier) @type)
 
@@ -265,3 +270,5 @@
 
 (enum_declaration
   name: (identifier) @type)
+
+(escaped_character) @string.escape
