@@ -13996,16 +13996,8 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "TOKEN",
-          "content": {
-            "type": "PREC",
-            "value": 1,
-            "content": {
-              "type": "PATTERN",
-              "value": "[-–—―][\\p{L}\\p{Nd}_?][^{}();,|&.\\[\\p{Zs}\\p{Zl}\\p{Zp}\\u0009\\u000B\\u000C\"“”„'‘’‚‛:\\r\\n]*",
-              "flags": "u"
-            }
-          }
+          "type": "SYMBOL",
+          "name": "_command_parameter_extern"
         },
         {
           "type": "CHOICE",
@@ -15591,6 +15583,10 @@
     {
       "type": "SYMBOL",
       "name": "_method_parameter_equal"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_command_parameter_extern"
     }
   ],
   "inline": [

@@ -293,6 +293,7 @@ write-host foo'foo'
 write-host foo$foo$(1)
 write-host $foo"bar"
 write-host $#$$foo$bar
+write-host -name"foo"
 
 ------------------------------
 
@@ -328,7 +329,13 @@ write-host $#$$foo$bar
         (variable_name))
       (generic_token)
       (simple_variable
-        (variable_name)))))
+        (variable_name))))
+  (command
+    (command_name
+      (generic_token))
+    (concatenation
+      (generic_token)
+      (expandable_string))))
 
 ==============================
 command: parameter

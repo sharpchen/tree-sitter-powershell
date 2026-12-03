@@ -40,10 +40,6 @@ const DASHES = ['-', '\u2013', '\u2014', '\u2015'];
 const WHITESPACE_U = String.raw`\p{Zs}\p{Zl}\p{Zp}\u0009\u000B\u000C`;
 const WHITESPACE_U_SET_RE = new RegExp(`[${WHITESPACE_U}]`, 'u');
 
-const FIRST_COMMAND_PARAMETER_CHAR_U_SET = String.raw`[\p{L}\p{Nd}_?]`;
-// additionally excluded quotes, the spec is incomplete
-const COMMAND_PARAMETER_CHAR_U_SET = String.raw`[^{}();,|&.\[${WHITESPACE_U}${DOUBLE_QUOTES.join('')}${SINGLE_QUOTES.join('')}:\r\n]`;
-
 const NEW_LINE = /(\r?\n|\r)/;
 
 // see: generic-token-char
@@ -197,6 +193,7 @@ export default grammar({
     $.redirection_descriptor,
     $._command_name_number_start,
     $._method_parameter_equal,
+    $._command_parameter_extern,
   ],
 
   conflicts: $ => [
@@ -2053,19 +2050,9 @@ export default grammar({
       );
     },
 
-    // FIXME: echo -name"foo"
-    // -name"foo" should be concatenated argument instead of parameter
     command_parameter: $ =>
       seq(
-        token(
-          prec(
-            1,
-            new RegExp(
-              `[${DASHES.join('')}]${FIRST_COMMAND_PARAMETER_CHAR_U_SET}${COMMAND_PARAMETER_CHAR_U_SET}*`,
-              'u',
-            ),
-          ),
-        ),
+        $._command_parameter_extern,
         // -Verbose:$false
         optional(
           seq(token.immediate(':'), field('value', $._command_argument)),

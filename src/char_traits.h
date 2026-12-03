@@ -185,6 +185,27 @@ static inline bool ps_has_ascii_trait(int32_t c, uint16_t trait)
   return (uint32_t)c < 128u && (s_traits[(unsigned)c] & trait) != 0;
 }
 
+static inline bool ps_is_double_quote(int32_t c)
+{
+  // clang-format off
+    return c == '"'
+        || c == PS_SPECIAL_QUOTE_DOUBLE_LEFT
+        || c == PS_SPECIAL_QUOTE_DOUBLE_RIGHT
+        || c == PS_SPECIAL_QUOTE_LOW_DOUBLE_LEFT;
+  // clang-format on
+}
+
+static inline bool ps_is_single_quote(int32_t c)
+{
+  // clang-format off
+    return c == '\''
+        || c == PS_SPECIAL_QUOTE_SINGLE_LEFT
+        || c == PS_SPECIAL_QUOTE_SINGLE_RIGHT
+        || c == PS_SPECIAL_QUOTE_SINGLE_BASE
+        || c == PS_SPECIAL_QUOTE_REVERSED;
+  // clang-format on
+}
+
 static inline bool ps_is_dash(int32_t c)
 {
   // clang-format off

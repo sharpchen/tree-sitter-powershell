@@ -23,7 +23,8 @@ enum TokenType {
   LEADING_PIPE_CONTINUATION,
   REDIRECTION_DESCRIPTOR,
   COMMAND_NAME_NUMBER_OR_UNARY_START,
-  METHOD_PARAMETER_EQUAL
+  METHOD_PARAMETER_EQUAL,
+  COMMAND_PARAMETER
 };
 
 /**
@@ -751,6 +752,60 @@ SKIP:
   return true;
 }
 
+static inline bool is_command_parameter_char(int32_t ch)
+{
+  if (ps_is_whitespace(ch) || ps_is_double_quote(ch) || ps_is_single_quote(ch)) return false;
+
+  switch (ch) {
+    case '^':
+    case '{':
+    case '}':
+    case '(':
+    case ')':
+    case '|':
+    case '&':
+    case '.':
+    case '[':
+    case ':':
+    case '\r':
+    case '\n':
+      return false;
+    default:
+      return true;
+  }
+}
+
+static bool scan_command_parameter(
+    void* payload, TSLexer* lexer, const bool* valid_symbols, bool* consumed)
+{
+  *consumed = false;
+  if (!valid_symbols[COMMAND_PARAMETER]) return false;
+
+  while (ps_is_whitespace(lexer->lookahead)) skip(lexer);
+
+  if (!ps_is_dash(lexer->lookahead)) return false;
+  advance(lexer);
+  *consumed = true;
+
+  // the first char of command parameter name share same set with variable name
+  if (!is_variable_name_char(lexer->lookahead)) return false;
+  advance(lexer);
+
+  while (is_command_parameter_char(lexer->lookahead)) advance(lexer);
+
+  // if next char is whitespace or : (-verbose:$false)
+  // the parameter name should reduce
+  if (lexer->eof(lexer) || ps_is_whitespace(lexer->lookahead) || lexer->lookahead == ':'
+      || lexer->lookahead == '\r' || lexer->lookahead == '\n') {
+    lexer->result_symbol = COMMAND_PARAMETER;
+    lexer->mark_end(lexer);
+    return true;
+  }
+
+  // otherwise should be an concatenation or something else to be handled by other rules
+  return false;
+}
+
 bool tree_sitter_powershell_external_scanner_scan(
     void* payload, TSLexer* lexer, const bool* valid_symbols)
 {
@@ -763,6 +818,12 @@ bool tree_sitter_powershell_external_scanner_scan(
   // only used in simple_variable rule after $
   // so it's fine to fall through
   if (scan_simple_variable_special(payload, lexer, valid_symbols)) return true;
+
+  if (valid_symbols[COMMAND_PARAMETER]) {
+    bool consumed = false;
+    if (scan_command_parameter(payload, lexer, valid_symbols, &consumed)) return true;
+    if (consumed) return false;
+  }
 
   if (valid_symbols[COMMAND_NAME_NUMBER_OR_UNARY_START]) {
     bool consumed = false;
