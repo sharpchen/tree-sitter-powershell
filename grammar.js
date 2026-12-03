@@ -79,19 +79,21 @@ const VARIABLE_LIKE_GENERIC_TOKEN_RE = new RegExp(
 /**
  * helper method to construct a shared pattern of generic_token for command arguments
  * @param {Record<string, SymbolRule<string>>} $
- * @param {{allow_bare_dollar: boolean}} [opts]
+ * @param {{allow_bare_dollar?: boolean, is_start: boolean}} opts
  * @returns {AliasRule}
  */
 function make_argument_generic_token($, opts) {
-  opts = opts ?? { allow_bare_dollar: true };
+  const default_opts = { allow_bare_dollar: true };
+  opts = { ...default_opts, ...opts };
+
+  const starter = opts.is_start
+    ? COMMAND_ARGUMENT_GENERIC_TOKEN_STARTER_CHAR_U_SET.source
+    : GENERIC_TOKEN_CHAR_U_SET_RE.source;
 
   return alias(
     choice(
       // no $ allowed, otherwise $foo in `echo $foo$bar` is not parsed as variable
-      new RegExp(
-        `${COMMAND_ARGUMENT_GENERIC_TOKEN_STARTER_CHAR_U_SET.source}${GENERIC_TOKEN_CHAR_U_SET_RE.source}*`,
-        'u',
-      ),
+      new RegExp(`${starter}${GENERIC_TOKEN_CHAR_U_SET_RE.source}*`, 'u'),
       VARIABLE_LIKE_GENERIC_TOKEN_RE,
       // standalone $ is only valid where no variable branch competes
       ...(opts.allow_bare_dollar ? [$._bare_dollar_extern] : []),
@@ -274,10 +276,6 @@ export default grammar({
       ),
 
     // member_access_expression in normal context
-    // TODO: 1. and 1.d are also a valid real_literal
-    // and 1.u is a valid integer_literal
-    // TODO: IN FACT, only integer_literal without any suffix is not member accessible
-    // 0.1.length, .1.length, 1u.length are all valid member_access !
     _value_except_number: $ =>
       choice($._value_except_number_and_type, $.type_literal),
 
@@ -1748,7 +1746,7 @@ export default grammar({
           field(
             'name',
             choice(
-              make_argument_generic_token($),
+              make_argument_generic_token($, { is_start: true }),
               alias('$', $.generic_token),
               alias($._command_argument_concatenation, $.concatenation),
             ),
@@ -1945,7 +1943,7 @@ export default grammar({
       const name = choice(
         $._string_literal,
         $._command_argument_concatenation,
-        make_argument_generic_token($),
+        make_argument_generic_token($, { is_start: true }),
       );
 
       return seq(
@@ -1973,9 +1971,6 @@ export default grammar({
      * Command
      */
 
-    // FIXME: echo $foo"foo">foo.txt
-    // immediate > after concatenation is interpreted as literal
-
     // only escaped_character and quoted string can be concatenated
     // e.g. ec"ho" hi
     // e.g. `write-"output" hi
@@ -1986,7 +1981,7 @@ export default grammar({
           seq(
             $._concat,
             choice(
-              make_argument_generic_token($),
+              make_argument_generic_token($, { is_start: false }),
               $.escaped_character,
               alias($._double_quote_command_name_token, $.expandable_string),
               alias($._single_quote_command_name_token, $.verbatim_string),
@@ -2033,12 +2028,16 @@ export default grammar({
     // would make $foo and $foo$bar parse as generic concatenations.
     _command_argument_concatenation: $ => {
       return seq(
-        choice(make_argument_generic_token($), $.variable, $.escaped_character),
+        choice(
+          make_argument_generic_token($, { is_start: true }),
+          $.variable,
+          $.escaped_character,
+        ),
         repeat1(
           seq(
             $._concat,
             choice(
-              make_argument_generic_token($),
+              make_argument_generic_token($, { is_start: false }),
               $.escaped_character,
               $.expandable_string,
               $.verbatim_string,
@@ -2077,7 +2076,7 @@ export default grammar({
 
     _command_argument_except_array_literal: $ =>
       choice(
-        make_argument_generic_token($),
+        make_argument_generic_token($, { is_start: true }),
         // The external token is not yet valid before command_name reduces, so
         // keep the ordinary $ terminal available for the first argument.
         alias('$', $.generic_token),
@@ -2116,8 +2115,6 @@ export default grammar({
     // declarations makes `break` and `function` lex as command names instead of
     // their statement forms. Longer tokens such as `breakfoo` and `functionfoo`
     // still win through longest-match.
-    // TODO: background operator
-    // TODO: chained command
     command: $ =>
       prec.left(
         seq(

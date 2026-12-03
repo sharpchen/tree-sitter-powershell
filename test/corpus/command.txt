@@ -338,6 +338,51 @@ write-host -name"foo"
       (expandable_string))))
 
 ==============================
+command: concatenation redirection boundary
+==============================
+
+echo $foo"foo">foo.txt
+echo $foo"foo" >foo.txt
+echo foo"bar">baz.txt
+echo "foo">bar.txt
+
+------------------------------
+
+(source_file
+  (command
+    (command_name
+      (generic_token))
+    (concatenation
+      (simple_variable
+        (variable_name))
+      (expandable_string)
+      (generic_token)))
+  (redirected_expression
+    (command
+      (command_name
+        (generic_token))
+      (concatenation
+        (simple_variable
+          (variable_name))
+        (expandable_string)))
+    (file_redirection
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token))
+    (concatenation
+      (generic_token)
+      (expandable_string)
+      (generic_token)))
+  (redirected_expression
+    (command
+      (command_name
+        (generic_token))
+      (expandable_string))
+    (file_redirection
+      (generic_token))))
+
+==============================
 command: parameter
 ==============================
 
