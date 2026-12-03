@@ -250,6 +250,19 @@
     ")"
   ] @punctuation.special)
 
+(simple_variable
+  .
+  "$" @punctuation.special)
+
+(splatted_variable
+  .
+  "@" @punctuation.special)
+
+(braced_variable
+  .
+  "${" @punctuation.special
+  "}" @punctuation.special)
+
 (parameter
   (simple_variable
     name: (variable_name) @variable.parameter))
@@ -272,3 +285,11 @@
   name: (identifier) @type)
 
 (escaped_character) @string.escape
+
+[
+  "-SupportedCommand"
+  ;
+  "-File"
+  "-Regex"
+  "-Exact"
+] @variable.parameter.builtin
