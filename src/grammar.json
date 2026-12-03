@@ -12448,47 +12448,8 @@
                   "value": "-SupportedCommand"
                 },
                 {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "command_name"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "_string_literal"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "REPEAT",
-                      "content": {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": ","
-                          },
-                          {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "SYMBOL",
-                                "name": "command_name"
-                              },
-                              {
-                                "type": "SYMBOL",
-                                "name": "_string_literal"
-                              }
-                            ]
-                          }
-                        ]
-                      }
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_command_argument"
                 }
               ]
             },

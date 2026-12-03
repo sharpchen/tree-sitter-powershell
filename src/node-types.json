@@ -2672,31 +2672,67 @@
       "required": true,
       "types": [
         {
+          "type": "array_expression",
+          "named": true
+        },
+        {
+          "type": "array_literal",
+          "named": true
+        },
+        {
           "type": "block",
           "named": true
         },
         {
-          "type": "command_name",
+          "type": "concatenation",
           "named": true
         },
         {
-          "type": "expandable_here_string",
+          "type": "element_access_expression",
           "named": true
         },
         {
-          "type": "expandable_string",
+          "type": "generic_token",
+          "named": true
+        },
+        {
+          "type": "hashtable_literal",
+          "named": true
+        },
+        {
+          "type": "invocation_expression",
+          "named": true
+        },
+        {
+          "type": "literal",
+          "named": true
+        },
+        {
+          "type": "member_access_expression",
+          "named": true
+        },
+        {
+          "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "scriptblock_literal",
+          "named": true
+        },
+        {
+          "type": "splatted_variable",
+          "named": true
+        },
+        {
+          "type": "sub_expression",
+          "named": true
+        },
+        {
+          "type": "variable",
           "named": true
         },
         {
           "type": "variable_name",
-          "named": true
-        },
-        {
-          "type": "verbatim_here_string",
-          "named": true
-        },
-        {
-          "type": "verbatim_string",
           "named": true
         }
       ]

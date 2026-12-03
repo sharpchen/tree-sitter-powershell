@@ -1728,8 +1728,7 @@ export default grammar({
           seq(
             repeat(NEW_LINE),
             alias(token(widen_dash('-SupportedCommand')), '-SupportedCommand'),
-            // TODO: change this to _command_argument, I confirmed
-            comma_sep1(choice($.command_name, $._string_literal)),
+            $._command_argument,
           ),
         ),
         $.block,

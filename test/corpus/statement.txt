@@ -566,9 +566,9 @@ $var = data -supportedcommand Format-Xml, 'Format-Xml'
     (simple_variable
       (variable_name))
     (data_expression
-      (command_name
-        (generic_token))
-      (verbatim_string)
+      (array_literal
+        (generic_token)
+        (verbatim_string))
       (block))))
 
 ==============================
