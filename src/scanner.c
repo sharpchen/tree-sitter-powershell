@@ -168,6 +168,11 @@ static bool scan_variable_qualifier(void* payload, TSLexer* lexer, const bool* v
   }
 
   if (pos == 0 || lexer->lookahead != ':') return false;
+  // NOTE: unfortunately we have to consume : here as part of the scope node
+  // because once it's reduced tree-sitter can't backtrack
+  // so skip() won't help here
+  // we can't make the : as a standalone punctuation because it requires later context
+  // to determine it's a valid scope
   advance(lexer);
   // if char after : is not a variable char,
   // (e.g. another :, which should be :: accessor)
