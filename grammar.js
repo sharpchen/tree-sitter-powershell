@@ -1748,6 +1748,9 @@ export default grammar({
      * Declaration
      */
 
+    _function_block_without_param: $ =>
+      seq('{', repeat(NEW_LINE), $._script_block_body, '}'),
+
     function_declaration: $ => {
       return prec.right(
         seq(
@@ -1763,15 +1766,16 @@ export default grammar({
           ),
           repeat(NEW_LINE),
           choice(
+            // function foo { param(...) }
             field('body', alias($.scriptblock_literal, $.block)),
+            // function foo(...) {}
             seq(
               '(',
               repeat(NEW_LINE),
               optional(seq($.parameter_list, repeat(NEW_LINE))),
               ')',
               repeat(NEW_LINE),
-              // no param block allowed
-              field('body', alias($._script_block_body, $.block)),
+              field('body', alias($._function_block_without_param, $.block)),
             ),
           ),
         ),

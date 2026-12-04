@@ -12401,6 +12401,30 @@
         }
       ]
     },
+    "_function_block_without_param": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "{"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "PATTERN",
+            "value": "(\\r?\\n|\\r)"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_script_block_body"
+        },
+        {
+          "type": "STRING",
+          "value": "}"
+        }
+      ]
+    },
     "function_declaration": {
       "type": "PREC_RIGHT",
       "value": 0,
@@ -12558,7 +12582,7 @@
                       "type": "ALIAS",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_script_block_body"
+                        "name": "_function_block_without_param"
                       },
                       "named": true,
                       "value": "block"

@@ -23,9 +23,8 @@ filter foo {}
       (escaped_character)
       (generic_token))
     (block
-      (scriptblock_literal
-        (named_block
-          (block)))))
+      (named_block
+        (block))))
   (function_declaration
     (concatenation
       (generic_token)
