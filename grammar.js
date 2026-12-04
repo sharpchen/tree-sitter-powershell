@@ -1501,65 +1501,115 @@ export default grammar({
         ),
       ),
 
-    for_expression: $ =>
-      seq(
+    _for_cond: $ => {
+      // the tricky part is
+      // the three parts can either be absent
+      // When next part is missing the terminator can be
+      // either ; + newlines:opt or newlines or even absent
+      // When previous part is missing, the ; + new lines are mandatory
+      // that means it needs to backtrack to count ; to decide whether current
+      // field is the initializer or condition or update
+      // However we really do backtracking, we just list all possibilities
+      // with different terminators for forward and backward
+
+      // the first leading newlines are consumed by outer rule
+      // so the terminator for backward don't consume newlines in lhs
+      const backward_terminator = seq(';', repeat(NEW_LINE));
+
+      // NOTE: if there is a _pipeline before ;
+      // the ; must be in same line, hence no left newlines allowed
+      const forward_terminator = choice(
+        seq(';', repeat(NEW_LINE)),
+        repeat1(NEW_LINE),
+      );
+
+      const forward = [
+        // forward
+        // for(-;)
+        seq(field('initializer', $._pipeline), optional(forward_terminator)),
+        // for(-;-;)
+        seq(
+          field('initializer', $._pipeline),
+          forward_terminator,
+          field('condition', $._pipeline),
+          optional(forward_terminator),
+        ),
+        // for(-;-;-)
+        seq(
+          field('initializer', $._pipeline),
+          forward_terminator,
+          field('condition', $._pipeline),
+          forward_terminator,
+          field('update', $._pipeline),
+          repeat(NEW_LINE),
+        ),
+      ];
+
+      const backward = [
+        // for(;-;-)
+        seq(
+          backward_terminator,
+          field('condition', $._pipeline),
+          forward_terminator,
+          field('update', $._pipeline),
+          repeat(NEW_LINE),
+        ),
+        // for(;;-)
+        seq(
+          backward_terminator,
+          backward_terminator,
+          field('update', $._pipeline),
+          repeat(NEW_LINE),
+        ),
+      ];
+
+      // for(-;;-)
+      const empty_in_middle = seq(
+        seq(
+          field('initializer', $._pipeline),
+          backward_terminator,
+          backward_terminator,
+          field('update', $._pipeline),
+          repeat(NEW_LINE),
+        ),
+      );
+
+      // for(;-;)
+      const only_middle = seq(
+        backward_terminator,
+        field('condition', $._pipeline),
+        backward_terminator, // this is special, the middle must use two explicit ; to distinguish
+      );
+
+      // the completely empty case is already handled by outer use site
+      // so this should handle at least one ;
+      // and must start with ; because the previous new lines are consumed by outer rule
+      // also there's at most two ; allowed here
+      const empty = seq(
+        seq(';', repeat(NEW_LINE)),
+        optional(seq(';', repeat(NEW_LINE))),
+      );
+
+      return choice(
+        ...forward,
+        ...backward,
+        empty_in_middle,
+        only_middle,
+        empty,
+      );
+    },
+
+    for_expression: $ => {
+      return seq(
         keyword('for'),
         repeat(NEW_LINE),
         '(',
-        choice(
-          // empty header.
-          seq(repeat(NEW_LINE), ')'),
-
-          // One field; trailing separator may be elided.
-          // for(1) {} for(1;) {}
-          seq(
-            repeat(NEW_LINE),
-            field('initializer', $._pipeline),
-            optional(';'),
-            repeat(NEW_LINE),
-            ')',
-          ),
-
-          // Two fields; trailing separator may be elided.
-          // for(1;1) {} for(1;1;) {}
-          seq(
-            repeat(NEW_LINE),
-            field('initializer', $._pipeline),
-            ';',
-            repeat(NEW_LINE),
-            field('condition', $._pipeline),
-            optional(';'),
-            repeat(NEW_LINE),
-            ')',
-          ),
-
-          // Three semicolon-separated fields; any field may be empty.
-          seq(
-            repeat(NEW_LINE),
-            field('initializer', optional($._pipeline)),
-            ';',
-            repeat(NEW_LINE),
-            field('condition', optional($._pipeline)),
-            ';',
-            repeat(NEW_LINE),
-            optional(seq(field('update', $._pipeline), repeat(NEW_LINE))),
-            ')',
-          ),
-
-          // Newline-separated three-expression form.
-          seq(
-            repeat(NEW_LINE),
-            field('initializer', $._pipeline),
-            repeat1(NEW_LINE),
-            field('condition', $._pipeline),
-            repeat1(NEW_LINE),
-            field('update', $._pipeline),
-            repeat(NEW_LINE),
-            ')',
-          ),
-        ),
+        repeat(NEW_LINE),
+        optional($._for_cond), // trailing newlines consumed inside
+        ')',
         field('body', $.block),
-      ),
+      );
+    },
 
     foreach_expression: $ =>
       seq(

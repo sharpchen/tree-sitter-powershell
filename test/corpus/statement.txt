@@ -75,30 +75,60 @@ else
 statement: for
 ==============================
 
-for () { }
-for (1) { }
-for (1;) { }
-for (1;2) { }
-for (;;) { }
-for (
-    ;
-    ;
-    ) { }
-
+for () { break }
 for (
 
 
+    ) { break }
 
+for (;) { break }
+for (
+    ;
+    ) { break }
 
+for (;;) { break }
+for (
+        ;
+        ;
+    ) { break }
 
+for (1) { break }
 
+for (1;) { break }
 
+for (1;2) { break }
 
-    ) { }
+for (;;1) { break }
 
-for ($i = 0; $i -le 10; $i++) {
+for (;1;2) { break }
 
-}
+for (
+    1
+    ) { break }
+for (
+    1 ;
+    ) { break }
+for (
+    1 ;
+    2
+    ) { break }
+
+for (
+    ;
+    ;
+    1
+    ) { break }
+for (
+    ;
+    1 ;
+    ) { break }
+for (
+    ;
+    1 ;
+    2
+    ) { break }
+
+for ($i = 0; $i -le 10; $i++) { break }
 
 for
     (
@@ -108,9 +138,7 @@ for
 
     $i++
     )
-    {
-
-}
+    { break }
 
 for
     (
@@ -120,31 +148,77 @@ for
 
     $i++
     )
-    {
-
-}
+    { break }
 
 ------------------------------
 
 (source_file
   (for_expression
-    (block))
+    (block
+      (break_statement)))
+  (for_expression
+    (block
+      (break_statement)))
+  (for_expression
+    (block
+      (break_statement)))
+  (for_expression
+    (block
+      (break_statement)))
+  (for_expression
+    (block
+      (break_statement)))
+  (for_expression
+    (block
+      (break_statement)))
   (for_expression
     (integer_literal)
-    (block))
+    (block
+      (break_statement)))
   (for_expression
     (integer_literal)
-    (block))
+    (block
+      (break_statement)))
   (for_expression
     (integer_literal)
     (integer_literal)
-    (block))
+    (block
+      (break_statement)))
   (for_expression
-    (block))
+    (integer_literal)
+    (block
+      (break_statement)))
   (for_expression
-    (block))
+    (integer_literal)
+    (integer_literal)
+    (block
+      (break_statement)))
   (for_expression
-    (block))
+    (integer_literal)
+    (block
+      (break_statement)))
+  (for_expression
+    (integer_literal)
+    (block
+      (break_statement)))
+  (for_expression
+    (integer_literal)
+    (integer_literal)
+    (block
+      (break_statement)))
+  (for_expression
+    (integer_literal)
+    (block
+      (break_statement)))
+  (for_expression
+    (integer_literal)
+    (block
+      (break_statement)))
+  (for_expression
+    (integer_literal)
+    (integer_literal)
+    (block
+      (break_statement)))
   (for_expression
     (assignment_expression
       (simple_variable
@@ -157,7 +231,8 @@ for
     (postfix_unary_expression
       (simple_variable
         (variable_name)))
-    (block))
+    (block
+      (break_statement)))
   (for_expression
     (assignment_expression
       (simple_variable
@@ -170,7 +245,8 @@ for
     (postfix_unary_expression
       (simple_variable
         (variable_name)))
-    (block))
+    (block
+      (break_statement)))
   (for_expression
     (assignment_expression
       (simple_variable
@@ -183,7 +259,8 @@ for
     (postfix_unary_expression
       (simple_variable
         (variable_name)))
-    (block)))
+    (block
+      (break_statement))))
 
 ==============================
 statement: foreach
