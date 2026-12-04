@@ -292,4 +292,5 @@
   "-File"
   "-Regex"
   "-Exact"
+  "-CaseSensitive"
 ] @variable.parameter.builtin
