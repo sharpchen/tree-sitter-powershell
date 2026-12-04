@@ -28,11 +28,11 @@ const VARIABLE_NAME_U_RE = /[\p{L}\p{Nd}_?]+/u;
 const MULTIPLIER_SUFFIXES = ['kb', 'mb', 'gb', 'tb', 'pb'];
 const INTEGER_LITERAL_SUFFIXES = ['y', 's', 'l', 'n', 'u', 'uy', 'us', 'ul'];
 
-// choice(...DOUBLE_QUOTES) generates visible anonymous node
-// regex is not visible at all
 const DOUBLE_QUOTES = ['"', '\u201C', '\u201D', '\u201E'];
+const DOUBLE_QUOTE_SET_RE = new RegExp(`[${DOUBLE_QUOTES.join('')}]`);
 
 const SINGLE_QUOTES = ["'", '\u2018', '\u2019', '\u201A', '\u201B'];
+const SINGLE_QUOTE_SET_RE = new RegExp(`[${SINGLE_QUOTES.join('')}]`);
 
 const DASHES = ['-', '\u2013', '\u2014', '\u2015'];
 
@@ -658,9 +658,11 @@ export default grammar({
         $.verbatim_here_string,
       ),
 
-    expandable_string: $ =>
-      seq(
-        choice(...DOUBLE_QUOTES),
+    expandable_string: $ => {
+      const quote = alias(DOUBLE_QUOTE_SET_RE, '"');
+
+      return seq(
+        quote,
         repeat(
           choice(
             new RegExp(`[^$\u0060${DOUBLE_QUOTES.join('')}]`),
@@ -678,9 +680,13 @@ export default grammar({
             ), // escaped "
           ),
         ),
-        choice(...DOUBLE_QUOTES),
-      ),
+        quote,
+      );
+    },
 
+    // NOTE: can't use alias to visualize "@(the closing quote)
+    // because somehow alias + immediate breaks current behaviour???
+    // don't touch unless you're bored
     expandable_here_string: $ =>
       seq(
         new RegExp(`@[${DOUBLE_QUOTES.join('')}]`),
@@ -713,9 +719,11 @@ export default grammar({
         ),
       ),
 
-    verbatim_string: $ =>
-      seq(
-        choice(...SINGLE_QUOTES),
+    verbatim_string: $ => {
+      const quote = alias(SINGLE_QUOTE_SET_RE, "'");
+
+      return seq(
+        quote,
         repeat(
           choice(
             new RegExp(`[^${SINGLE_QUOTES.join('')}]`),
@@ -729,9 +737,13 @@ export default grammar({
             ), // escaped '
           ),
         ),
-        choice(...SINGLE_QUOTES),
-      ),
+        quote,
+      );
+    },
 
+    // NOTE: can't use alias to visualize '@(the closing quote)
+    // because somehow alias + immediate breaks current behaviour???
+    // don't touch unless you're bored
     verbatim_here_string: $ =>
       seq(
         new RegExp(`@[${SINGLE_QUOTES.join('')}]`),
@@ -2235,9 +2247,9 @@ export default grammar({
 
     // everything is literal except escaped_character
     // https://github.com/PowerShell/PowerShell/blob/ef64132f0a6e8d0e05ae8dc23753931caa89be7f/src/System.Management.Automation/engine/parser/Parser.cs#L6363-L6364
-    _double_quote_command_name_token: $ =>
-      seq(
-        choice(...DOUBLE_QUOTES),
+    _double_quote_command_name_token: $ => {
+      return seq(
+        DOUBLE_QUOTE_SET_RE,
         repeat(
           choice(
             new RegExp(`[^\u0060${DOUBLE_QUOTES.join('')}]`),
@@ -2252,13 +2264,14 @@ export default grammar({
             ), // escaped "
           ),
         ),
-        choice(...DOUBLE_QUOTES),
-      ),
+        DOUBLE_QUOTE_SET_RE,
+      );
+    },
 
     // everything is literal except escaped single quote
     _single_quote_command_name_token: $ =>
       seq(
-        choice(...SINGLE_QUOTES),
+        SINGLE_QUOTE_SET_RE,
         repeat(
           choice(
             new RegExp(`[^${SINGLE_QUOTES.join('')}]`),
@@ -2272,7 +2285,7 @@ export default grammar({
             ), // escaped '
           ),
         ),
-        choice(...SINGLE_QUOTES),
+        SINGLE_QUOTE_SET_RE,
       ),
 
     // command name with no invocation operator, e.g
