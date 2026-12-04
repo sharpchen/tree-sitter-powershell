@@ -239,8 +239,7 @@ EmptyClass
         (attribute_argument_list)))
     (identifier)
     (base_type_list
-      (identifier))
-    (base_type_list
+      (identifier)
       (qualified_type_identifier
         (dot_qualified_path
           (identifier)

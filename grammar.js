@@ -205,6 +205,7 @@ export default grammar({
     [$.if_expression],
     [$.try_expression],
     [$.background_expression, $.expression],
+    [$.base_type_list],
   ],
 
   supertypes: $ => [$.type_literal, $.expression, $.literal, $.variable],
@@ -1954,6 +1955,13 @@ export default grammar({
         $.block,
       ),
 
+    base_type_list: $ =>
+      seq(
+        ':',
+        repeat(NEW_LINE),
+        sep1($._type_identifier, seq(repeat(NEW_LINE), ',', repeat(NEW_LINE))),
+      ),
+
     class_declaration: $ =>
       seq(
         optional($.attribute_list),
@@ -1961,22 +1969,7 @@ export default grammar({
         repeat(NEW_LINE),
         // https://github.com/PowerShell/PowerShell/blob/ef64132f0a6e8d0e05ae8dc23753931caa89be7f/src/System.Management.Automation/engine/parser/Parser.cs#L4248-L4248
         field('name', $.identifier),
-        optional(
-          seq(
-            repeat(NEW_LINE),
-            ':',
-            repeat(NEW_LINE),
-            alias(
-              choice(
-                sep1(
-                  $._type_identifier,
-                  seq(repeat(NEW_LINE), ',', repeat(NEW_LINE)),
-                ),
-              ),
-              $.base_type_list,
-            ),
-          ),
-        ),
+        optional(seq(repeat(NEW_LINE), $.base_type_list)),
         repeat(NEW_LINE),
         '{',
         repeat(NEW_LINE),
