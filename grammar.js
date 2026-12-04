@@ -1019,10 +1019,7 @@ export default grammar({
       ),
 
     scriptblock_literal: $ =>
-      choice(
-        seq('{', repeat($._terminator), '}'),
-        seq('{', repeat($._terminator), $._script_block_content, '}'),
-      ),
+      seq('{', repeat($._terminator), optional($._script_block_content), '}'),
 
     hashtable_entry: $ =>
       seq(
@@ -1799,7 +1796,7 @@ export default grammar({
      */
 
     _function_block_without_param: $ =>
-      seq('{', repeat(NEW_LINE), $._script_block_body, '}'),
+      seq('{', repeat(NEW_LINE), optional($._script_block_body), '}'),
 
     function_declaration: $ => {
       return prec.right(
