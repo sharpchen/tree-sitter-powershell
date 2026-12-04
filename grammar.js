@@ -1748,7 +1748,6 @@ export default grammar({
             'name',
             choice(
               make_argument_generic_token($, { is_start: true }),
-              alias('$', $.generic_token),
               alias($._command_argument_concatenation, $.concatenation),
             ),
           ),
@@ -2078,9 +2077,6 @@ export default grammar({
     _command_argument_except_array_literal: $ =>
       choice(
         make_argument_generic_token($, { is_start: true }),
-        // The external token is not yet valid before command_name reduces, so
-        // keep the ordinary $ terminal available for the first argument.
-        alias('$', $.generic_token),
         alias($._command_argument_concatenation, $.concatenation),
         $.literal,
         $.variable,

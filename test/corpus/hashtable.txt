@@ -43,13 +43,11 @@ hashtable - error
 
 (source_file
   (hashtable_literal
-    (ERROR
-      (hashtable_entry
-        (identifier)
-        (integer_literal)))
     (hashtable_entry
       (identifier)
-      (integer_literal))))
+      (integer_literal))
+    (ERROR
+      (UNEXPECTED 'r'))))
 
 ===
 hashtable - complex

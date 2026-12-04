@@ -292,6 +292,7 @@ command: argument concat
 write-host foo'foo'
 write-host foo$foo$(1)
 write-host $foo"bar"
+write-host $foo/bar
 write-host $#$$foo$bar
 write-host -name"foo"
 
@@ -320,6 +321,13 @@ write-host -name"foo"
       (simple_variable
         (variable_name))
       (expandable_string)))
+  (command
+    (command_name
+      (generic_token))
+    (concatenation
+      (simple_variable
+        (variable_name))
+      (generic_token)))
   (command
     (command_name
       (generic_token))

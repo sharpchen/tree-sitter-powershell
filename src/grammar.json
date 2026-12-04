@@ -12533,15 +12533,6 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "STRING",
-                    "value": "$"
-                  },
-                  "named": true,
-                  "value": "generic_token"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
                     "type": "SYMBOL",
                     "name": "_command_argument_concatenation"
                   },
@@ -14105,15 +14096,6 @@
                 "name": "_bare_dollar_extern"
               }
             ]
-          },
-          "named": true,
-          "value": "generic_token"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "STRING",
-            "value": "$"
           },
           "named": true,
           "value": "generic_token"
