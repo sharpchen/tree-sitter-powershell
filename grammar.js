@@ -1604,7 +1604,7 @@ export default grammar({
 
     _switch_file: $ =>
       seq(
-        alias(token(widen_dash('-File')), '-File'),
+        match_parameter({ full: 'File', minimal: 'f' }),
         repeat(NEW_LINE),
         // https://github.com/PowerShell/PowerShell/blob/ef64132f0a6e8d0e05ae8dc23753931caa89be7f/src/System.Management.Automation/engine/parser/Parser.cs#L6396-L6396
         $._command_argument,
@@ -1612,8 +1612,8 @@ export default grammar({
 
     _switch_common_flag: $ =>
       choice(
-        ...['-Regex', '-Wildcard', '-Exact'].map(p => {
-          return alias(token(widen_dash(p)), p);
+        ...['Regex', 'Wildcard', 'Exact'].map(p => {
+          return match_parameter({ full: p, minimal: p[0] });
         }),
       ),
 
@@ -1627,34 +1627,32 @@ export default grammar({
     // at least one branch
     switch_body: $ => seq('{', repeat(NEW_LINE), repeat1($.switch_clause), '}'),
 
-    switch_expression: $ =>
-      seq(
+    switch_expression: $ => {
+      const casesensitive = match_parameter({
+        full: 'CaseSensitive',
+        minimal: 'c',
+      });
+
+      return seq(
         keyword('switch'),
         repeat(NEW_LINE),
         choice(
           // switch on a value. No newline is allowed between flags and '('.
           $._switch_value,
           seq(repeat1($._switch_common_flag), $._switch_value),
-          seq(token(widen_dash('-casesensitive')), $._switch_value),
-          seq(
-            repeat1($._switch_common_flag),
-            token(widen_dash('-casesensitive')),
-            $._switch_value,
-          ),
+          seq(casesensitive, $._switch_value),
+          seq(repeat1($._switch_common_flag), casesensitive, $._switch_value),
 
           // switch on a file.
           $._switch_file,
           seq(repeat1($._switch_common_flag), $._switch_file),
-          seq(token(widen_dash('-casesensitive')), $._switch_file),
-          seq(
-            repeat1($._switch_common_flag),
-            token(widen_dash('-casesensitive')),
-            $._switch_file,
-          ),
+          seq(casesensitive, $._switch_file),
+          seq(repeat1($._switch_common_flag), casesensitive, $._switch_file),
         ),
         repeat(NEW_LINE), // new lines after -file foo or (value)
         $.switch_body,
-      ),
+      );
+    },
 
     catch_type_list: $ =>
       prec.right(
@@ -1727,7 +1725,7 @@ export default grammar({
         optional(
           seq(
             repeat(NEW_LINE),
-            alias(token(widen_dash('-SupportedCommand')), '-SupportedCommand'),
+            match_parameter({ full: 'SupportedCommand', minimal: 's' }),
             $._command_argument,
           ),
         ),
@@ -2504,4 +2502,24 @@ function sep_tailOpt(rule, separator) {
  */
 function head_sep_termOpt(rule, terminator) {
   return seq(rule, repeat(seq(terminator, rule)), optional(terminator));
+}
+
+/**
+ * @example match_parameter({ full: 'File', minimal: 'f' })
+ * @param {{full: string, minimal: string}} opts
+ * @returns {AliasRule}
+ */
+function match_parameter(opts) {
+  let s = opts.full;
+  const ret = [opts.full];
+
+  while (s.length > opts.minimal.length) {
+    s = s.substring(0, s.length - 1);
+    ret.push(s);
+  }
+
+  // -(F|Fi|Fil|File)
+  const regex = `-(${ret.toReversed().join('|')})`;
+
+  return alias(widen_dash(regex, { insensitive: true }), `-${opts.full}`);
 }

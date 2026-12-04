@@ -373,6 +373,35 @@ switch -file foo
         (block)))))
 
 ==============================
+statement: switch partial flag
+==============================
+
+switch -f "foo" {
+    default {}
+}
+
+switch -re (100)
+
+{
+    '[0-9]+' {}
+}
+
+------------------------------
+
+(source_file
+  (switch_expression
+    (expandable_string)
+    (switch_body
+      (switch_clause
+        (block))))
+  (switch_expression
+    (integer_literal)
+    (switch_body
+      (switch_clause
+        (verbatim_string)
+        (block)))))
+
+==============================
 statement: switch - error
 ==============================
 

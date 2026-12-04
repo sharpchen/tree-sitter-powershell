@@ -7235,6 +7235,10 @@
     "named": false
   },
   {
+    "type": "-CaseSensitive",
+    "named": false
+  },
+  {
     "type": "-Exact",
     "named": false
   },

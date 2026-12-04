@@ -11657,11 +11657,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "TOKEN",
-            "content": {
-              "type": "PATTERN",
-              "value": "(?i)[-–—―]File"
-            }
+            "type": "PATTERN",
+            "value": "(?i)[-–—―](F|Fi|Fil|File)"
           },
           "named": false,
           "value": "-File"
@@ -11685,11 +11682,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "TOKEN",
-            "content": {
-              "type": "PATTERN",
-              "value": "(?i)[-–—―]Regex"
-            }
+            "type": "PATTERN",
+            "value": "(?i)[-–—―](R|Re|Reg|Rege|Regex)"
           },
           "named": false,
           "value": "-Regex"
@@ -11697,11 +11691,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "TOKEN",
-            "content": {
-              "type": "PATTERN",
-              "value": "(?i)[-–—―]Wildcard"
-            }
+            "type": "PATTERN",
+            "value": "(?i)[-–—―](W|Wi|Wil|Wild|Wildc|Wildca|Wildcar|Wildcard)"
           },
           "named": false,
           "value": "-Wildcard"
@@ -11709,11 +11700,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "TOKEN",
-            "content": {
-              "type": "PATTERN",
-              "value": "(?i)[-–—―]Exact"
-            }
+            "type": "PATTERN",
+            "value": "(?i)[-–—―](E|Ex|Exa|Exac|Exact)"
           },
           "named": false,
           "value": "-Exact"
@@ -11843,11 +11831,13 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
                     "type": "PATTERN",
-                    "value": "(?i)[-–—―]casesensitive"
-                  }
+                    "value": "(?i)[-–—―](C|Ca|Cas|Case|CaseS|CaseSe|CaseSen|CaseSens|CaseSensi|CaseSensit|CaseSensiti|CaseSensitiv|CaseSensitive)"
+                  },
+                  "named": false,
+                  "value": "-CaseSensitive"
                 },
                 {
                   "type": "SYMBOL",
@@ -11866,11 +11856,13 @@
                   }
                 },
                 {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
                     "type": "PATTERN",
-                    "value": "(?i)[-–—―]casesensitive"
-                  }
+                    "value": "(?i)[-–—―](C|Ca|Cas|Case|CaseS|CaseSe|CaseSen|CaseSens|CaseSensi|CaseSensit|CaseSensiti|CaseSensitiv|CaseSensitive)"
+                  },
+                  "named": false,
+                  "value": "-CaseSensitive"
                 },
                 {
                   "type": "SYMBOL",
@@ -11902,11 +11894,13 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
                     "type": "PATTERN",
-                    "value": "(?i)[-–—―]casesensitive"
-                  }
+                    "value": "(?i)[-–—―](C|Ca|Cas|Case|CaseS|CaseSe|CaseSen|CaseSens|CaseSensi|CaseSensit|CaseSensiti|CaseSensitiv|CaseSensitive)"
+                  },
+                  "named": false,
+                  "value": "-CaseSensitive"
                 },
                 {
                   "type": "SYMBOL",
@@ -11925,11 +11919,13 @@
                   }
                 },
                 {
-                  "type": "TOKEN",
+                  "type": "ALIAS",
                   "content": {
                     "type": "PATTERN",
-                    "value": "(?i)[-–—―]casesensitive"
-                  }
+                    "value": "(?i)[-–—―](C|Ca|Cas|Case|CaseS|CaseSe|CaseSen|CaseSens|CaseSensi|CaseSensit|CaseSensiti|CaseSensitiv|CaseSensitive)"
+                  },
+                  "named": false,
+                  "value": "-CaseSensitive"
                 },
                 {
                   "type": "SYMBOL",
@@ -12438,11 +12434,8 @@
                 {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PATTERN",
-                      "value": "(?i)[-–—―]SupportedCommand"
-                    }
+                    "type": "PATTERN",
+                    "value": "(?i)[-–—―](S|Su|Sup|Supp|Suppo|Suppor|Support|Supporte|Supported|SupportedC|SupportedCo|SupportedCom|SupportedComm|SupportedComma|SupportedComman|SupportedCommand)"
                   },
                   "named": false,
                   "value": "-SupportedCommand"
