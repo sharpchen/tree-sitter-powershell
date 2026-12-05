@@ -25,7 +25,9 @@ enum TokenType {
   COMMAND_NAME_NUMBER_OR_UNARY_START,
   METHOD_PARAMETER_EQUAL,
   COMMAND_PARAMETER,
-  IMMEDIATE_LEFT_CURLY_BRACE
+  IMMEDIATE_LEFT_CURLY_BRACE,
+  DOT_MEMBER_ACCESSOR,
+  ELEMENT_ACCESSOR_LEFT_BRACKET,
 };
 
 /**
@@ -820,6 +822,24 @@ static bool scan_immediate_left_curly_brace_zero_width(
 bool tree_sitter_powershell_external_scanner_scan(
     void* payload, TSLexer* lexer, const bool* valid_symbols)
 {
+  // NOTE: intentionally scanned before CONCAT
+  // because command argument concatenation
+  // can start with a variable, the dot can be consumed as generic token
+  // making echo $foo.bar a concatenation of variable + generic_token
+  if (valid_symbols[DOT_MEMBER_ACCESSOR] && lexer->lookahead == '.') {
+    advance(lexer);
+    lexer->result_symbol = DOT_MEMBER_ACCESSOR;
+    lexer->mark_end(lexer);
+    return true;
+  }
+  // same reason as DOT_MEMBER_ACCESSOR
+  if (valid_symbols[ELEMENT_ACCESSOR_LEFT_BRACKET] && lexer->lookahead == '[') {
+    advance(lexer);
+    lexer->result_symbol = ELEMENT_ACCESSOR_LEFT_BRACKET;
+    lexer->mark_end(lexer);
+    return true;
+  }
+
   // CONCAT describes adjacency and must win over tokens that consume the same
   // first character, such as `${` in command-name concatenation.
   if (valid_symbols[CONCAT] && scan_concat(payload, lexer, valid_symbols)) {

@@ -430,6 +430,8 @@ echo foo$
 echo $$
 echo $?
 echo $^
+echo $foo.bar
+echo $foo.bar[0]
 
 ------------------------------
 
@@ -475,7 +477,23 @@ echo $^
     name: (command_name
       (generic_token))
     argument: (simple_variable
-      name: (variable_name))))
+      name: (variable_name)))
+  (command
+    name: (command_name
+      (generic_token))
+    argument: (member_access_expression
+      expression: (simple_variable
+        name: (variable_name))
+      name: (identifier)))
+  (command
+    name: (command_name
+      (generic_token))
+    argument: (element_access_expression
+      expression: (member_access_expression
+        expression: (simple_variable
+          name: (variable_name))
+        name: (identifier))
+      (integer_literal))))
 
 ==============================
 command: invocation operator
@@ -780,3 +798,59 @@ echo @local:foo
     (splatted_variable
       (variable_scope)
       (variable_name))))
+
+==============================
+command: member invocation
+==============================
+
+echo $foo.bar()
+
+------------------------------
+
+(source_file
+  (command
+    (command_name
+      (generic_token))
+    (invocation_expression
+      (member_access_expression
+        (simple_variable
+          (variable_name))
+        (identifier))
+      (method_argument_list))))
+
+==============================
+command: error - conditional member invocation
+==============================
+
+echo ${foo}?.bar()
+
+------------------------------
+
+(source_file
+  (command
+    (command_name
+      (generic_token))
+    (concatenation
+      (braced_variable
+        (variable_name))
+      (generic_token))
+    (parenthesized_expression
+      (integer_literal
+        (MISSING _special_integer)))))
+
+==============================
+command: no static access allowed
+==============================
+
+echo ${foo}::bar
+
+------------------------------
+
+(source_file
+  (command
+    (command_name
+      (generic_token))
+    (concatenation
+      (braced_variable
+        (variable_name))
+      (generic_token))))

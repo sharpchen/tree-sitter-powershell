@@ -197,6 +197,8 @@ export default grammar({
     $._method_parameter_equal,
     $._command_parameter_extern,
     $._immediate_left_curly_brace_zw_extern,
+    $._dot_member_accessor_extern,
+    $._element_accessor_left_bracket_extern,
   ],
 
   conflicts: $ => [
@@ -214,6 +216,7 @@ export default grammar({
     $._terminator,
     $._string_literal,
     $._indexable_expr,
+    $._member_access_base,
     $.statement,
   ],
 
@@ -800,7 +803,7 @@ export default grammar({
     _indexer_argument_list: $ =>
       seq(
         // [ must be adjacent to the left value or question mark(?)
-        token.immediate('['),
+        alias($._element_accessor_left_bracket_extern, '['),
         repeat(NEW_LINE),
         choice(
           $.array_literal,
@@ -817,10 +820,7 @@ export default grammar({
       seq(
         token.immediate('.'),
         optional(NEW_LINE), // new line continues line
-        field(
-          'name',
-          choice($.identifier, $._value, $.prefix_unary_expression),
-        ),
+        field('name', $._member_identifier_after_accessor),
       ),
 
     // only appear after unary operators(except +-!) and cast
@@ -1106,67 +1106,43 @@ export default grammar({
       );
     },
 
-    // NOTE: can't appear as command argument
-    _type_literal_static_member_access: $ =>
-      seq(
-        prec(
-          PREC.MEMBER_ACCESS,
-          seq(
-            field('expression', $.type_literal),
-            choice(token.immediate('.'), token.immediate('::')),
-            repeat(NEW_LINE),
-            field(
-              'name',
-              choice($.identifier, $._value, $.prefix_unary_expression),
-            ),
-          ),
-        ),
-      ),
+    _member_identifier_after_accessor: $ =>
+      choice($.identifier, $._value, $.prefix_unary_expression),
 
-    // NOTE: no spaces allowed BEFORE accessor token
-    // e.g. `[int]::  MaxValue` is valid
-    // NOTE: accessor + new line continues line
-    member_access_expression: $ => {
-      const dot_access = prec(
+    _dot_member_access_expr: $ => {
+      return prec(
         PREC.MEMBER_ACCESS,
         seq(
           field(
             'expression',
             // _primary_expression without decimal number(no suffix), postfix_unary_expression
             choice(
-              $._indexable_expr,
-              $.type_literal,
+              $._member_access_base,
               alias($._integer_literal_except_special, $.integer_literal),
               $.real_literal,
             ),
           ),
-          token.immediate('.'),
+          alias($._dot_member_accessor_extern, '.'),
           repeat(NEW_LINE),
-          field(
-            'name',
-            choice($.identifier, $._value, $.prefix_unary_expression),
-          ),
+          field('name', $._member_identifier_after_accessor),
         ),
       );
+    },
 
-      const static_access = prec(
+    _static_member_access_expr: $ => {
+      return prec(
         PREC.MEMBER_ACCESS,
         seq(
-          field(
-            'expression',
-            // _primary_expression without number, postfix_unary_expression
-            choice($._indexable_expr, $.type_literal),
-          ),
+          field('expression', $._member_access_base),
           token.immediate('::'),
           repeat(NEW_LINE),
-          field(
-            'name',
-            choice($.identifier, $._value, $.prefix_unary_expression),
-          ),
+          field('name', $._member_identifier_after_accessor),
         ),
       );
+    },
 
-      return choice(dot_access, static_access);
+    member_access_expression: $ => {
+      return choice($._dot_member_access_expr, $._static_member_access_expr);
     },
 
     _indexable_expr: $ =>
@@ -1179,7 +1155,7 @@ export default grammar({
 
     _member_access_base: $ => choice($._indexable_expr, $.type_literal),
 
-    //NOTE: $foo[] also parses, but it seems a internal error recovery, we might not need to fix it.
+    // NOTE: $foo[] also parses, but it seems a internal error recovery, we might not need to fix it.
     element_access_expression: $ =>
       prec(
         PREC.MEMBER_ACCESS,
@@ -1210,6 +1186,28 @@ export default grammar({
         ')',
       ),
 
+    _method_invocation_argument: $ =>
+      choice(
+        $.method_argument_list,
+        // shorthand form like $foo.bar{...}
+        seq($._immediate_left_curly_brace_zw_extern, $.scriptblock_literal),
+      ),
+
+    // contextual when used as command argument
+    _dot_member_invocation: $ => {
+      return prec(
+        PREC.INVOCATION,
+        seq(
+          field(
+            'function',
+            alias($._dot_member_access_expr, $.member_access_expression),
+          ),
+          optional($.type_argument_list),
+          field('arguments', $._method_invocation_argument),
+        ),
+      );
+    },
+
     // NOTE: only member access expression can be called
     invocation_expression: $ =>
       prec(
@@ -1226,17 +1224,7 @@ export default grammar({
             ),
           ),
           optional($.type_argument_list),
-          field(
-            'arguments',
-            choice(
-              $.method_argument_list,
-              // shorthand form like $foo.bar{...}
-              seq(
-                $._immediate_left_curly_brace_zw_extern,
-                $.scriptblock_literal,
-              ),
-            ),
-          ),
+          field('arguments', $._method_invocation_argument),
         ),
       ),
 
@@ -2170,10 +2158,10 @@ export default grammar({
         $.scriptblock_literal,
         $.hashtable_literal,
 
-        $.member_access_expression, // only $foo.bar is allowed, [foo]::bar is invalid
+        alias($._dot_member_access_expr, $.member_access_expression), // only $foo.bar is allowed, [foo]::bar is invalid
         $.element_access_expression,
 
-        $.invocation_expression, // FIXME: can't contain conditional access on the invocation site
+        alias($._dot_member_invocation, $.invocation_expression),
       ),
 
     // TODO: verbatim command arg --%
