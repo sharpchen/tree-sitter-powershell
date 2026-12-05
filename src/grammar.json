@@ -2082,6 +2082,10 @@
             },
             {
               "type": "SYMBOL",
+              "name": "cast_expression"
+            },
+            {
+              "type": "SYMBOL",
               "name": "prefix_unary_expression"
             }
           ]
@@ -4854,6 +4858,31 @@
         }
       ]
     },
+    "_binary_operand": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_primary_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "prefix_unary_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "cast_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "array_literal"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "binary_expression"
+        }
+      ]
+    },
     "binary_expression": {
       "type": "CHOICE",
       "members": [
@@ -4867,29 +4896,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -4919,29 +4927,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -4957,29 +4944,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -5009,29 +4975,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -5047,29 +4992,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -5099,29 +5023,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -5137,29 +5040,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -5189,29 +5071,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -5227,29 +5088,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -5279,29 +5119,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -5317,29 +5136,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -5369,29 +5167,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -5407,29 +5184,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -5459,29 +5215,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -5497,29 +5232,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -5549,29 +5263,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -5587,29 +5280,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -5639,29 +5311,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -5677,29 +5328,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -5721,29 +5351,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -5759,29 +5368,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -5803,29 +5391,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -5841,29 +5408,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -5893,29 +5439,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -5931,29 +5456,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -5975,29 +5479,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -6013,29 +5496,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -6057,29 +5519,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -6095,29 +5536,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -6139,29 +5559,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -6177,29 +5576,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -6221,29 +5599,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -6259,29 +5616,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -6311,29 +5647,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -6349,29 +5664,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -6401,29 +5695,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -6439,29 +5712,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -6491,29 +5743,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -6529,29 +5760,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -6581,29 +5791,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -6619,29 +5808,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -6671,29 +5839,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -6709,29 +5856,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -6761,29 +5887,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -6799,29 +5904,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -6851,29 +5935,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -6889,29 +5952,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -6941,29 +5983,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -6979,29 +6000,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -7031,29 +6031,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -7069,29 +6048,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -7121,29 +6079,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -7159,29 +6096,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -7211,29 +6127,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -7249,29 +6144,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -7301,29 +6175,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -7339,29 +6192,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -7391,29 +6223,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -7429,29 +6240,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -7481,29 +6271,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -7519,29 +6288,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -7571,29 +6319,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -7609,29 +6336,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -7661,29 +6367,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -7699,29 +6384,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -7751,29 +6415,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -7789,29 +6432,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -7841,29 +6463,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -7879,29 +6480,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -7931,29 +6511,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -7969,29 +6528,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -8021,29 +6559,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -8059,29 +6576,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -8111,29 +6607,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -8149,29 +6624,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -8201,29 +6655,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -8239,29 +6672,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -8291,29 +6703,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -8329,29 +6720,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -8381,29 +6751,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -8419,29 +6768,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -8471,29 +6799,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -8509,29 +6816,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -8561,29 +6847,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -8599,29 +6864,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -8651,29 +6895,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -8689,29 +6912,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -8741,29 +6943,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -8779,29 +6960,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -8831,29 +6991,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -8869,29 +7008,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -8921,29 +7039,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -8959,29 +7056,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -9011,29 +7087,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -9049,29 +7104,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -9101,29 +7135,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -9139,29 +7152,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -9191,29 +7183,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -9229,29 +7200,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -9281,29 +7231,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -9319,29 +7248,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -9371,29 +7279,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -9409,29 +7296,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -9461,29 +7327,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -9499,29 +7344,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -9551,29 +7375,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -9589,29 +7392,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -9641,29 +7423,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -9679,29 +7440,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -9731,29 +7471,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -9769,29 +7488,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -9821,29 +7519,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -9859,29 +7536,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -9911,29 +7567,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -9949,29 +7584,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -10001,29 +7615,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -10039,29 +7632,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -10091,29 +7663,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -10129,29 +7680,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -10181,29 +7711,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -10219,29 +7728,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -10271,29 +7759,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -10309,29 +7776,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -10361,29 +7807,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -10399,29 +7824,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -10451,29 +7855,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -10489,29 +7872,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -10541,29 +7903,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -10579,29 +7920,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -10631,29 +7951,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -10669,29 +7968,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -10721,29 +7999,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -10759,29 +8016,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -10811,29 +8047,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]
@@ -10849,29 +8064,8 @@
                 "type": "FIELD",
                 "name": "left",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               },
               {
@@ -10901,29 +8095,8 @@
                 "type": "FIELD",
                 "name": "right",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_primary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "prefix_unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "array_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "binary_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_binary_operand"
                 }
               }
             ]

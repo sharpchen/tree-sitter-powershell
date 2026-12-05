@@ -786,7 +786,7 @@ export default grammar({
           $.array_literal,
           $._primary_expression,
           $.binary_expression,
-          // $.postfix_unary_expression,
+          $.cast_expression,
           $.prefix_unary_expression,
         ),
         repeat(NEW_LINE),
@@ -1387,15 +1387,16 @@ export default grammar({
     prefix_unary_expression: $ =>
       choice($._unary_comma_expr, $._unary_expr_except_comma),
 
-    binary_expression: $ => {
-      const operand = choice(
+    _binary_operand: $ =>
+      choice(
         $._primary_expression,
         $.prefix_unary_expression,
         $.cast_expression,
         $.array_literal,
         $.binary_expression,
-      );
+      ),
 
+    binary_expression: $ => {
       const choices = [
         ...[
           ['-and', PREC.LOGICAL_BINARY],
@@ -1424,7 +1425,7 @@ export default grammar({
           return prec.left(
             precedence,
             seq(
-              field('left', operand),
+              field('left', $._binary_operand),
               field(
                 'operator',
                 // @ts-ignore
@@ -1435,7 +1436,7 @@ export default grammar({
                   : operator,
               ),
               repeat(NEW_LINE),
-              field('right', operand),
+              field('right', $._binary_operand),
             ),
           );
         }),
@@ -1449,14 +1450,14 @@ export default grammar({
           return prec.left(
             PREC.COMPARISON,
             seq(
-              field('left', operand),
+              field('left', $._binary_operand),
               field(
                 'operator',
                 // regex is invisible in tree, use alias to visualize
                 alias(token(widen_dash(operator)), operator),
               ),
               repeat(NEW_LINE), // new line continues line
-              field('right', operand),
+              field('right', $._binary_operand),
             ),
           );
         }),
