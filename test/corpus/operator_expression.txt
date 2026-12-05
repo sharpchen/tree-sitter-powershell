@@ -895,3 +895,32 @@ $foo.foreach { $_ * 10 }
       (simple_variable
         (variable_name))
       (integer_literal))))
+
+==============================
+array literal
+==============================
+
+1,2,3
+
+[int],1,[int]
+
+,1,[int]
+
+------------------------------
+
+(source_file
+  (array_literal
+    (integer_literal)
+    (integer_literal)
+    (integer_literal))
+  (array_literal
+    (base_type_literal
+      (identifier))
+    (integer_literal)
+    (base_type_literal
+      (identifier)))
+  (array_literal
+    (prefix_unary_expression
+      (integer_literal))
+    (base_type_literal
+      (identifier))))

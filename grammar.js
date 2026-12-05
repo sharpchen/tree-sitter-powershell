@@ -1227,8 +1227,9 @@ export default grammar({
             choice(
               $._primary_expression,
               $.postfix_unary_expression,
-              // FIXME: [int],1 is not a cast_expression but array_literal
-              $.prefix_unary_expression,
+              // NOTE: [int],1 is not a cast_expression but array_literal
+              // https://github.com/PowerShell/PowerShell/blob/ef64132f0a6e8d0e05ae8dc23753931caa89be7f/src/System.Management.Automation/engine/parser/Parser.cs#L7179-L7193
+              alias($._unary_expr_except_comma, $.prefix_unary_expression),
               alias(
                 $._number_conditional_access,
                 $.conditional_access_expression,
@@ -1334,8 +1335,26 @@ export default grammar({
         }),
       ),
 
-    prefix_unary_expression: $ =>
-      choice(
+    _unary_comma_expr: $ => {
+      return prec.right(
+        PREC.UNARY,
+        seq(
+          field('operator', ','),
+          repeat(NEW_LINE),
+          choice(
+            $._primary_expression,
+            $.prefix_unary_expression,
+            alias(
+              $._number_conditional_access,
+              $.conditional_access_expression,
+            ),
+          ),
+        ),
+      );
+    },
+
+    _unary_expr_except_comma: $ => {
+      return choice(
         ...[
           ['-not', PREC.UNARY],
           ['!', PREC.UNARY],
@@ -1351,8 +1370,6 @@ export default grammar({
           ['-split', PREC.UNARY],
           ['-isplit', PREC.UNARY],
           ['-csplit', PREC.UNARY],
-
-          [',', PREC.UNARY],
         ].map(([operator, precedence]) => {
           return prec.right(
             precedence,
@@ -1392,7 +1409,11 @@ export default grammar({
             ),
           );
         }),
-      ),
+      );
+    },
+
+    prefix_unary_expression: $ =>
+      choice($._unary_comma_expr, $._unary_expr_except_comma),
 
     binary_expression: $ => {
       const operand = choice(

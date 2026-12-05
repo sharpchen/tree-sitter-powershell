@@ -3926,8 +3926,13 @@
                   "name": "postfix_unary_expression"
                 },
                 {
-                  "type": "SYMBOL",
-                  "name": "prefix_unary_expression"
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_unary_expr_except_comma"
+                  },
+                  "named": true,
+                  "value": "prefix_unary_expression"
                 },
                 {
                   "type": "ALIAS",
@@ -4224,7 +4229,53 @@
         }
       ]
     },
-    "prefix_unary_expression": {
+    "_unary_comma_expr": {
+      "type": "PREC_RIGHT",
+      "value": 17,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "operator",
+            "content": {
+              "type": "STRING",
+              "value": ","
+            }
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "PATTERN",
+              "value": "(\\r?\\n|\\r)"
+            }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_primary_expression"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "prefix_unary_expression"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_number_conditional_access"
+                },
+                "named": true,
+                "value": "conditional_access_expression"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "_unary_expr_except_comma": {
       "type": "CHOICE",
       "members": [
         {
@@ -4759,52 +4810,19 @@
               }
             ]
           }
+        }
+      ]
+    },
+    "prefix_unary_expression": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_unary_comma_expr"
         },
         {
-          "type": "PREC_RIGHT",
-          "value": 17,
-          "content": {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "FIELD",
-                "name": "operator",
-                "content": {
-                  "type": "STRING",
-                  "value": ","
-                }
-              },
-              {
-                "type": "REPEAT",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "(\\r?\\n|\\r)"
-                }
-              },
-              {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "SYMBOL",
-                    "name": "_primary_expression"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "prefix_unary_expression"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_number_conditional_access"
-                    },
-                    "named": true,
-                    "value": "conditional_access_expression"
-                  }
-                ]
-              }
-            ]
-          }
+          "type": "SYMBOL",
+          "name": "_unary_expr_except_comma"
         }
       ]
     },
