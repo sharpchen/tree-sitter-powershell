@@ -19,18 +19,6 @@
 
 - LHS list of elements in the assignment expression are not limited to location values, that means `1,2 = 1,2` also parses.
 - Parenthesized location value list not supported, e.g. `((($foo), ($bar)), $baz) = ...`.
-- Contextual null-coalescing expression and ternary expression not always correct.
-
-  ```ps1
-  1??2 # command, good
-  1 ?? 2 # binary_expression, good
-  1?2:3 # command, good
-  1 ?2:3 # conditional_expression, good
-
-  $foo = 1??2 # rhs is expected to be command but parsed as binary_expression
-  $foo = 1?2:3 # rhs is expected to be command but parsed as conditional_expression
-  ```
-
 - `using ...` declared in non-top-level positions are parsed as command while it's expected to be an error.
 
   ```ps1

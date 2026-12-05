@@ -1070,17 +1070,6 @@ export default grammar({
       );
     },
 
-    // FIXME: 1?2:3 is command name
-    // the diverge point is ?
-    // the pwsh engine parse it as command on command probe
-    // 1?2:3 # command
-    // 1 + 1?2:3 # ternary
-    // 1?2:3 + 1 # command
-    // $foo = 1?2:3 # command
-    // $foo = 1 + 1?2:3 # ternary
-    // that is, the token is recognized as command when it's ambiguous in the context
-    // the command has higher priority in such case
-    // so, we should add the adjacent version of ternary expression to command rule.
     conditional_expression: $ => {
       const cond = [
         $.binary_expression,

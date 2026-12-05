@@ -854,3 +854,34 @@ echo ${foo}::bar
       (braced_variable
         (variable_name))
       (generic_token))))
+
+==============================
+command: ternary like
+==============================
+
+1??2
+1?2:3
+$foo = 1??2
+$foo = 1?2:3
+
+------------------------------
+
+(source_file
+  (command
+    (command_name
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token)))
+  (assignment_expression
+    (simple_variable
+      (variable_name))
+    (command
+      (command_name
+        (generic_token))))
+  (assignment_expression
+    (simple_variable
+      (variable_name))
+    (command
+      (command_name
+        (generic_token)))))
