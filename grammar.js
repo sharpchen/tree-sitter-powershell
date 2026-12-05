@@ -240,7 +240,7 @@ export default grammar({
 
     // new line is not extra in pwsh
     // see: https://learn.microsoft.com/en-us/powershell/scripting/lang-spec/chapter-15?view=powershell-7.6#b11-line-terminators
-    _terminator: $ => choice(NEW_LINE, ';'),
+    _terminator: _ => choice(NEW_LINE, ';'),
 
     literal: $ => choice($.integer_literal, $.real_literal, $._string_literal),
 
@@ -531,7 +531,7 @@ export default grammar({
 
     variable: $ => choice($.simple_variable, $.braced_variable),
 
-    escaped_character: $ =>
+    escaped_character: _ =>
       // should be immediate otherwise it can include whitespace on left(?)
       token.immediate(
         choice(
@@ -748,7 +748,7 @@ export default grammar({
     // NOTE: can't use alias to visualize '@(the closing quote)
     // because somehow alias + immediate breaks current behaviour???
     // don't touch unless you're bored
-    verbatim_here_string: $ =>
+    verbatim_here_string: _ =>
       seq(
         new RegExp(`@[${SINGLE_QUOTES.join('')}]`),
         NEW_LINE,
@@ -878,15 +878,7 @@ export default grammar({
       seq('@(', sep_tailOpt($.expression, $._terminator), ')'),
 
     // statement-block
-    // TODO: block consumes new lines, which might not be desired
-    // when user queries the range
-    block: $ =>
-      seq(
-        repeat(NEW_LINE),
-        '{',
-        sep_tailOpt($._script_element, $._terminator),
-        '}',
-      ),
+    block: $ => seq('{', sep_tailOpt($._script_element, $._terminator), '}'),
 
     _function_argument: $ =>
       choice(
@@ -978,6 +970,7 @@ export default grammar({
         ...['begin', 'process', 'end', 'clean', 'dynamicparam'].map(name => {
           return seq(
             keyword(name),
+            repeat(NEW_LINE),
             field('body', $.block),
             // trailing terminators are consumed by use-site
           );
@@ -1167,6 +1160,8 @@ export default grammar({
       );
     },
 
+    // NOTE: this can only used for method invocation as it requires adjacency
+    // :base initializer doesn't
     method_argument_list: $ =>
       seq(
         token.immediate('('),
@@ -1506,6 +1501,7 @@ export default grammar({
         field('condition', $._pipeline),
         repeat(NEW_LINE),
         ')',
+        repeat(NEW_LINE),
         field('consequence', $.block),
       ),
 
@@ -1518,10 +1514,16 @@ export default grammar({
         field('condition', $._pipeline),
         repeat(NEW_LINE),
         ')',
+        repeat(NEW_LINE),
         field('consequence', $.block),
         repeat(seq(repeat(NEW_LINE), field('alternative', $.elseif_clause))),
         optional(
-          seq(repeat(NEW_LINE), keyword('else'), field('alternative', $.block)),
+          seq(
+            repeat(NEW_LINE),
+            keyword('else'),
+            repeat(NEW_LINE),
+            field('alternative', $.block),
+          ),
         ),
       ),
 
@@ -1631,6 +1633,7 @@ export default grammar({
         repeat(NEW_LINE),
         optional($._for_cond), // trailing newlines consumed inside
         ')',
+        repeat(NEW_LINE),
         field('body', $.block),
       );
     },
@@ -1648,6 +1651,7 @@ export default grammar({
         $._pipeline,
         repeat(NEW_LINE),
         ')',
+        repeat(NEW_LINE),
         field('body', $.block),
       ),
 
@@ -1660,6 +1664,7 @@ export default grammar({
         field('condition', $._pipeline),
         repeat(NEW_LINE),
         ')',
+        repeat(NEW_LINE),
         field('body', $.block),
       ),
 
@@ -1667,6 +1672,7 @@ export default grammar({
       prec.right(
         seq(
           keyword('do'),
+          repeat(NEW_LINE),
           field('body', $.block),
           repeat(NEW_LINE),
           choice(keyword('while'), keyword('until')),
@@ -1696,7 +1702,7 @@ export default grammar({
         $._command_argument,
       ),
 
-    _switch_common_flag: $ =>
+    _switch_common_flag: _ =>
       choice(
         ...['Regex', 'Wildcard', 'Exact'].map(p => {
           return match_parameter({ full: p, minimal: p[0] });
@@ -1706,8 +1712,18 @@ export default grammar({
     switch_clause: $ =>
       choice(
         // https://github.com/PowerShell/PowerShell/blob/ef64132f0a6e8d0e05ae8dc23753931caa89be7f/src/System.Management.Automation/engine/parser/Parser.cs#L6398-L6398
-        seq($._command_argument, $.block, repeat($._terminator)),
-        seq(keyword('default'), $.block, repeat($._terminator)),
+        seq(
+          $._command_argument,
+          repeat(NEW_LINE),
+          $.block,
+          repeat($._terminator),
+        ),
+        seq(
+          keyword('default'),
+          repeat(NEW_LINE),
+          $.block,
+          repeat($._terminator),
+        ),
       ),
 
     // at least one branch
@@ -1752,14 +1768,17 @@ export default grammar({
       seq(
         keyword('catch'),
         optional(seq(repeat(NEW_LINE), $.catch_type_list)),
+        repeat(NEW_LINE),
         field('body', $.block),
       ),
 
-    finally_cause: $ => seq(keyword('finally'), field('body', $.block)),
+    finally_cause: $ =>
+      seq(keyword('finally'), repeat(NEW_LINE), field('body', $.block)),
 
     try_expression: $ =>
       seq(
         keyword('try'),
+        repeat(NEW_LINE),
         field('body', $.block),
         repeat(NEW_LINE),
         repeat($.catch_clause),
@@ -1801,6 +1820,7 @@ export default grammar({
       seq(
         keyword('trap'),
         optional(seq(repeat(NEW_LINE), $.type_literal)),
+        repeat(NEW_LINE),
         field('body', $.block),
       ),
 
@@ -1815,7 +1835,8 @@ export default grammar({
             $._command_argument,
           ),
         ),
-        $.block,
+        repeat(NEW_LINE),
+        field('body', $.block),
       ),
 
     /**
@@ -1919,19 +1940,22 @@ export default grammar({
     method_parameter_list: $ =>
       prec.right(
         seq(
-          sep1(
-            $.method_parameter,
+          '(',
+          repeat(NEW_LINE),
+          optional(
             seq(
-              repeat(NEW_LINE),
-              token(prec(PREC.COMMA_BINARY + 1, ',')),
+              sep1(
+                $.method_parameter,
+                seq(
+                  repeat(NEW_LINE),
+                  token(prec(PREC.COMMA_BINARY + 1, ',')),
+                  repeat(NEW_LINE),
+                ),
+              ),
               repeat(NEW_LINE),
             ),
           ),
-          // consumes trailing new lines
-          // it's not a good solution
-          // I did this because somehow method_declaration
-          // produces error when new lines is expected to be consumed on that side
-          repeat(NEW_LINE),
+          ')',
         ),
       ),
 
@@ -1946,12 +1970,9 @@ export default grammar({
           optional($._class_member_modifiers),
           optional(seq(field('return_type', $.type_literal), repeat(NEW_LINE))),
           field('name', $.identifier),
+          field('parameters', $.method_parameter_list),
           repeat(NEW_LINE),
-          '(',
-          repeat(NEW_LINE),
-          optional($.method_parameter_list),
-          ')',
-          $.block,
+          field('body', $.block),
         ),
       ),
 
@@ -1973,12 +1994,10 @@ export default grammar({
         optional($._class_member_modifiers),
         field('name', $.identifier),
         repeat(NEW_LINE),
-        '(',
-        repeat(NEW_LINE),
-        optional(seq($.method_parameter_list, repeat(NEW_LINE))),
-        ')',
+        field('parameters', $.method_parameter_list),
         optional(seq(repeat(NEW_LINE), $.constructor_initializer)),
-        $.block,
+        repeat(NEW_LINE),
+        field('body', $.block),
       ),
 
     base_type_list: $ =>
@@ -2045,7 +2064,7 @@ export default grammar({
 
     // has to be lower than class_declaration
     // see command rule for same reason
-    identifier: $ => SIMPLE_NAME_PATTERN_U_RE,
+    identifier: _ => SIMPLE_NAME_PATTERN_U_RE,
 
     /**
      * Command
@@ -2436,7 +2455,7 @@ export default grammar({
       ),
 
     // `n after type name, n should greater than 0
-    type_argument_count_specifier: $ => token.immediate(seq('`', /[1-9]\d*/)),
+    type_argument_count_specifier: _ => token.immediate(seq('`', /[1-9]\d*/)),
 
     type_argument_list: $ =>
       seq(
@@ -2496,7 +2515,7 @@ export default grammar({
     // type name with surrounding []
     type_literal: $ => choice($.base_type_literal, $.array_type_literal),
 
-    array_rank_specifier: $ => seq('[', repeat(','), ']'),
+    array_rank_specifier: _ => seq('[', repeat(','), ']'),
 
     // NOTE: this is recursive
     array_type_identifier: $ =>

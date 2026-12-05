@@ -294,6 +294,7 @@ EmptyClass
       (expandable_string))
     (method_declaration
       (identifier)
+      (method_parameter_list)
       (block))
     (constructor_declaration
       (identifier)
@@ -382,11 +383,13 @@ EmptyClass
               (variable_name))))))
     (method_declaration
       (identifier)
+      (method_parameter_list)
       (block))
     (method_declaration
       (base_type_literal
         (identifier))
       (identifier)
+      (method_parameter_list)
       (block)))
   (class_declaration
     (identifier)))

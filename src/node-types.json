@@ -2450,6 +2450,16 @@
     "type": "constructor_declaration",
     "named": true,
     "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "block",
+            "named": true
+          }
+        ]
+      },
       "name": {
         "multiple": false,
         "required": true,
@@ -2459,26 +2469,28 @@
             "named": true
           }
         ]
+      },
+      "parameters": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "method_parameter_list",
+            "named": true
+          }
+        ]
       }
     },
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "attribute_list",
           "named": true
         },
         {
-          "type": "block",
-          "named": true
-        },
-        {
           "type": "constructor_initializer",
-          "named": true
-        },
-        {
-          "type": "method_parameter_list",
           "named": true
         }
       ]
@@ -2674,10 +2686,21 @@
   {
     "type": "data_expression",
     "named": true,
-    "fields": {},
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "block",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "array_expression",
@@ -2685,10 +2708,6 @@
         },
         {
           "type": "array_literal",
-          "named": true
-        },
-        {
-          "type": "block",
           "named": true
         },
         {
@@ -4979,12 +4998,32 @@
     "type": "method_declaration",
     "named": true,
     "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "block",
+            "named": true
+          }
+        ]
+      },
       "name": {
         "multiple": false,
         "required": true,
         "types": [
           {
             "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "parameters": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "method_parameter_list",
             "named": true
           }
         ]
@@ -5001,19 +5040,11 @@
       }
     },
     "children": {
-      "multiple": true,
-      "required": true,
+      "multiple": false,
+      "required": false,
       "types": [
         {
           "type": "attribute_list",
-          "named": true
-        },
-        {
-          "type": "block",
-          "named": true
-        },
-        {
-          "type": "method_parameter_list",
           "named": true
         }
       ]
@@ -5135,7 +5166,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "method_parameter",
