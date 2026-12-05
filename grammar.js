@@ -254,9 +254,6 @@ export default grammar({
     _primary_expression: $ =>
       choice(
         $._value,
-        // $.member_access_expression,
-        // $.element_access_expression,
-        // $.conditional_access_expression,
         $._access_expr,
         $.invocation_expression,
         $.postfix_unary_expression,
@@ -269,13 +266,10 @@ export default grammar({
         $.sub_expression,
         $.array_expression,
         $.hashtable_literal,
-        // $.integer_literal,
-        // $.real_literal,
         $.expandable_string,
         $.expandable_here_string,
         $.verbatim_string,
         $.verbatim_here_string,
-        // $.type_literal,
         $.variable,
         $.scriptblock_literal,
       ),
@@ -287,24 +281,7 @@ export default grammar({
     // expressions evaluates to a value without operators
     // NOTE: this doesn't include array_literal, even though binary comma is not a operator
     _value: $ =>
-      choice(
-        $._value_except_number,
-        $.integer_literal,
-        $.real_literal,
-        // $.parenthesized_expression,
-        // $.sub_expression,
-        // $.array_expression,
-        // $.hashtable_literal,
-        // $.integer_literal,
-        // $.real_literal,
-        // $.expandable_string,
-        // $.expandable_here_string,
-        // $.verbatim_string,
-        // $.verbatim_here_string,
-        // $.type_literal,
-        // $.variable,
-        // $.scriptblock_literal,
-      ),
+      choice($._value_except_number, $.integer_literal, $.real_literal),
 
     // expressions that are not a statement
     // things like parenthesized_expression can't contain statement expressions
