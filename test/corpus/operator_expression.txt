@@ -563,6 +563,61 @@ ${foo}?[$idx]?.bar?."$foo"?.(1+1)?[$idx]
         (variable_name)))))
 
 ==============================
+conditional access - number after unary
+==============================
+
+-not 1?.length
+-bnot 1?.length
+, 1?.length
+[string]1?.length
+
+------------------------------
+
+(source_file
+  (prefix_unary_expression
+    (conditional_access_expression
+      (integer_literal)
+      (member_binding_expression
+        (identifier))))
+  (prefix_unary_expression
+    (conditional_access_expression
+      (integer_literal)
+      (member_binding_expression
+        (identifier))))
+  (prefix_unary_expression
+    (conditional_access_expression
+      (integer_literal)
+      (member_binding_expression
+        (identifier))))
+  (cast_expression
+    (base_type_literal
+      (identifier))
+    (conditional_access_expression
+      (integer_literal)
+      (member_binding_expression
+        (identifier)))))
+
+==============================
+conditional access - in array_literal
+==============================
+
+1,1?.length,2?.length
+
+------------------------------
+
+(source_file
+  (array_literal
+    (integer_literal)
+    (conditional_access_expression
+      (integer_literal)
+      (member_binding_expression
+        (identifier)))
+    (conditional_access_expression
+      (integer_literal)
+      (member_binding_expression
+        (identifier)))))
+
+==============================
 conditional access - error - not adjacent
 ==============================
 

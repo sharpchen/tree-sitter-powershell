@@ -2101,6 +2101,10 @@
             "named": true
           },
           {
+            "type": "integer_literal",
+            "named": true
+          },
+          {
             "type": "invocation_expression",
             "named": true
           },
@@ -2110,6 +2114,10 @@
           },
           {
             "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "real_literal",
             "named": true
           },
           {

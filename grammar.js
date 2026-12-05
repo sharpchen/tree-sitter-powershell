@@ -823,21 +823,21 @@ export default grammar({
         ),
       ),
 
+    // only appear after unary operators(except +-!) and cast
+    // this can also appear after , in array_literal
+    // but not allowed in _command_argument_array_literal
+    _number_conditional_access: $ => {
+      return prec(
+        PREC.MEMBER_ACCESS,
+        seq(
+          field('condition', choice($.integer_literal, $.real_literal)),
+          token.immediate('?'),
+          $.member_binding_expression,
+        ),
+      );
+    },
+
     _conditional_dot_access_expr: $ => {
-      // FIXME: number literal after unary operator(excluding - and +) become accessible
-      // -not 1?.foo    →  Unary(-not, Member(1, ?.foo))   nc=True
-      // ,1?.foo        →  ArrayLiteral{ Member(1, ?.foo) } nc=True
-      // [int]1?.foo    →  Convert([int], Member(1, ?.foo)) nc=True
-      // TIP: make the 1?.foo a dedicated rule _number_conditional_access
-      // AND THEN ADD IT TO prefix_unary_expression and cast_expression
-      // remember to alias it as conditional_access_expression for the operand
-
-      // FIXME: number literal after binary comma become accessible
-      // 1,2,3?.foo
-      // TIP: similar to tip above, simply add
-      // the dedicated _unary_number_conditional_access to the element choice
-      // of array_literal rule(non-starter!!!)
-
       return prec(
         PREC.MEMBER_ACCESS,
         seq(
@@ -1049,14 +1049,24 @@ export default grammar({
     // NOTE: the official spec includes a singular element value as array_literal too
     // e.g. 1 is a array_literal, that's a bad idea so I didn't do that
     array_literal: $ => {
-      const element = choice(
+      const starter_element = [
         $._primary_expression,
         $.prefix_unary_expression,
         $.cast_expression,
-      );
+      ];
+
+      // 1?.length can appear after comma
+      const rest_element = [
+        ...starter_element,
+        alias($._number_conditional_access, $.conditional_access_expression),
+      ];
+
       return prec.left(
         PREC.COMMA_BINARY,
-        seq(element, repeat1(seq(seq(',', repeat(NEW_LINE)), element))),
+        seq(
+          choice(...starter_element),
+          repeat1(seq(seq(',', repeat(NEW_LINE)), choice(...rest_element))),
+        ),
       );
     },
 
@@ -1242,6 +1252,10 @@ export default grammar({
               $.postfix_unary_expression,
               // FIXME: [int],1 is not a cast_expression but array_literal
               $.prefix_unary_expression,
+              alias(
+                $._number_conditional_access,
+                $.conditional_access_expression,
+              ),
             ),
           ),
         ),
@@ -1383,7 +1397,21 @@ export default grammar({
                     $.member_access_expression,
                     $.element_access_expression,
                   )
-                : choice($._primary_expression, $.prefix_unary_expression),
+                : choice(
+                    $._primary_expression,
+                    $.prefix_unary_expression,
+                    // @ts-ignore
+                    // unary expr except +-! additionally support null-coalescing for numbers
+                    // e.g. -not 1?.length
+                    ...(['+', '-', '!'].includes(operator)
+                      ? []
+                      : [
+                          alias(
+                            $._number_conditional_access,
+                            $.conditional_access_expression,
+                          ),
+                        ]),
+                  ),
             ),
           );
         }),

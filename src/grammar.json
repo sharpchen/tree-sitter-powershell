@@ -2142,6 +2142,43 @@
         }
       ]
     },
+    "_number_conditional_access": {
+      "type": "PREC",
+      "value": 18,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "condition",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "integer_literal"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "real_literal"
+                }
+              ]
+            }
+          },
+          {
+            "type": "IMMEDIATE_TOKEN",
+            "content": {
+              "type": "STRING",
+              "value": "?"
+            }
+          },
+          {
+            "type": "SYMBOL",
+            "name": "member_binding_expression"
+          }
+        ]
+      }
+    },
     "_conditional_dot_access_expr": {
       "type": "PREC",
       "value": 18,
@@ -3336,6 +3373,15 @@
                     {
                       "type": "SYMBOL",
                       "name": "cast_expression"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_number_conditional_access"
+                      },
+                      "named": true,
+                      "value": "conditional_access_expression"
                     }
                   ]
                 }
@@ -3928,6 +3974,15 @@
                 {
                   "type": "SYMBOL",
                   "name": "prefix_unary_expression"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_number_conditional_access"
+                  },
+                  "named": true,
+                  "value": "conditional_access_expression"
                 }
               ]
             }
@@ -4257,6 +4312,15 @@
                   {
                     "type": "SYMBOL",
                     "name": "prefix_unary_expression"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_number_conditional_access"
+                    },
+                    "named": true,
+                    "value": "conditional_access_expression"
                   }
                 ]
               }
@@ -4339,6 +4403,15 @@
                   {
                     "type": "SYMBOL",
                     "name": "prefix_unary_expression"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_number_conditional_access"
+                    },
+                    "named": true,
+                    "value": "conditional_access_expression"
                   }
                 ]
               }
@@ -4556,6 +4629,15 @@
                   {
                     "type": "SYMBOL",
                     "name": "prefix_unary_expression"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_number_conditional_access"
+                    },
+                    "named": true,
+                    "value": "conditional_access_expression"
                   }
                 ]
               }
@@ -4601,6 +4683,15 @@
                   {
                     "type": "SYMBOL",
                     "name": "prefix_unary_expression"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_number_conditional_access"
+                    },
+                    "named": true,
+                    "value": "conditional_access_expression"
                   }
                 ]
               }
@@ -4646,6 +4737,15 @@
                   {
                     "type": "SYMBOL",
                     "name": "prefix_unary_expression"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_number_conditional_access"
+                    },
+                    "named": true,
+                    "value": "conditional_access_expression"
                   }
                 ]
               }
@@ -4691,6 +4791,15 @@
                   {
                     "type": "SYMBOL",
                     "name": "prefix_unary_expression"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_number_conditional_access"
+                    },
+                    "named": true,
+                    "value": "conditional_access_expression"
                   }
                 ]
               }
@@ -4728,6 +4837,15 @@
                   {
                     "type": "SYMBOL",
                     "name": "prefix_unary_expression"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_number_conditional_access"
+                    },
+                    "named": true,
+                    "value": "conditional_access_expression"
                   }
                 ]
               }
