@@ -1469,15 +1469,20 @@ export default grammar({
      * Statement Expression
      */
 
-    elseif_clause: $ =>
+    _cond: $ =>
       seq(
-        keyword('elseif'),
-        repeat(NEW_LINE),
         '(',
         repeat(NEW_LINE),
         field('condition', $._pipeline),
         repeat(NEW_LINE),
         ')',
+      ),
+
+    elseif_clause: $ =>
+      seq(
+        keyword('elseif'),
+        repeat(NEW_LINE),
+        $._cond,
         repeat(NEW_LINE),
         field('consequence', $.block),
       ),
@@ -1486,11 +1491,7 @@ export default grammar({
       seq(
         keyword('if'),
         repeat(NEW_LINE),
-        '(',
-        repeat(NEW_LINE),
-        field('condition', $._pipeline),
-        repeat(NEW_LINE),
-        ')',
+        $._cond,
         repeat(NEW_LINE),
         field('consequence', $.block),
         repeat(seq(repeat(NEW_LINE), field('alternative', $.elseif_clause))),
@@ -1636,11 +1637,7 @@ export default grammar({
       seq(
         keyword('while'),
         repeat(NEW_LINE),
-        '(',
-        repeat(NEW_LINE),
-        field('condition', $._pipeline),
-        repeat(NEW_LINE),
-        ')',
+        $._cond,
         repeat(NEW_LINE),
         field('body', $.block),
       ),
@@ -1654,14 +1651,11 @@ export default grammar({
           repeat(NEW_LINE),
           choice(keyword('while'), keyword('until')),
           repeat(NEW_LINE),
-          '(',
-          repeat(NEW_LINE),
-          field('condition', $._pipeline),
-          repeat(NEW_LINE),
-          ')',
+          $._cond,
         ),
       ),
 
+    // same structure like _cond but different field name?
     _switch_value: $ =>
       seq(
         '(',
