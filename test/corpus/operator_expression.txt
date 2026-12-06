@@ -153,6 +153,10 @@ binary - range
 
 1...2
 
+$foo..$bar
+
+$foo.bar..$foo.bar
+
 ------------------------------
 
 (source_file
@@ -164,7 +168,21 @@ binary - range
     (integer_literal))
   (binary_expression
     (integer_literal)
-    (real_literal)))
+    (real_literal))
+  (binary_expression
+    (simple_variable
+      (variable_name))
+    (simple_variable
+      (variable_name)))
+  (binary_expression
+    (member_access_expression
+      (simple_variable
+        (variable_name))
+      (identifier))
+    (member_access_expression
+      (simple_variable
+        (variable_name))
+      (identifier))))
 
 ==============================
 binary - unspaced format operator

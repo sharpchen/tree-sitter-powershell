@@ -828,6 +828,11 @@ bool tree_sitter_powershell_external_scanner_scan(
   // making echo $foo.bar a concatenation of variable + generic_token
   if (valid_symbols[DOT_MEMBER_ACCESSOR] && lexer->lookahead == '.') {
     advance(lexer);
+
+    // if it's .. then it's not a member access
+    // can be a range operator
+    if (lexer->lookahead == '.') return false;
+
     lexer->result_symbol = DOT_MEMBER_ACCESSOR;
     lexer->mark_end(lexer);
     return true;
