@@ -928,7 +928,14 @@ export default grammar({
 
     parameter_list: $ =>
       prec.left(
-        sep1($.parameter, seq(repeat(NEW_LINE), ',', repeat(NEW_LINE))),
+        sep1(
+          $.parameter,
+          seq(
+            repeat(NEW_LINE),
+            token(prec(PREC.COMMA_BINARY + 1, ',')),
+            repeat(NEW_LINE),
+          ),
+        ),
       ),
 
     param_block: $ =>

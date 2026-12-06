@@ -2799,8 +2799,15 @@
                       }
                     },
                     {
-                      "type": "STRING",
-                      "value": ","
+                      "type": "TOKEN",
+                      "content": {
+                        "type": "PREC",
+                        "value": 17,
+                        "content": {
+                          "type": "STRING",
+                          "value": ","
+                        }
+                      }
                     },
                     {
                       "type": "REPEAT",

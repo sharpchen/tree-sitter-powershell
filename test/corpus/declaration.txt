@@ -9,7 +9,12 @@ function foo` bar ()
 
 function foo"bar"
 {
-    param()
+    param (
+      [string]$foo,
+      [string]$bar = 2,
+      [string]$baz = 1,
+      [ushort]$Port = 5432
+    )
 }
 
 filter foo {}
@@ -30,7 +35,31 @@ filter foo {}
       (generic_token)
       (expandable_string))
     (block
-      (param_block)))
+      (param_block
+        (parameter_list
+          (parameter
+            (base_type_literal
+              (identifier))
+            (simple_variable
+              (variable_name)))
+          (parameter
+            (base_type_literal
+              (identifier))
+            (simple_variable
+              (variable_name))
+            (integer_literal))
+          (parameter
+            (base_type_literal
+              (identifier))
+            (simple_variable
+              (variable_name))
+            (integer_literal))
+          (parameter
+            (base_type_literal
+              (identifier))
+            (simple_variable
+              (variable_name))
+            (integer_literal))))))
   (function_declaration
     (generic_token)
     (block)))
