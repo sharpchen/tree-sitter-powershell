@@ -37,6 +37,7 @@ $builtin_types = @(
     'long',
     'mailaddress',
     'ordered',
+    'object',
     'powershell',
     'psaliasproperty',
     'pscredential',
