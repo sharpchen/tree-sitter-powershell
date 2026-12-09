@@ -51,7 +51,7 @@ vim.api.nvim_create_autocmd('User', {
 })
 ```
 
-Then you might need to run `:TSInstall powershell`.
+Then you might need to run `:TSUninstall powershell` and then `:TSInstall powershell`.
 
 ## Acknowledgements
 
