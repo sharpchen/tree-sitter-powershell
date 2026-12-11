@@ -45,9 +45,11 @@ hashtable - error
   (hashtable_literal
     (hashtable_entry
       (identifier)
-      (integer_literal))
-    (ERROR
-      (UNEXPECTED 'r'))))
+      (ERROR
+        (integer_literal))
+      (ERROR
+        (UNEXPECTED ' '))
+      (integer_literal))))
 
 ===
 hashtable - complex

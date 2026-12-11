@@ -144,7 +144,8 @@ ${local:}
   (braced_variable
     (variable_scope)
     (variable_name
-      (MISSING escaped_character))))
+      (escaped_character
+        (MISSING "escaped_character_token1")))))
 
 ===
 simple: namespace colon lookahead

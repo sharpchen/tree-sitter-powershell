@@ -179,6 +179,9 @@ export default grammar({
     /\u0060\r?\n/,
     $.line_comment,
     $.block_comment,
+    // intentionally consume one or more whitespace
+    // otherwise it might compete with _escaped_whitespace
+    new RegExp(`\u0060${WHITESPACE_U_SET_RE.source}+`, 'u'),
   ],
 
   externals: $ => [
@@ -508,14 +511,27 @@ export default grammar({
 
     variable: $ => choice($.simple_variable, $.braced_variable),
 
+    // general escaped except whitespace because escaped whitespace is contextual
     escaped_character: _ =>
-      // should be immediate otherwise it can include whitespace on left(?)
-      token.immediate(
-        choice(
-          /\u0060./, // every char can be escaped in pwsh, silently fails when invalid with original character
-          seq('\u0060u{', /[0-9a-fA-F]{1,6}/, '}'),
-        ),
+      choice(
+        // every char(except ws) can be escaped in pwsh, silently fails when invalid with original character
+        token(new RegExp(`\u0060[^${WHITESPACE_U}\r\n]`, 'u')),
+        seq('\u0060u{', /[0-9a-fA-F]{1,6}/, '}'),
       ),
+
+    // contextual escape
+    // escaped whitespace can either be in middle of concatenation,
+    // or ends a concatenation, that is it can't start a concatenation.
+    // it's also available in expandable strings,
+    // so this rule should only be used in _command_argument_concatenation or strings.
+    // any escaped whitespace outside expandable string and generic_token is considered EXTRA.
+    // example:
+    // echo ` foo | measure -char # 3
+    // echo foo` bar | measure -char # 7
+    // echo foo` | measure -char # 4
+    _escaped_whitespace: _ =>
+      // prec against extra escaped whitespace
+      token(prec(1, new RegExp(`\u0060${WHITESPACE_U_SET_RE.source}`, 'u'))),
 
     // NOTE: ${ foo:bar } is in fact not a namespace-qualified variable
     // the qualified variable name must be adjacent between ${ and }
@@ -639,6 +655,11 @@ export default grammar({
         $.verbatim_here_string,
       ),
 
+    // FIXME: escaped character might consumed leading whitespace if starts with new line
+    // e.g. "  `f   ",  range of `f includes the leading whitespace
+    // it's fine if any non-whitespace is before the escaped_character
+    // e.g. " b `f   "
+    // expandable_here_string has same problem
     expandable_string: $ => {
       const quote = alias(DOUBLE_QUOTE_SET_RE, '"');
 
@@ -646,10 +667,11 @@ export default grammar({
         quote,
         repeat(
           choice(
-            new RegExp(`[^$\u0060${DOUBLE_QUOTES.join('')}]`),
+            new RegExp(`[^$\u0060${DOUBLE_QUOTES.join('')}]+`),
             $._bare_dollar_extern,
             $.variable,
             $.escaped_character,
+            alias($._escaped_whitespace, $.escaped_character),
             prec(1, $.sub_expression),
             alias(
               token(
@@ -676,7 +698,7 @@ export default grammar({
           seq(
             repeat(
               choice(
-                /[^$\r\n\u0060]/,
+                /[^$\r\n\u0060]+/,
                 new RegExp(`\\$${NEW_LINE.source}[^${DOUBLE_QUOTES.join('')}]`),
                 new RegExp(
                   `\\$${NEW_LINE.source}[${DOUBLE_QUOTES.join('')}][^@]`,
@@ -686,6 +708,7 @@ export default grammar({
                 $._bare_dollar_extern,
                 $.variable,
                 $.escaped_character,
+                alias($._escaped_whitespace, $.escaped_character),
                 prec(1, $.sub_expression),
               ),
             ),
@@ -707,7 +730,7 @@ export default grammar({
         quote,
         repeat(
           choice(
-            new RegExp(`[^${SINGLE_QUOTES.join('')}]`),
+            new RegExp(`[^${SINGLE_QUOTES.join('')}]+`),
             alias(
               token(
                 new RegExp(
@@ -733,7 +756,7 @@ export default grammar({
           seq(
             repeat(
               choice(
-                /[^\r\n]/,
+                /[^\r\n]+/,
                 new RegExp(`${NEW_LINE.source}[^${SINGLE_QUOTES.join('')}]`),
                 new RegExp(`${NEW_LINE.source}[${SINGLE_QUOTES.join('')}][^@]`),
               ),
@@ -2121,6 +2144,7 @@ export default grammar({
               $.verbatim_string,
               $.sub_expression,
               $.variable,
+              alias($._escaped_whitespace, $.escaped_character),
             ),
           ),
         ),
@@ -2170,6 +2194,7 @@ export default grammar({
         $.element_access_expression,
 
         alias($._dot_member_invocation, $.invocation_expression),
+        $.escaped_character,
       ),
 
     // TODO: verbatim command arg --%
@@ -2403,6 +2428,7 @@ export default grammar({
 
     // see: input-character
     line_comment: _ => token(prec(-10, /#[^\r\n]*/)),
+    // TODO: structural doc comment
     block_comment: _ => token(seq('<#', choice(/[^<]*/, /<[^#]*/), '#>')),
 
     /**

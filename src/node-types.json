@@ -259,6 +259,10 @@
           "named": true
         },
         {
+          "type": "escaped_character",
+          "named": true
+        },
+        {
           "type": "generic_token",
           "named": true
         },
@@ -1835,6 +1839,10 @@
             "named": true
           },
           {
+            "type": "escaped_character",
+            "named": true
+          },
+          {
             "type": "generic_token",
             "named": true
           },
@@ -1923,6 +1931,10 @@
           "named": true
         },
         {
+          "type": "escaped_character",
+          "named": true
+        },
+        {
           "type": "generic_token",
           "named": true
         },
@@ -1987,6 +1999,10 @@
           },
           {
             "type": "element_access_expression",
+            "named": true
+          },
+          {
+            "type": "escaped_character",
             "named": true
           },
           {
@@ -2716,6 +2732,10 @@
         },
         {
           "type": "element_access_expression",
+          "named": true
+        },
+        {
+          "type": "escaped_character",
           "named": true
         },
         {
@@ -3495,6 +3515,11 @@
     }
   },
   {
+    "type": "escaped_character",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "exit_statement",
     "named": true,
     "fields": {},
@@ -3699,6 +3724,10 @@
           },
           {
             "type": "element_access_expression",
+            "named": true
+          },
+          {
+            "type": "escaped_character",
             "named": true
           },
           {
@@ -6482,6 +6511,10 @@
           "named": true
         },
         {
+          "type": "escaped_character",
+          "named": true
+        },
+        {
           "type": "generic_token",
           "named": true
         },
@@ -6669,6 +6702,10 @@
         },
         {
           "type": "element_access_expression",
+          "named": true
+        },
+        {
+          "type": "escaped_character",
           "named": true
         },
         {
@@ -7642,6 +7679,10 @@
     "named": false
   },
   {
+    "type": "`u{",
+    "named": false
+  },
+  {
     "type": "assembly",
     "named": false
   },
@@ -7713,10 +7754,6 @@
   {
     "type": "enum",
     "named": false
-  },
-  {
-    "type": "escaped_character",
-    "named": true
   },
   {
     "type": "exit",

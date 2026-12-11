@@ -211,3 +211,30 @@ verbatim here string - non-adjacent closing mark
 
 (source_file
   (ERROR))
+
+===
+expandble: escaped whitespace
+===
+
+"` "
+"   `     "
+
+@"
+`        foo
+"@
+
+@"
+     `   foo
+"@
+
+---
+
+(source_file
+  (expandable_string
+    (escaped_character))
+  (expandable_string
+    (escaped_character))
+  (expandable_here_string
+    (escaped_character))
+  (expandable_here_string
+    (escaped_character)))

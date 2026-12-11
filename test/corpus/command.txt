@@ -885,3 +885,29 @@ $foo = 1?2:3
     (command
       (command_name
         (generic_token)))))
+
+==============================
+command: escaped character
+==============================
+
+echo foo` bar
+
+echo `` foo` 
+
+------------------------------
+
+(source_file
+  (command
+    (command_name
+      (generic_token))
+    (concatenation
+      (generic_token)
+      (escaped_character)
+      (generic_token)))
+  (command
+    (command_name
+      (generic_token))
+    (escaped_character)
+    (concatenation
+      (generic_token)
+      (escaped_character))))
