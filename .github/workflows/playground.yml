@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - src/grammar.json
+      - src/scanner.c
   workflow_dispatch:
 
 permissions:
