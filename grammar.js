@@ -2231,7 +2231,7 @@ export default grammar({
               field('argument', $._command_argument),
               // -parameter:value
               // note that in "-foo bar" bar is not associated with -foo
-              seq(field('parameter', $.command_parameter)),
+              field('parameter', $.command_parameter),
             ),
           ),
         ),
@@ -2427,8 +2427,16 @@ export default grammar({
      */
 
     // see: input-character
+    // NOTE: extras can't contain non-terminals
+    // so a dedicated rule for #requires comment is not possible
+    // with preserved structure like hashtable
+    // so we won't have a dedicated #requires comment rule here
     line_comment: _ => token(prec(-10, /#[^\r\n]*/)),
-    // TODO: structural doc comment
+
+    // NOTE: doc comment can appear in both line comment and block comment
+    // so we can't really make them a dedicated structural rule here
+    // it should be implemented as yet another grammar and apply injection on comment node
+    // just like jsdoc
     block_comment: _ => token(seq('<#', choice(/[^<]*/, /<[^#]*/), '#>')),
 
     /**
