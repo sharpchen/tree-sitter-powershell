@@ -822,6 +822,9 @@ static bool scan_immediate_left_curly_brace_zero_width(
 bool tree_sitter_powershell_external_scanner_scan(
     void* payload, TSLexer* lexer, const bool* valid_symbols)
 {
+  // this can run before everything since it only peeks next char
+  if (scan_immediate_left_curly_brace_zero_width(payload, lexer, valid_symbols)) return true;
+
   // NOTE: intentionally scanned before CONCAT
   // because command argument concatenation
   // can start with a variable, the dot can be consumed as generic token
@@ -854,8 +857,6 @@ bool tree_sitter_powershell_external_scanner_scan(
   // only used in simple_variable rule after $
   // so it's fine to fall through
   if (scan_simple_variable_special(payload, lexer, valid_symbols)) return true;
-
-  if (scan_immediate_left_curly_brace_zero_width(payload, lexer, valid_symbols)) return true;
 
   if (valid_symbols[COMMAND_PARAMETER]) {
     bool consumed = false;
