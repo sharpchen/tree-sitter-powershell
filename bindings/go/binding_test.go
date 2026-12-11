@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	tree_sitter "github.com/tree-sitter/go-tree-sitter"
-	tree_sitter_powershell "https://github.com/sharpchen/tree-sitter-powershell/bindings/go"
+	tree_sitter_powershell "github.com/sharpchen/tree-sitter-powershell/bindings/go"
 )
 
 func TestCanLoadGrammar(t *testing.T) {
