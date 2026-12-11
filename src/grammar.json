@@ -12885,7 +12885,7 @@
         }
       ]
     },
-    "base_type_literal": {
+    "_base_type_literal": {
       "type": "SEQ",
       "members": [
         {
@@ -12916,11 +12916,11 @@
       "members": [
         {
           "type": "SYMBOL",
-          "name": "base_type_literal"
+          "name": "_base_type_literal"
         },
         {
           "type": "SYMBOL",
-          "name": "array_type_literal"
+          "name": "_array_type_literal"
         }
       ]
     },
@@ -12965,7 +12965,7 @@
         }
       ]
     },
-    "array_type_literal": {
+    "_array_type_literal": {
       "type": "PREC",
       "value": 1,
       "content": {
@@ -13112,7 +13112,6 @@
     "statement"
   ],
   "supertypes": [
-    "type_literal",
     "expression",
     "literal",
     "variable"

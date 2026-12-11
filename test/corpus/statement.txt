@@ -553,16 +553,16 @@ catch
     (block)
     (catch_clause
       (catch_type_list
-        (base_type_literal
+        (type_literal
           (identifier)))
       (block)))
   (try_expression
     (block)
     (catch_clause
       (catch_type_list
-        (base_type_literal
+        (type_literal
           (identifier))
-        (base_type_literal
+        (type_literal
           (identifier)))
       (block))
     (finally_cause
@@ -571,11 +571,11 @@ catch
     (block)
     (catch_clause
       (catch_type_list
-        (base_type_literal
+        (type_literal
           (identifier))
-        (base_type_literal
+        (type_literal
           (identifier))
-        (base_type_literal
+        (type_literal
           (identifier)))
       (block))))
 
@@ -636,11 +636,11 @@ trap
   (trap_statement
     (block))
   (trap_statement
-    (base_type_literal
+    (type_literal
       (identifier))
     (block))
   (trap_statement
-    (base_type_literal
+    (type_literal
       (identifier))
     (block)))
 

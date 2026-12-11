@@ -213,7 +213,7 @@ export default grammar({
     [$.base_type_list],
   ],
 
-  supertypes: $ => [$.type_literal, $.expression, $.literal, $.variable],
+  supertypes: $ => [$.expression, $.literal, $.variable],
 
   inline: $ => [
     $._terminator,
@@ -2505,20 +2505,14 @@ export default grammar({
         $.array_type_identifier,
       ),
 
-    // TODO:
-    // rename type_literal to _type_literal
-    // and rename base_type_literal to type_literal
-    // also rename in the queries
-    base_type_literal: $ =>
+    _base_type_literal: $ =>
       seq(
         '[',
         choice($._type_identifier, $.assembly_qualified_type_identifier),
         ']',
       ),
 
-    // NOTE: this is super type
-    // type name with surrounding []
-    type_literal: $ => choice($.base_type_literal, $.array_type_literal),
+    type_literal: $ => choice($._base_type_literal, $._array_type_literal),
 
     array_rank_specifier: _ => seq('[', repeat(','), ']'),
 
@@ -2529,7 +2523,7 @@ export default grammar({
         field('rank', $.array_rank_specifier),
       ),
 
-    array_type_literal: $ => prec(1, seq('[', $.array_type_identifier, ']')),
+    _array_type_literal: $ => prec(1, seq('[', $.array_type_identifier, ']')),
   },
 });
 

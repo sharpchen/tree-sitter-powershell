@@ -24,7 +24,7 @@ $foo ??= 1
     (integer_literal))
   (assignment_expression
     (cast_expression
-      (base_type_literal
+      (type_literal
         (identifier))
       (simple_variable
         (variable_name)))
@@ -325,31 +325,31 @@ unary - cast
 
 (source_file
   (cast_expression
-    (base_type_literal
+    (type_literal
       (identifier))
     (simple_variable
       (variable_name)))
   (cast_expression
-    (base_type_literal
+    (type_literal
       (identifier))
-    (base_type_literal
+    (type_literal
       (identifier)))
   (cast_expression
-    (base_type_literal
+    (type_literal
       (identifier))
     (parenthesized_expression
       (binary_expression
         (integer_literal)
         (integer_literal))))
   (cast_expression
-    (base_type_literal
+    (type_literal
       (identifier))
     (sub_expression
       (binary_expression
         (integer_literal)
         (integer_literal))))
   (cast_expression
-    (base_type_literal
+    (type_literal
       (identifier))
     (array_expression
       (array_literal
@@ -357,7 +357,7 @@ unary - cast
         (integer_literal)
         (integer_literal))))
   (cast_expression
-    (base_type_literal
+    (type_literal
       (identifier))
     (hashtable_literal)))
 
@@ -423,7 +423,7 @@ $local:foo:: $bar. baz:: "${local:foo}":: "???". (123)
 
 (source_file
   (member_access_expression
-    (base_type_literal
+    (type_literal
       (identifier))
     (identifier))
   (member_access_expression
@@ -608,7 +608,7 @@ conditional access - number after unary
       (member_binding_expression
         (identifier))))
   (cast_expression
-    (base_type_literal
+    (type_literal
       (identifier))
     (conditional_access_expression
       (integer_literal)
@@ -701,12 +701,12 @@ $([type])[0]
     (integer_literal))
   (element_access_expression
     (parenthesized_expression
-      (base_type_literal
+      (type_literal
         (identifier)))
     (integer_literal))
   (element_access_expression
     (sub_expression
-      (base_type_literal
+      (type_literal
         (identifier)))
     (integer_literal))
   (element_access_expression
@@ -730,7 +730,7 @@ element access - error
   (command
     (command_name
       (generic_token)))
-  (base_type_literal
+  (type_literal
     (identifier))
   (ERROR))
 
@@ -779,19 +779,19 @@ invocation
 (source_file
   (invocation_expression
     (member_access_expression
-      (base_type_literal
+      (type_literal
         (identifier))
       (identifier))
     (method_argument_list))
   (invocation_expression
     (member_access_expression
-      (base_type_literal
+      (type_literal
         (identifier))
       (expandable_string))
     (method_argument_list))
   (invocation_expression
     (member_access_expression
-      (base_type_literal
+      (type_literal
         (identifier))
       (expandable_string
         (sub_expression
@@ -808,7 +808,7 @@ invocation - error - spacing before brace
 
 (source_file
   (member_access_expression
-    (base_type_literal
+    (type_literal
       (identifier))
     (identifier))
   (ERROR))
@@ -856,7 +856,7 @@ $bar
 (source_file
   (invocation_expression
     (member_access_expression
-      (base_type_literal
+      (type_literal
         (identifier))
       (identifier))
     (method_argument_list
@@ -867,7 +867,7 @@ $bar
       (expandable_string)))
   (invocation_expression
     (member_access_expression
-      (base_type_literal
+      (type_literal
         (identifier))
       (identifier))
     (type_argument_list
@@ -932,13 +932,13 @@ array literal
     (integer_literal)
     (integer_literal))
   (array_literal
-    (base_type_literal
+    (type_literal
       (identifier))
     (integer_literal)
-    (base_type_literal
+    (type_literal
       (identifier)))
   (array_literal
     (prefix_unary_expression
       (integer_literal))
-    (base_type_literal
+    (type_literal
       (identifier))))

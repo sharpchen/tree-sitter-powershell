@@ -25,7 +25,7 @@ param([int]$foo)
         (attribute_argument_list)))
     (parameter_list
       (parameter
-        (base_type_literal
+        (type_literal
           (identifier))
         (simple_variable
           (variable_name))))))

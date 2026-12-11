@@ -38,24 +38,24 @@ filter foo {}
       (param_block
         (parameter_list
           (parameter
-            (base_type_literal
+            (type_literal
               (identifier))
             (simple_variable
               (variable_name)))
           (parameter
-            (base_type_literal
+            (type_literal
               (identifier))
             (simple_variable
               (variable_name))
             (integer_literal))
           (parameter
-            (base_type_literal
+            (type_literal
               (identifier))
             (simple_variable
               (variable_name))
             (integer_literal))
           (parameter
-            (base_type_literal
+            (type_literal
               (identifier))
             (simple_variable
               (variable_name))
@@ -94,7 +94,7 @@ enum foo : byte {
     (enum_member
       (identifier)
       (member_access_expression
-        (base_type_literal
+        (type_literal
           (identifier))
         (identifier))))
   (enum_declaration
@@ -249,13 +249,13 @@ EmptyClass
       (identifier)
       (method_parameter_list
         (method_parameter
-          (base_type_literal
+          (type_literal
             (identifier))
           (simple_variable
             (variable_name))
           (integer_literal))
         (method_parameter
-          (base_type_literal
+          (type_literal
             (identifier))
           (simple_variable
             (variable_name))
@@ -278,7 +278,7 @@ EmptyClass
         (attribute
           (identifier)
           (attribute_argument_list)))
-      (base_type_literal
+      (type_literal
         (identifier))
       (simple_variable
         (variable_name))
@@ -292,7 +292,7 @@ EmptyClass
               (integer_literal))
             (attribute_argument
               (integer_literal)))))
-      (base_type_literal
+      (type_literal
         (identifier))
       (simple_variable
         (variable_name))
@@ -301,13 +301,13 @@ EmptyClass
           (integer_literal)
           (integer_literal))))
     (property_declaration
-      (base_type_literal
+      (type_literal
         (identifier))
       (simple_variable
         (variable_name))
       (expandable_string))
     (property_declaration
-      (array_type_literal
+      (type_literal
         (array_type_identifier
           (identifier)
           (array_rank_specifier)))
@@ -329,13 +329,13 @@ EmptyClass
       (identifier)
       (method_parameter_list
         (method_parameter
-          (base_type_literal
+          (type_literal
             (identifier))
           (simple_variable
             (variable_name))
           (integer_literal))
         (method_parameter
-          (base_type_literal
+          (type_literal
             (identifier))
           (simple_variable
             (variable_name))
@@ -354,18 +354,18 @@ EmptyClass
           (simple_variable
             (variable_name)))))
     (method_declaration
-      (base_type_literal
+      (type_literal
         (identifier))
       (identifier)
       (method_parameter_list
         (method_parameter
-          (base_type_literal
+          (type_literal
             (identifier))
           (simple_variable
             (variable_name))
           (integer_literal))
         (method_parameter
-          (base_type_literal
+          (type_literal
             (identifier))
           (simple_variable
             (variable_name))
@@ -389,17 +389,17 @@ EmptyClass
         (attribute
           (identifier)
           (attribute_argument_list)))
-      (base_type_literal
+      (type_literal
         (identifier))
       (identifier)
       (method_parameter_list
         (method_parameter
-          (base_type_literal
+          (type_literal
             (identifier))
           (simple_variable
             (variable_name)))
         (method_parameter
-          (base_type_literal
+          (type_literal
             (identifier))
           (simple_variable
             (variable_name))))
@@ -415,7 +415,7 @@ EmptyClass
       (method_parameter_list)
       (block))
     (method_declaration
-      (base_type_literal
+      (type_literal
         (identifier))
       (identifier)
       (method_parameter_list)

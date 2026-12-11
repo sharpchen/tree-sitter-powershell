@@ -7,7 +7,7 @@ simple: type
 ---
 
 (source_file
-  (base_type_literal
+  (type_literal
     (identifier)))
 
 ============
@@ -19,7 +19,7 @@ simple: type accelerator
 ---
 
 (source_file
-  (base_type_literal
+  (type_literal
     (identifier)))
 
 ==========================
@@ -31,7 +31,7 @@ simple: dot qualified type
 ---
 
 (source_file
-  (base_type_literal
+  (type_literal
     (qualified_type_identifier
       (dot_qualified_path
         (identifier)
@@ -46,7 +46,7 @@ simple: assembly qualified type - minmal
 ---
 
 (source_file
-  (base_type_literal
+  (type_literal
     (assembly_qualified_type_identifier
       (type_identifier
         (qualified_type_identifier
@@ -64,7 +64,7 @@ simple: assembly qualified type - full
 ---
 
 (source_file
-  (base_type_literal
+  (type_literal
     (assembly_qualified_type_identifier
       (type_identifier
         (qualified_type_identifier
@@ -91,7 +91,7 @@ simple: nested
 ---
 
 (source_file
-  (base_type_literal
+  (type_literal
     (qualified_type_identifier
       (dot_qualified_path
         (dot_qualified_path
@@ -111,7 +111,7 @@ generic: simple
 ---
 
 (source_file
-  (base_type_literal
+  (type_literal
     (qualified_type_identifier
       (dot_qualified_path
         (dot_qualified_path
@@ -133,7 +133,7 @@ generic: with `n
 ---
 
 (source_file
-  (base_type_literal
+  (type_literal
     (qualified_type_identifier
       (dot_qualified_path
         (dot_qualified_path
@@ -156,7 +156,7 @@ generic: nested with `n
 ---
 
 (source_file
-  (base_type_literal
+  (type_literal
     (qualified_type_identifier
       (dot_qualified_path
         (dot_qualified_path
@@ -186,7 +186,7 @@ generic: assembly-qualified type argument
 ---
 
 (source_file
-  (base_type_literal
+  (type_literal
     (qualified_type_identifier
       (dot_qualified_path
         (dot_qualified_path
@@ -230,7 +230,7 @@ array: multi-dim
 ---
 
 (source_file
-  (array_type_literal
+  (type_literal
     (array_type_identifier
       (identifier)
       (array_rank_specifier))))
@@ -244,7 +244,7 @@ array: jagged
 ---
 
 (source_file
-  (array_type_literal
+  (type_literal
     (array_type_identifier
       (array_type_identifier
         (array_type_identifier
@@ -264,7 +264,7 @@ array: generic element type
 ---
 
 (source_file
-  (array_type_literal
+  (type_literal
     (array_type_identifier
       (qualified_type_identifier
         (dot_qualified_path
@@ -286,7 +286,7 @@ array: nested element type
 ---
 
 (source_file
-  (array_type_literal
+  (type_literal
     (array_type_identifier
       (array_type_identifier
         (array_type_identifier

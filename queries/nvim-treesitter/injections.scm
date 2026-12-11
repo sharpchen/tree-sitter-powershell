@@ -143,7 +143,7 @@
 
 (invocation_expression
   function: (member_access_expression
-    expression: (base_type_literal
+    expression: (type_literal
       (identifier) @_type)
     name: (identifier) @_method)
   arguments: (method_argument_list
@@ -155,7 +155,7 @@
 
 (invocation_expression
   function: (member_access_expression
-    expression: (base_type_literal
+    expression: (type_literal
       (identifier) @_type)
     name: (identifier) @_method)
   arguments: (method_argument_list

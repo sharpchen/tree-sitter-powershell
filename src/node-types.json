@@ -188,20 +188,6 @@
     ]
   },
   {
-    "type": "type_literal",
-    "named": true,
-    "subtypes": [
-      {
-        "type": "array_type_literal",
-        "named": true
-      },
-      {
-        "type": "base_type_literal",
-        "named": true
-      }
-    ]
-  },
-  {
     "type": "variable",
     "named": true,
     "subtypes": [
@@ -354,21 +340,6 @@
           }
         ]
       }
-    }
-  },
-  {
-    "type": "array_type_literal",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "array_type_identifier",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -815,33 +786,6 @@
       "types": [
         {
           "type": "array_type_identifier",
-          "named": true
-        },
-        {
-          "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "qualified_type_identifier",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "base_type_literal",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "array_type_identifier",
-          "named": true
-        },
-        {
-          "type": "assembly_qualified_type_identifier",
           "named": true
         },
         {
@@ -6975,6 +6919,33 @@
       "types": [
         {
           "type": "array_type_identifier",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "qualified_type_identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "type_literal",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "array_type_identifier",
+          "named": true
+        },
+        {
+          "type": "assembly_qualified_type_identifier",
           "named": true
         },
         {
