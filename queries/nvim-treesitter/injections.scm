@@ -167,3 +167,12 @@
   (#vim-match? @_method "\\c^(Match|Matches)$")
   (#offset! @injection.content 0 1 0 -1)
   (#set! injection.language "regex"))
+
+; NOTE: content after # is parsed as a command
+; https://github.com/PowerShell/PowerShell/blob/dcf67544451425c98580d79a8381e9a07775c86d/src/System.Management.Automation/engine/parser/tokenizer.cs#L1922-L1969
+; # and Requires must be adjacent
+; must have at least one space after Requires
+((line_comment) @injection.content @_line
+  (#offset! @injection.content 0 1 0 0)
+  (#vim-match? @_line "\\c^#Requires\\s.*")
+  (#set! injection.language "powershell"))
