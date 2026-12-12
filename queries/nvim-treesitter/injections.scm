@@ -174,5 +174,5 @@
 ; must have at least one space after Requires
 ((line_comment) @injection.content @_line
   (#offset! @injection.content 0 1 0 0)
-  (#vim-match? @_line "\\c^#Requires\\s.*")
+  (#vim-match? @_line "\\c^#Requires\\s+[^\\s]+")
   (#set! injection.language "powershell"))
