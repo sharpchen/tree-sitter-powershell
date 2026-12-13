@@ -8928,8 +8928,12 @@
           }
         },
         {
-          "type": "SYMBOL",
-          "name": "variable"
+          "type": "FIELD",
+          "name": "left",
+          "content": {
+            "type": "SYMBOL",
+            "name": "variable"
+          }
         },
         {
           "type": "REPEAT",
@@ -8955,8 +8959,12 @@
           }
         },
         {
-          "type": "SYMBOL",
-          "name": "_pipeline"
+          "type": "FIELD",
+          "name": "right",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_pipeline"
+          }
         },
         {
           "type": "REPEAT",
