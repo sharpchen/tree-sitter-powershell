@@ -1228,6 +1228,7 @@ export default grammar({
             'value',
             choice(
               $._primary_expression,
+              $.cast_expression,
               $.postfix_unary_expression,
               // NOTE: [int],1 is not a cast_expression but array_literal
               // https://github.com/PowerShell/PowerShell/blob/ef64132f0a6e8d0e05ae8dc23753931caa89be7f/src/System.Management.Automation/engine/parser/Parser.cs#L7179-L7193

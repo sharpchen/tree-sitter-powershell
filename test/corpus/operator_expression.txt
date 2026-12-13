@@ -316,6 +316,7 @@ unary - cast
 
 [int] $foo
 [string] [int]
+[string] [int]'123'
 [int] (1+2)
 [int] $(1+2)
 [int] @(1,2,3)
@@ -334,6 +335,13 @@ unary - cast
       (identifier))
     (type_literal
       (identifier)))
+  (cast_expression
+    (type_literal
+      (identifier))
+    (cast_expression
+      (type_literal
+        (identifier))
+      (verbatim_string)))
   (cast_expression
     (type_literal
       (identifier))

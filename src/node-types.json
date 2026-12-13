@@ -1477,6 +1477,10 @@
             "named": true
           },
           {
+            "type": "cast_expression",
+            "named": true
+          },
+          {
             "type": "conditional_access_expression",
             "named": true
           },

@@ -3993,6 +3993,10 @@
                 },
                 {
                   "type": "SYMBOL",
+                  "name": "cast_expression"
+                },
+                {
+                  "type": "SYMBOL",
                   "name": "postfix_unary_expression"
                 },
                 {
