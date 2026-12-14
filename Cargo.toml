@@ -1,7 +1,7 @@
 [package]
-name = "tree-sitter-powershell"
+name = "treesitter-powershell"
 description = "Powershell grammar for tree-sitter"
-version = "0.1.0"
+version = "0.2.0"
 authors = ["sharpchen <rui.chen.sharp@gmail.com>"]
 license = "MIT"
 readme = "README.md"
@@ -22,6 +22,7 @@ include = [
 ]
 
 [lib]
+name = "tree_sitter_powershell"
 path = "bindings/rust/lib.rs"
 
 [dependencies]

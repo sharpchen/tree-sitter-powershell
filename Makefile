@@ -1,6 +1,6 @@
 LANGUAGE_NAME := tree-sitter-powershell
 HOMEPAGE_URL := https://github.com/sharpchen/tree-sitter-powershell
-VERSION := 0.1.0
+VERSION := 0.2.0
 DESCRIPTION := Powershell grammar for tree-sitter
 
 # repository

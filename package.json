@@ -1,6 +1,6 @@
 {
-  "name": "tree-sitter-powershell",
-  "version": "0.1.0",
+  "name": "treesitter-powershell",
+  "version": "0.2.0",
   "description": "Powershell grammar for tree-sitter",
   "type": "module",
   "repository": "https://github.com/sharpchen/tree-sitter-powershell",

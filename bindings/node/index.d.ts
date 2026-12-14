@@ -25,7 +25,7 @@ type NodeInfo =
  *
  * @example
  * import Parser from "tree-sitter";
- * import PowerShell from "tree-sitter-powershell";
+ * import PowerShell from "treesitter-powershell";
  *
  * const parser = new Parser();
  * parser.setLanguage(PowerShell);
