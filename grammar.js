@@ -97,7 +97,7 @@ function make_argument_generic_token($, opts) {
       new RegExp(`${starter}${GENERIC_TOKEN_CHAR_U_SET_RE.source}*`, 'u'),
       VARIABLE_LIKE_GENERIC_TOKEN_RE,
       // standalone $ is only valid where no variable branch competes
-      ...(opts.allow_bare_dollar ? [$._bare_dollar_extern] : []),
+      ...(opts.allow_bare_dollar ? [$._bare_dollar_argument_extern] : []),
     ),
     $.generic_token,
   );
@@ -123,7 +123,7 @@ function make_command_name_generic_token($) {
         ),
       ),
       VARIABLE_LIKE_GENERIC_TOKEN_RE,
-      $._bare_dollar_extern,
+      $._bare_dollar_argument_extern,
       $._command_name_number_start,
       $._gt_lt_command_name_start,
     ),
@@ -194,7 +194,7 @@ export default grammar({
     $._braced_variable_namespace_extern,
     $._braced_variable_scope_extern,
     $._concat,
-    $._bare_dollar_extern,
+    $._bare_dollar_argument_extern,
     $.label,
     $._leading_pipe_continuation,
     $.redirection_descriptor,
@@ -205,6 +205,7 @@ export default grammar({
     $._dot_member_accessor_extern,
     $._element_accessor_left_bracket_extern,
     $._gt_lt_command_name_start,
+    $._bare_dollar_string_content_extern,
   ],
 
   conflicts: $ => [
@@ -687,7 +688,7 @@ export default grammar({
         repeat(
           choice(
             new RegExp(`[^$\u0060${DOUBLE_QUOTES.join('')}]+`),
-            $._bare_dollar_extern,
+            $._bare_dollar_string_content_extern,
             $.variable,
             $.escaped_character,
             alias($._escaped_whitespace, $.escaped_character),
@@ -724,7 +725,7 @@ export default grammar({
                 ),
                 new RegExp(`${NEW_LINE.source}[^${DOUBLE_QUOTES.join('')}]`),
                 new RegExp(`${NEW_LINE.source}[${DOUBLE_QUOTES.join('')}][^@]`),
-                $._bare_dollar_extern,
+                $._bare_dollar_string_content_extern,
                 $.variable,
                 $.escaped_character,
                 alias($._escaped_whitespace, $.escaped_character),

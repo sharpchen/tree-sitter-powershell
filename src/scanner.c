@@ -18,7 +18,7 @@ enum TokenType {
   BRACED_VARIABLE_NAMESPACE,
   BRACED_VARIABLE_SCOPE,
   CONCAT,
-  BARE_DOLLAR,
+  BARE_DOLLAR_ARGUMENT,
   LABEL,
   LEADING_PIPE_CONTINUATION,
   REDIRECTION_DESCRIPTOR,
@@ -28,7 +28,8 @@ enum TokenType {
   IMMEDIATE_LEFT_CURLY_BRACE,
   DOT_MEMBER_ACCESSOR,
   ELEMENT_ACCESSOR_LEFT_BRACKET,
-  COMMAND_NAME_GT_LT_START
+  COMMAND_NAME_GT_LT_START,
+  BARE_DOLLAR_STRING_CONTENT,
 };
 
 /**
@@ -273,7 +274,23 @@ static bool scan_concat(void* payload, TSLexer* lexer, const bool* valid_symbols
   }
 }
 
-static inline bool is_bare_dollar_boundary(int32_t ch)
+static inline bool is_bare_dollar_string_content_boundary(int32_t ch)
+{
+  switch (ch) {
+    case '{':
+    case '(':
+    case '$':
+    case '?':
+    case '^':
+      return false;
+  }
+
+  if (is_variable_name_char(ch)) return false;
+
+  return true;
+}
+
+static inline bool is_bare_dollar_argument_boundary(int32_t ch)
 {
   switch (ch) {
     // comma separated list can terminate a generic_token
@@ -302,10 +319,10 @@ static inline bool is_bare_dollar_boundary(int32_t ch)
   }
 }
 
-static bool scan_bare_dollar(void* payload, TSLexer* lexer, const bool* valid_symbols)
+static bool scan_bare_dollar_argument(void* payload, TSLexer* lexer, const bool* valid_symbols)
 {
   // The dispatcher has already consumed '$'.
-  if (!valid_symbols[BARE_DOLLAR]) return false;
+  if (!valid_symbols[BARE_DOLLAR_ARGUMENT]) return false;
 
   if (is_variable_name_char(lexer->lookahead)) return false;
 
@@ -323,13 +340,28 @@ static bool scan_bare_dollar(void* payload, TSLexer* lexer, const bool* valid_sy
   // Leave $-prefixed generic tokens such as $#, $% and $:... to the regex.
   // Emit only when the next character cannot continue such a token.
   if (!lexer->eof(lexer) && !iswspace(lexer->lookahead)
-      && !is_bare_dollar_boundary(lexer->lookahead))
+      && !is_bare_dollar_argument_boundary(lexer->lookahead))
     return false;
 
-  lexer->result_symbol = BARE_DOLLAR;
+  lexer->result_symbol = BARE_DOLLAR_ARGUMENT;
   lexer->mark_end(lexer);
 
   return true;
+}
+
+static bool scan_bare_dollar_string_content(
+    void* payload, TSLexer* lexer, const bool* valid_symbols)
+{
+  if (!valid_symbols[BARE_DOLLAR_STRING_CONTENT]) return false;
+
+  // $ consumed at use site
+  if (is_bare_dollar_string_content_boundary(lexer->lookahead)) {
+    lexer->result_symbol = BARE_DOLLAR_STRING_CONTENT;
+    lexer->mark_end(lexer);
+    return true;
+  }
+
+  return false;
 }
 
 static bool scan_leading_pipe_continuation(void* payload, TSLexer* lexer, const bool* valid_symbols)
@@ -912,7 +944,8 @@ bool tree_sitter_powershell_external_scanner_scan(
   if (valid_symbols[LABEL] && scan_label(payload, lexer, valid_symbols)) return true;
 
   // the two both consume $, should be in same branch
-  if ((valid_symbols[BARE_DOLLAR] || valid_symbols[DOLLAR_LBRACE_ADJACENT])
+  if ((valid_symbols[BARE_DOLLAR_ARGUMENT] || valid_symbols[BARE_DOLLAR_STRING_CONTENT]
+          || valid_symbols[DOLLAR_LBRACE_ADJACENT])
       && lexer->lookahead == '$') {
     // Consume '$' once and share it with the specialized scanners.
     advance(lexer);
@@ -921,7 +954,11 @@ bool tree_sitter_powershell_external_scanner_scan(
       // fail fast as it can consume further
       return scan_dollar_left_brace_adjacent(payload, lexer, valid_symbols);
 
-    if (valid_symbols[BARE_DOLLAR]) return scan_bare_dollar(payload, lexer, valid_symbols);
+    if (valid_symbols[BARE_DOLLAR_ARGUMENT])
+      return scan_bare_dollar_argument(payload, lexer, valid_symbols);
+
+    if (valid_symbols[BARE_DOLLAR_STRING_CONTENT])
+      return scan_bare_dollar_string_content(payload, lexer, valid_symbols);
 
     return false;
   }

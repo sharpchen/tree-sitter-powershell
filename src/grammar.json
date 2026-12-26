@@ -1810,7 +1810,7 @@
               },
               {
                 "type": "SYMBOL",
-                "name": "_bare_dollar_extern"
+                "name": "_bare_dollar_string_content_extern"
               },
               {
                 "type": "SYMBOL",
@@ -1907,7 +1907,7 @@
                       },
                       {
                         "type": "SYMBOL",
-                        "name": "_bare_dollar_extern"
+                        "name": "_bare_dollar_string_content_extern"
                       },
                       {
                         "type": "SYMBOL",
@@ -10194,7 +10194,7 @@
                       },
                       {
                         "type": "SYMBOL",
-                        "name": "_bare_dollar_extern"
+                        "name": "_bare_dollar_argument_extern"
                       }
                     ]
                   },
@@ -11330,7 +11330,7 @@
                           },
                           {
                             "type": "SYMBOL",
-                            "name": "_bare_dollar_extern"
+                            "name": "_bare_dollar_argument_extern"
                           }
                         ]
                       },
@@ -11384,7 +11384,7 @@
                               },
                               {
                                 "type": "SYMBOL",
-                                "name": "_bare_dollar_extern"
+                                "name": "_bare_dollar_argument_extern"
                               }
                             ]
                           },
@@ -11436,7 +11436,7 @@
                   },
                   {
                     "type": "SYMBOL",
-                    "name": "_bare_dollar_extern"
+                    "name": "_bare_dollar_argument_extern"
                   },
                   {
                     "type": "SYMBOL",
@@ -11486,7 +11486,7 @@
                         },
                         {
                           "type": "SYMBOL",
-                          "name": "_bare_dollar_extern"
+                          "name": "_bare_dollar_argument_extern"
                         }
                       ]
                     },
@@ -11582,7 +11582,7 @@
                   },
                   {
                     "type": "SYMBOL",
-                    "name": "_bare_dollar_extern"
+                    "name": "_bare_dollar_argument_extern"
                   }
                 ]
               },
@@ -11628,7 +11628,7 @@
                         },
                         {
                           "type": "SYMBOL",
-                          "name": "_bare_dollar_extern"
+                          "name": "_bare_dollar_argument_extern"
                         }
                       ]
                     },
@@ -11769,7 +11769,7 @@
               },
               {
                 "type": "SYMBOL",
-                "name": "_bare_dollar_extern"
+                "name": "_bare_dollar_argument_extern"
               }
             ]
           },
@@ -12440,7 +12440,7 @@
               },
               {
                 "type": "SYMBOL",
-                "name": "_bare_dollar_extern"
+                "name": "_bare_dollar_argument_extern"
               },
               {
                 "type": "SYMBOL",
@@ -13163,7 +13163,7 @@
     },
     {
       "type": "SYMBOL",
-      "name": "_bare_dollar_extern"
+      "name": "_bare_dollar_argument_extern"
     },
     {
       "type": "SYMBOL",
@@ -13204,6 +13204,10 @@
     {
       "type": "SYMBOL",
       "name": "_gt_lt_command_name_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_bare_dollar_string_content_extern"
     }
   ],
   "inline": [

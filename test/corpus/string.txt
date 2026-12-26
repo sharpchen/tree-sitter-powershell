@@ -3,10 +3,12 @@ expandable
 ===
 
 "foo"
+"\\localhost\c$\engines\"
 
 ---
 
 (source_file
+  (expandable_string)
   (expandable_string))
 
 ===
