@@ -126,3 +126,57 @@ echo foo,` bar
     (array_literal
       (generic_token)
       (generic_token))))
+
+==============================
+extra: block comment
+==============================
+
+<# comment with "quotes" and < less-than #>
+<# a < b > c #>
+
+------------------------------
+
+(source_file
+  (block_comment)
+  (block_comment))
+
+==============================
+extra: block comment in string
+==============================
+
+$foo.bar(0, "<#")
+$foo.bar(0, "#>")
+<# real comment #>
+"<#"
+'<#'
+@"
+<#
+"@
+@'
+<#
+'@
+
+------------------------------
+
+(source_file
+  (invocation_expression
+    (member_access_expression
+      (simple_variable
+        (variable_name))
+      (identifier))
+    (method_argument_list
+      (integer_literal)
+      (expandable_string)))
+  (invocation_expression
+    (member_access_expression
+      (simple_variable
+        (variable_name))
+      (identifier))
+    (method_argument_list
+      (integer_literal)
+      (expandable_string)))
+  (block_comment)
+  (expandable_string)
+  (verbatim_string)
+  (expandable_here_string)
+  (verbatim_here_string))

@@ -11425,7 +11425,7 @@
                     "type": "TOKEN",
                     "content": {
                       "type": "PATTERN",
-                      "value": "[^0-9.#@!+\\-–—―\\[{}();,|&$`\"“”„'‘’‚‛\\p{Zs}\\p{Zl}\\p{Zp}\\u0009\\u000B\\u000C\\r\\n][^{}();,|&$`\"“”„'‘’‚‛\\p{Zs}\\p{Zl}\\p{Zp}\\u0009\\u000B\\u000C\\r\\n]*",
+                      "value": "[^0-9.#@!+<>\\-–—―\\[{}();,|&$`\"“”„'‘’‚‛\\p{Zs}\\p{Zl}\\p{Zp}\\u0009\\u000B\\u000C\\r\\n][^{}();,|&$`\"“”„'‘’‚‛\\p{Zs}\\p{Zl}\\p{Zp}\\u0009\\u000B\\u000C\\r\\n]*",
                       "flags": "u"
                     }
                   },
@@ -11441,6 +11441,10 @@
                   {
                     "type": "SYMBOL",
                     "name": "_command_name_number_start"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_gt_lt_command_name_start"
                   }
                 ]
               },
@@ -12425,7 +12429,7 @@
                 "type": "TOKEN",
                 "content": {
                   "type": "PATTERN",
-                  "value": "[^0-9.#@!+\\-–—―\\[{}();,|&$`\"“”„'‘’‚‛\\p{Zs}\\p{Zl}\\p{Zp}\\u0009\\u000B\\u000C\\r\\n][^{}();,|&$`\"“”„'‘’‚‛\\p{Zs}\\p{Zl}\\p{Zp}\\u0009\\u000B\\u000C\\r\\n]*",
+                  "value": "[^0-9.#@!+<>\\-–—―\\[{}();,|&$`\"“”„'‘’‚‛\\p{Zs}\\p{Zl}\\p{Zp}\\u0009\\u000B\\u000C\\r\\n][^{}();,|&$`\"“”„'‘’‚‛\\p{Zs}\\p{Zl}\\p{Zp}\\u0009\\u000B\\u000C\\r\\n]*",
                   "flags": "u"
                 }
               },
@@ -12441,6 +12445,10 @@
               {
                 "type": "SYMBOL",
                 "name": "_command_name_number_start"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_gt_lt_command_name_start"
               }
             ]
           },
@@ -12576,30 +12584,12 @@
     "block_comment": {
       "type": "TOKEN",
       "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "STRING",
-            "value": "<#"
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "PATTERN",
-                "value": "[^<]*"
-              },
-              {
-                "type": "PATTERN",
-                "value": "<[^#]*"
-              }
-            ]
-          },
-          {
-            "type": "STRING",
-            "value": "#>"
-          }
-        ]
+        "type": "PREC",
+        "value": -10,
+        "content": {
+          "type": "PATTERN",
+          "value": "<#[^#]*#+(?:[^>#][^#]*#+)*>"
+        }
       }
     },
     "assembly_attribute": {
@@ -13210,6 +13200,10 @@
     {
       "type": "SYMBOL",
       "name": "_element_accessor_left_bracket_extern"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_gt_lt_command_name_start"
     }
   ],
   "inline": [

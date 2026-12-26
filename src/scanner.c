@@ -28,6 +28,7 @@ enum TokenType {
   IMMEDIATE_LEFT_CURLY_BRACE,
   DOT_MEMBER_ACCESSOR,
   ELEMENT_ACCESSOR_LEFT_BRACKET,
+  COMMAND_NAME_GT_LT_START
 };
 
 /**
@@ -725,6 +726,36 @@ SCAN_NUMBER:
   return true;
 }
 
+static bool scan_command_name_gt_lt_start(
+    void* payload, TSLexer* lexer, const bool* valid_symbols, bool* consumed)
+{
+  if (!valid_symbols[COMMAND_NAME_GT_LT_START]) return false;
+  while (!lexer->eof(lexer) && ps_is_whitespace(lexer->lookahead)) skip(lexer);
+  if (lexer->lookahead != '<' && lexer->lookahead != '>') return false;
+
+  if (lexer->lookahead == '<') {
+    advance(lexer);
+    *consumed = true;
+    // it's block comment
+    if (lexer->lookahead == '#') return false;
+  } else if (lexer->lookahead == '>') {
+    advance(lexer);
+    *consumed = true;
+  }
+
+  if (is_generic_token_char(lexer->lookahead) || lexer->lookahead == '$' || lexer->lookahead == '('
+      || lexer->lookahead == '-' || lexer->lookahead == '{' || ps_is_whitespace(lexer->lookahead)
+      || ps_is_double_quote(lexer->lookahead) || ps_is_single_quote(lexer->lookahead)
+      || lexer->eof(lexer) || lexer->lookahead == '\r' || lexer->lookahead == '\n'
+      || lexer->lookahead == '#') {
+    lexer->result_symbol = COMMAND_NAME_GT_LT_START;
+    lexer->mark_end(lexer);
+    return true;
+  }
+
+  return false;
+}
+
 static bool scan_method_parameter_equal(void* payload, TSLexer* lexer, const bool* valid_symbols)
 {
   if (!valid_symbols[METHOD_PARAMETER_EQUAL]) return false;
@@ -870,6 +901,11 @@ bool tree_sitter_powershell_external_scanner_scan(
     bool consumed = false;
     if (scan_command_name_number_or_unary_start(payload, lexer, valid_symbols, &consumed))
       return true;
+    if (consumed) return false;
+  }
+  if (valid_symbols[COMMAND_NAME_GT_LT_START]) {
+    bool consumed = false;
+    if (scan_command_name_gt_lt_start(payload, lexer, valid_symbols, &consumed)) return true;
     if (consumed) return false;
   }
 

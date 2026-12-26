@@ -64,8 +64,9 @@ const COMMAND_ARGUMENT_GENERIC_TOKEN_STARTER_CHAR_U_SET = new RegExp(
 // $-prefixed word is a command name (e.g. $foo is a variable).
 // excluded +, dash and ! as they're handled by scanner
 // excluded dot(.) as it's handled by the same scanner for digit start
+// excluded < and > as they might be command name depending on next char
 const COMMAND_TOKEN_NON_DIGIT_STARTER_CHAR_U_SET_RE = new RegExp(
-  `[^0-9.#@!+${DASHES.map(d => (d === '-' ? '\\-' : d)).join('')}\\[${GENERIC_TOKEN_CHAR_EXCLUDED_U}]`,
+  `[^0-9.#@!+<>${DASHES.map(d => (d === '-' ? '\\-' : d)).join('')}\\[${GENERIC_TOKEN_CHAR_EXCLUDED_U}]`,
   'u',
 );
 
@@ -124,6 +125,7 @@ function make_command_name_generic_token($) {
       VARIABLE_LIKE_GENERIC_TOKEN_RE,
       $._bare_dollar_extern,
       $._command_name_number_start,
+      $._gt_lt_command_name_start,
     ),
     $.generic_token,
   );
@@ -202,6 +204,7 @@ export default grammar({
     $._immediate_left_curly_brace_zw_extern,
     $._dot_member_accessor_extern,
     $._element_accessor_left_bracket_extern,
+    $._gt_lt_command_name_start,
   ],
 
   conflicts: $ => [
@@ -2473,7 +2476,7 @@ export default grammar({
     // so we can't really make them a dedicated structural rule here
     // it should be implemented as yet another grammar and apply injection on comment node
     // just like jsdoc
-    block_comment: _ => token(seq('<#', choice(/[^<]*/, /<[^#]*/), '#>')),
+    block_comment: _ => token(prec(-10, /<#[^#]*#+(?:[^>#][^#]*#+)*>/)),
 
     /**
      * Types
