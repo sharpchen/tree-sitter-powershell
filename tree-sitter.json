@@ -7,7 +7,7 @@
       "title": "PowerShell",
       "scope": "source.powershell",
       "file-types": [
-        "powershell"
+        "ps1"
       ],
       "injection-regex": "^powershell$",
       "class-name": "TreeSitterPowershell"
