@@ -251,6 +251,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "attributed_expression"
+        },
+        {
+          "type": "SYMBOL",
           "name": "conditional_expression"
         },
         {
@@ -1497,6 +1501,48 @@
         }
       ]
     },
+    "attributed_expression": {
+      "type": "PREC_LEFT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "attribute"
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "PATTERN",
+              "value": "(\\r?\\n|\\r)"
+            }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "variable"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_cast_variable_expr"
+                },
+                "named": true,
+                "value": "cast_expression"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "attributed_expression"
+              }
+            ]
+          }
+        ]
+      }
+    },
     "braced_variable": {
       "type": "CHOICE",
       "members": [
@@ -2033,6 +2079,10 @@
         {
           "type": "SYMBOL",
           "name": "cast_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "attributed_expression"
         }
       ]
     },
@@ -3967,6 +4017,49 @@
         ]
       }
     },
+    "_cast_variable_expr": {
+      "type": "PREC_LEFT",
+      "value": 17,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "type",
+            "content": {
+              "type": "SYMBOL",
+              "name": "type_literal"
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "value",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "variable"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_cast_variable_expr"
+                  },
+                  "named": true,
+                  "value": "cast_expression"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "attributed_expression"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
     "cast_expression": {
       "type": "PREC_LEFT",
       "value": 17,
@@ -4016,6 +4109,10 @@
                   },
                   "named": true,
                   "value": "conditional_access_expression"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "attributed_expression"
                 }
               ]
             }
@@ -13038,6 +13135,10 @@
     ],
     [
       "base_type_list"
+    ],
+    [
+      "attribute_list",
+      "attributed_expression"
     ]
   ],
   "precedences": [],

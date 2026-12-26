@@ -211,6 +211,7 @@ export default grammar({
     [$.try_expression],
     [$.background_expression, $.expression],
     [$.base_type_list],
+    [$.attribute_list, $.attributed_expression],
   ],
 
   supertypes: $ => [$.expression, $.literal, $.variable],
@@ -298,6 +299,7 @@ export default grammar({
         $.assignment_expression,
 
         $.cast_expression,
+        $.attributed_expression,
 
         $.conditional_expression,
 
@@ -569,6 +571,20 @@ export default grammar({
         '}',
       ),
 
+    attributed_expression: $ => {
+      return prec.left(
+        seq(
+          $.attribute,
+          repeat(NEW_LINE),
+          choice(
+            $.variable,
+            alias($._cast_variable_expr, $.cast_expression),
+            $.attributed_expression,
+          ),
+        ),
+      );
+    },
+
     braced_variable: $ =>
       choice(
         $._left_brace_adjacent_variable_expr,
@@ -788,6 +804,7 @@ export default grammar({
         $.member_access_expression,
         $.element_access_expression,
         $.cast_expression,
+        $.attributed_expression,
       ),
 
     // $a, $b = ...
@@ -1219,6 +1236,23 @@ export default grammar({
         ),
       ),
 
+    _cast_variable_expr: $ => {
+      return prec.left(
+        PREC.CAST,
+        seq(
+          field('type', $.type_literal),
+          field(
+            'value',
+            choice(
+              $.variable,
+              alias($._cast_variable_expr, $.cast_expression),
+              $.attributed_expression,
+            ),
+          ),
+        ),
+      );
+    },
+
     cast_expression: $ =>
       prec.left(
         PREC.CAST,
@@ -1237,6 +1271,7 @@ export default grammar({
                 $._number_conditional_access,
                 $.conditional_access_expression,
               ),
+              $.attributed_expression,
             ),
           ),
         ),
