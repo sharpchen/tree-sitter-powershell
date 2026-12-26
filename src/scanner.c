@@ -82,7 +82,7 @@ static inline bool is_loop_kw_char(int32_t ch)
 
 static bool scan_label(void* payload, TSLexer* lexer, const bool* valid_symbols)
 {
-  while (iswspace(lexer->lookahead)) skip(lexer);
+  while (!lexer->eof(lexer) && iswspace(lexer->lookahead)) skip(lexer);
   if (lexer->lookahead != ':') return false;
   advance(lexer);  // consume :
   // label and colon must be adjacent, that's why this scanner is required
@@ -108,7 +108,7 @@ static bool scan_label(void* payload, TSLexer* lexer, const bool* valid_symbols)
   // consume label name
   advance(lexer);  // consume label starter char
   // https://github.com/PowerShell/PowerShell/blob/dcf67544451425c98580d79a8381e9a07775c86d/src/System.Management.Automation/engine/parser/tokenizer.cs#L4593-L4593
-  while (is_identifier_char(lexer->lookahead)) advance(lexer);
+  while (!lexer->eof(lexer) && is_identifier_char(lexer->lookahead)) advance(lexer);
   lexer->mark_end(lexer);
 
   // NOTE: there can be comments between label and keyword(e.g. :outer <##> while ...)
@@ -116,10 +116,10 @@ static bool scan_label(void* payload, TSLexer* lexer, const bool* valid_symbols)
   // but I don't want to handle it for now as it's rare
   // NOTE: don't use "skip" after mark_end
   // NOTE: can cross multiple new lines, hence iswspace used here
-  while (iswspace(lexer->lookahead)) advance(lexer);
+  while (!lexer->eof(lexer) && iswspace(lexer->lookahead)) advance(lexer);
 
   // now try peek the keyword
-  while (is_loop_kw_char(lexer->lookahead)) {
+  while (!lexer->eof(lexer) && is_loop_kw_char(lexer->lookahead)) {
     for (unsigned i = 0; i < count; i++) {
       if (keyword_matches[i]
           && (keywords[i][pos] == '\0' || towlower(lexer->lookahead) != keywords[i][pos])) {
@@ -170,7 +170,7 @@ static bool scan_variable_qualifier(
   // NOTE: variable namespace/scope share same pattern of variable name
   // for each char consumed, we check if it's identical(insensitive) to current char of any scope
   // if not, exclude the scope
-  while (is_variable_name_char(lexer->lookahead)) {
+  while (!lexer->eof(lexer) && is_variable_name_char(lexer->lookahead)) {
     for (unsigned i = 0; i < scope_count; i++) {
       if (scope_matches[i]
           && (scopes[i][pos] == '\0' || towlower(lexer->lookahead) != scopes[i][pos])) {
@@ -336,7 +336,7 @@ static bool scan_leading_pipe_continuation(void* payload, TSLexer* lexer, const 
   if (!valid_symbols[LEADING_PIPE_CONTINUATION]) return false;
   // ... ^ ... \n
   // ... | command
-  while (ps_is_whitespace(lexer->lookahead)) skip(lexer);
+  while (!lexer->eof(lexer) && ps_is_whitespace(lexer->lookahead)) skip(lexer);
 
   if (lexer->lookahead == '\r') {
     skip(lexer);
@@ -348,7 +348,7 @@ static bool scan_leading_pipe_continuation(void* payload, TSLexer* lexer, const 
     return false;
   }
 
-  while (ps_is_whitespace(lexer->lookahead)) skip(lexer);
+  while (!lexer->eof(lexer) && ps_is_whitespace(lexer->lookahead)) skip(lexer);
 
   if (lexer->lookahead != '|') return false;
 
@@ -363,7 +363,7 @@ static bool scan_redirection_descriptor(void* payload, TSLexer* lexer, const boo
 {
   if (!valid_symbols[REDIRECTION_DESCRIPTOR]) return false;
 
-  while (ps_is_whitespace(lexer->lookahead)) skip(lexer);
+  while (!lexer->eof(lexer) && ps_is_whitespace(lexer->lookahead)) skip(lexer);
 
   switch (lexer->lookahead) {
     case '*':
@@ -393,7 +393,7 @@ static bool scan_command_name_number_or_unary_start(
 {
   *consumed = false;
   if (!valid_symbols[COMMAND_NAME_NUMBER_OR_UNARY_START]) return false;
-  while (ps_is_whitespace(lexer->lookahead)) skip(lexer);
+  while (!lexer->eof(lexer) && ps_is_whitespace(lexer->lookahead)) skip(lexer);
 
   // +, dash and ! are special unary operator that can potentially start a bare command name
   // the command unary never start a command name so not included here.
@@ -464,7 +464,7 @@ static bool scan_command_name_number_or_unary_start(
         size_t len = 0;
 
         // consume chars after -
-        while (is_generic_token_char(lexer->lookahead)) {
+        while (!lexer->eof(lexer) && is_generic_token_char(lexer->lookahead)) {
           if (len < 6) {
             buf[len++] = (char)lexer->lookahead;
             // for each consume we check if any operator name
@@ -538,13 +538,13 @@ SCAN_NUMBER:
         case 'B':
           advance(lexer);
           consumed_digits = 0;
-          while (lexer->lookahead == '0' || lexer->lookahead == '1') {
+          while (!lexer->eof(lexer) && (lexer->lookahead == '0' || lexer->lookahead == '1')) {
             advance(lexer);
             consumed_digits++;
           }
           // a bare 0b is not valid number but a generic token
           if (consumed_digits == 0) {
-            while (is_generic_token_char(lexer->lookahead)) advance(lexer);
+            while (!lexer->eof(lexer) && is_generic_token_char(lexer->lookahead)) advance(lexer);
             lexer->result_symbol = COMMAND_NAME_NUMBER_OR_UNARY_START;
             lexer->mark_end(lexer);
             return true;
@@ -556,13 +556,13 @@ SCAN_NUMBER:
         case 'X':
           advance(lexer);
           consumed_digits = 0;
-          while (iswxdigit(lexer->lookahead)) {
+          while (!lexer->eof(lexer) && iswxdigit(lexer->lookahead)) {
             advance(lexer);
             consumed_digits++;
           }
           // a bare 0x is not valid number but a generic token
           if (consumed_digits == 0) {
-            while (is_generic_token_char(lexer->lookahead)) advance(lexer);
+            while (!lexer->eof(lexer) && is_generic_token_char(lexer->lookahead)) advance(lexer);
             lexer->result_symbol = COMMAND_NAME_NUMBER_OR_UNARY_START;
             lexer->mark_end(lexer);
             return true;
@@ -575,7 +575,8 @@ SCAN_NUMBER:
           // there can have only one dot in the float number
           // the second dot is a member accessor, e.g. 1.1.length
           decimal_dot_met = false;
-          while (iswdigit(lexer->lookahead) || (!decimal_dot_met && lexer->lookahead == '.')) {
+          while (!lexer->eof(lexer)
+                 && (iswdigit(lexer->lookahead) || (!decimal_dot_met && lexer->lookahead == '.'))) {
             if (lexer->lookahead == '.') decimal_dot_met = true;
             advance(lexer);
           }
@@ -587,7 +588,7 @@ SCAN_NUMBER:
     case '.':
       advance(lexer);
       consumed_digits = 0;
-      while (iswdigit(lexer->lookahead)) {
+      while (!lexer->eof(lexer) && iswdigit(lexer->lookahead)) {
         advance(lexer);
         consumed_digits++;
       }
@@ -604,7 +605,8 @@ SCAN_NUMBER:
     default:
       decimal_dot_met = false;
       uint32_t digits_after_dot = 0;
-      while (iswdigit(lexer->lookahead) || (!decimal_dot_met && lexer->lookahead == '.')) {
+      while (!lexer->eof(lexer)
+             && (iswdigit(lexer->lookahead) || (!decimal_dot_met && lexer->lookahead == '.'))) {
         if (decimal_dot_met) digits_after_dot++;
         if (lexer->lookahead == '.') decimal_dot_met = true;
         advance(lexer);
@@ -625,13 +627,13 @@ SCAN_NUMBER:
       if (ps_is_dash(lexer->lookahead) || lexer->lookahead == '+') advance(lexer);
 
       consumed_digits = 0;
-      while (iswdigit(lexer->lookahead)) {
+      while (!lexer->eof(lexer) && iswdigit(lexer->lookahead)) {
         advance(lexer);
         consumed_digits++;
       }
 
       if (consumed_digits == 0) {
-        while (is_generic_token_char(lexer->lookahead)) advance(lexer);
+        while (!lexer->eof(lexer) && is_generic_token_char(lexer->lookahead)) advance(lexer);
         lexer->result_symbol = COMMAND_NAME_NUMBER_OR_UNARY_START;
         lexer->mark_end(lexer);
         return true;
@@ -695,7 +697,7 @@ SCAN_NUMBER:
         advance(lexer);
         multiplier_met = true;
       } else {
-        while (is_generic_token_char(lexer->lookahead)) advance(lexer);
+        while (!lexer->eof(lexer) && is_generic_token_char(lexer->lookahead)) advance(lexer);
         lexer->result_symbol = COMMAND_NAME_NUMBER_OR_UNARY_START;
         lexer->mark_end(lexer);
         return true;
@@ -717,7 +719,7 @@ SCAN_NUMBER:
       || ps_force_start_new_token(lexer->lookahead))
     return false;
 
-  while (is_generic_token_char(lexer->lookahead)) advance(lexer);
+  while (!lexer->eof(lexer) && is_generic_token_char(lexer->lookahead)) advance(lexer);
   lexer->result_symbol = COMMAND_NAME_NUMBER_OR_UNARY_START;
   lexer->mark_end(lexer);
   return true;
@@ -727,7 +729,7 @@ static bool scan_method_parameter_equal(void* payload, TSLexer* lexer, const boo
 {
   if (!valid_symbols[METHOD_PARAMETER_EQUAL]) return false;
 
-  while (ps_is_whitespace(lexer->lookahead)) skip(lexer);
+  while (!lexer->eof(lexer) && ps_is_whitespace(lexer->lookahead)) skip(lexer);
 
 SKIP:
   // NOTE: might have comment in between, same problem as scan_label
@@ -738,7 +740,7 @@ SKIP:
     skip(lexer);
   }
 
-  while (ps_is_whitespace(lexer->lookahead)) skip(lexer);
+  while (!lexer->eof(lexer) && ps_is_whitespace(lexer->lookahead)) skip(lexer);
 
   // if we skipped a new line and then skip spaces again
   // it still reach a new line, that means it's a blank line
@@ -784,7 +786,7 @@ static bool scan_command_parameter(
   *consumed = false;
   if (!valid_symbols[COMMAND_PARAMETER]) return false;
 
-  while (ps_is_whitespace(lexer->lookahead)) skip(lexer);
+  while (!lexer->eof(lexer) && ps_is_whitespace(lexer->lookahead)) skip(lexer);
 
   if (!ps_is_dash(lexer->lookahead)) return false;
   advance(lexer);
@@ -794,7 +796,7 @@ static bool scan_command_parameter(
   if (!is_variable_name_char(lexer->lookahead)) return false;
   advance(lexer);
 
-  while (is_command_parameter_char(lexer->lookahead)) advance(lexer);
+  while (!lexer->eof(lexer) && is_command_parameter_char(lexer->lookahead)) advance(lexer);
 
   // if next char is whitespace or : (-verbose:$false)
   // the parameter name should reduce
