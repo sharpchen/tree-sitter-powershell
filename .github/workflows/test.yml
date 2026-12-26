@@ -1,0 +1,33 @@
+name: Test
+on:
+  workflow_call:
+jobs:
+  test:
+    runs-on: ${{matrix.os}}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Set up tree-sitter
+        uses: tree-sitter/setup-action/cli@v2
+        with:
+          tree-sitter-ref: v0.26.11
+      - name: Set up examples
+        run: |-
+          git clone --single-branch --depth=1 --filter=blob:none https://github.com/microsoft/CSS-Exchange.git examples/CSS-Exchange
+          git clone --single-branch --depth=1 --filter=blob:none https://github.com/PowerShell/PowerShell.git examples/PowerShell
+          git clone --single-branch --depth=1 --filter=blob:none https://github.com/ChrisTitusTech/winutil.git examples/winutil
+      - name: Run tests
+        uses: tree-sitter/parser-test-action@v3
+      - name: Parse examples
+        uses: tree-sitter/parse-action@v5
+        id: test
+        with:
+          files: |
+            examples/**/*.ps1
+            examples/**/*.psd1
+            examples/**/*.psm1
+            !examples/PowerShell/test/powershell/Language/Scripting/TestsOnWinFullOnly.ps1

@@ -1,0 +1,28 @@
+name: CI
+on:
+  push:
+    branches: [main]
+    paths:
+      - grammar.js
+      - queries/**
+      - tree-sitter.json
+      - src/**
+      - test/**
+      - bindings/**
+      - binding.gyp
+      - .github/workflows/ci.yml
+  pull_request:
+    paths:
+      - grammar.js
+      - queries/**
+      - tree-sitter.json
+      - src/**
+      - test/**
+      - bindings/**
+      - binding.gyp
+      - .github/workflows/ci.yml
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+  fuzz:
+    uses: ./.github/workflows/fuzz.yml

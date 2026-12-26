@@ -1,0 +1,15 @@
+name: Fuzz Parser
+on:
+  workflow_call:
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Set up tree-sitter
+        uses: tree-sitter/setup-action/cli@v2
+      - name: Generate parser
+        run: tree-sitter generate
+      - name: Run fuzzer
+        uses: tree-sitter/fuzz-action@v4
