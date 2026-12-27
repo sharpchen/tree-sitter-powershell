@@ -843,6 +843,26 @@ static inline bool is_command_parameter_char(int32_t ch)
   }
 }
 
+static inline bool skip_backtick_line_continuation(TSLexer* lexer)
+{
+  bool skipped = false;
+  if (lexer->lookahead == '\u0060') {
+    skip(lexer);
+    if (lexer->lookahead == '\r') {
+      skip(lexer);
+      if (lexer->lookahead == '\n') {
+        skip(lexer);
+      }
+      skipped = true;
+    } else if (lexer->lookahead == '\n') {
+      skip(lexer);
+      skipped = true;
+    }
+  }
+
+  return skipped;
+}
+
 static bool scan_command_parameter(
     void* payload, TSLexer* lexer, const bool* valid_symbols, bool* consumed)
 {
@@ -850,6 +870,11 @@ static bool scan_command_parameter(
   if (!valid_symbols[COMMAND_PARAMETER]) return false;
 
   while (!lexer->eof(lexer) && ps_is_whitespace(lexer->lookahead)) skip(lexer);
+  // NOTE: need to skip backtick continuation
+  // otherwise a continued command parameter is parsed as argument field
+  if (skip_backtick_line_continuation(lexer)) {
+    while (!lexer->eof(lexer) && ps_is_whitespace(lexer->lookahead)) skip(lexer);
+  }
 
   if (!ps_is_dash(lexer->lookahead)) return false;
   advance(lexer);

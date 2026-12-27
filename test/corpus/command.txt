@@ -398,6 +398,14 @@ write-host -verbose
 write-host -verbose $false
 write-host -verbose: $false
 
+Invoke-WebRequest -Uri $Url `
+  -Method Head `
+  -TimeoutSec $TimeoutSec `
+  -MaximumRetryCount $MaximumRetryCount `
+  -RetryIntervalSec $RetryIntervalSec `
+  -UserAgent "Mozilla/5.0 (compatible; GitHubActions/1.0; +https://github.com/PowerShell/PowerShell)" `
+  -SkipHttpErrorCheck
+
 ------------------------------
 
 (source_file
@@ -416,7 +424,27 @@ write-host -verbose: $false
       (generic_token))
     parameter: (command_parameter
       value: (simple_variable
-        name: (variable_name)))))
+        name: (variable_name))))
+  (command
+    name: (command_name
+      (generic_token))
+    parameter: (command_parameter)
+    argument: (simple_variable
+      name: (variable_name))
+    parameter: (command_parameter)
+    argument: (generic_token)
+    parameter: (command_parameter)
+    argument: (simple_variable
+      name: (variable_name))
+    parameter: (command_parameter)
+    argument: (simple_variable
+      name: (variable_name))
+    parameter: (command_parameter)
+    argument: (simple_variable
+      name: (variable_name))
+    parameter: (command_parameter)
+    argument: (expandable_string)
+    parameter: (command_parameter)))
 
 ==============================
 command: dollar-prefixed arguments
