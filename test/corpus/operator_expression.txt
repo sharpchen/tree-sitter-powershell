@@ -683,10 +683,8 @@ $local:foo? [$idx]
     (ERROR
       (simple_variable
         (variable_name))
-      (ERROR)
-      (simple_variable
-        (variable_scope)
-        (variable_name)))
+      (UNEXPECTED 'l')
+      (UNEXPECTED 'o'))
     (simple_variable
       (variable_name))
     (ERROR)))
@@ -855,16 +853,15 @@ $foo[0]()
 ------------------------------
 
 (source_file
-  (element_access_expression
-    (simple_variable
-      (variable_name))
-    (integer_literal))
-  (ERROR)
-  (parenthesized_expression
-    (member_access_expression
+  (ERROR
+    (element_access_expression
       (simple_variable
         (variable_name))
-      (identifier)))
+      (integer_literal)))
+  (member_access_expression
+    (simple_variable
+      (variable_name))
+    (identifier))
   (ERROR))
 
 ==============================

@@ -1899,7 +1899,15 @@
                       },
                       {
                         "type": "PATTERN",
-                        "value": "(\\r?\\n|\\r)[^\"“”„]"
+                        "value": "(\\r?\\n|\\r)[^\"“”„\\r\\n]"
+                      },
+                      {
+                        "type": "PREC",
+                        "value": -10,
+                        "content": {
+                          "type": "PATTERN",
+                          "value": "(\\r?\\n|\\r)"
+                        }
                       },
                       {
                         "type": "PATTERN",
@@ -2032,11 +2040,19 @@
                       },
                       {
                         "type": "PATTERN",
-                        "value": "(\\r?\\n|\\r)[^'‘’‚‛]"
+                        "value": "(\\r?\\n|\\r)[^'‘’‚‛\\r\\n]"
                       },
                       {
                         "type": "PATTERN",
                         "value": "(\\r?\\n|\\r)['‘’‚‛][^@]"
+                      },
+                      {
+                        "type": "PREC",
+                        "value": -10,
+                        "content": {
+                          "type": "PATTERN",
+                          "value": "(\\r?\\n|\\r)"
+                        }
                       }
                     ]
                   }

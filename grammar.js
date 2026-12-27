@@ -723,7 +723,10 @@ export default grammar({
                 new RegExp(
                   `\\$${NEW_LINE.source}[${DOUBLE_QUOTES.join('')}][^@]`,
                 ),
-                new RegExp(`${NEW_LINE.source}[^${DOUBLE_QUOTES.join('')}]`),
+                new RegExp(
+                  `${NEW_LINE.source}[^${DOUBLE_QUOTES.join('')}\r\n]`,
+                ),
+                prec(-10, NEW_LINE),
                 new RegExp(`${NEW_LINE.source}[${DOUBLE_QUOTES.join('')}][^@]`),
                 $._bare_dollar_string_content_extern,
                 $.variable,
@@ -777,8 +780,11 @@ export default grammar({
             repeat(
               choice(
                 /[^\r\n]+/,
-                new RegExp(`${NEW_LINE.source}[^${SINGLE_QUOTES.join('')}]`),
+                new RegExp(
+                  `${NEW_LINE.source}[^${SINGLE_QUOTES.join('')}\r\n]`,
+                ),
                 new RegExp(`${NEW_LINE.source}[${SINGLE_QUOTES.join('')}][^@]`),
+                prec(-10, NEW_LINE),
               ),
             ),
             token.immediate(

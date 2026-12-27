@@ -135,6 +135,43 @@ expandable here string - non-adjacent closing mark
   (ERROR))
 
 ===
+expandable here string - multiple trailing new lines
+===
+
+$summaryContent = @"
+foo
+
+"@
+Write-Output "after"
+
+$summaryContent = @"
+foo
+
+
+"@
+Write-Output "after"
+
+---
+
+(source_file
+  (assignment_expression
+    (simple_variable
+      (variable_name))
+    (expandable_here_string))
+  (command
+    (command_name
+      (generic_token))
+    (expandable_string))
+  (assignment_expression
+    (simple_variable
+      (variable_name))
+    (expandable_here_string))
+  (command
+    (command_name
+      (generic_token))
+    (expandable_string)))
+
+===
 verbatim string - escape
 ===
 
@@ -213,6 +250,43 @@ verbatim here string - non-adjacent closing mark
 
 (source_file
   (ERROR))
+
+===
+verbatim here string - multiple trailing new lines
+===
+
+$summaryContent = @'
+foo
+
+'@
+Write-Output 'after'
+
+$summaryContent = @'
+foo
+
+
+'@
+Write-Output 'after'
+
+---
+
+(source_file
+  (assignment_expression
+    (simple_variable
+      (variable_name))
+    (verbatim_here_string))
+  (command
+    (command_name
+      (generic_token))
+    (verbatim_string))
+  (assignment_expression
+    (simple_variable
+      (variable_name))
+    (verbatim_here_string))
+  (command
+    (command_name
+      (generic_token))
+    (verbatim_string)))
 
 ===
 expandble: escaped whitespace
