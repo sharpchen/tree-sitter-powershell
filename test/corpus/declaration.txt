@@ -65,6 +65,22 @@ filter foo {}
     (block)))
 
 ==============================
+function: redundant () with param block
+==============================
+
+function foo() {
+    param ()
+}
+
+------------------------------
+
+(source_file
+  (function_declaration
+    (generic_token)
+    (block
+      (param_block))))
+
+==============================
 enum
 ==============================
 

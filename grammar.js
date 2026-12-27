@@ -1919,12 +1919,17 @@ export default grammar({
           repeat(NEW_LINE),
           choice(
             // function foo { param(...) }
-            field('body', alias($.scriptblock_literal, $.block)),
+            seq(
+              // empty outer list also allowed when param block is present
+              // really dirty parser design of pwsh
+              optional(seq('(', repeat(NEW_LINE), ')', repeat(NEW_LINE))),
+              field('body', alias($.scriptblock_literal, $.block)),
+            ),
             // function foo(...) {}
             seq(
               '(',
               repeat(NEW_LINE),
-              optional(seq($.parameter_list, repeat(NEW_LINE))),
+              seq($.parameter_list, repeat(NEW_LINE)),
               ')',
               repeat(NEW_LINE),
               field('body', alias($._function_block_without_param, $.block)),
