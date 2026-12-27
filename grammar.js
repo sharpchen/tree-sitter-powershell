@@ -1551,13 +1551,17 @@ export default grammar({
         ')',
       ),
 
+    // NOTE: dynamic prec applied because it might be parsed as command
     elseif_clause: $ =>
-      seq(
-        keyword('elseif'),
-        repeat(NEW_LINE),
-        $._cond,
-        repeat(NEW_LINE),
-        field('consequence', $.block),
+      prec.dynamic(
+        1,
+        seq(
+          keyword('elseif'),
+          repeat(NEW_LINE),
+          $._cond,
+          repeat(NEW_LINE),
+          field('consequence', $.block),
+        ),
       ),
 
     if_expression: $ =>
@@ -1569,11 +1573,14 @@ export default grammar({
         field('consequence', $.block),
         repeat(seq(repeat(NEW_LINE), field('alternative', $.elseif_clause))),
         optional(
-          seq(
-            repeat(NEW_LINE),
-            keyword('else'),
-            repeat(NEW_LINE),
-            field('alternative', $.block),
+          prec.dynamic(
+            1,
+            seq(
+              repeat(NEW_LINE),
+              keyword('else'),
+              repeat(NEW_LINE),
+              field('alternative', $.block),
+            ),
           ),
         ),
       ),

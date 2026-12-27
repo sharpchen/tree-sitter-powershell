@@ -72,6 +72,36 @@ else
     (block)))
 
 ==============================
+statement: dynamic prec
+==============================
+
+if (0) {
+
+  # foo
+  if (0) {}
+
+  elseif (0) {}
+
+  else {}
+
+}
+
+------------------------------
+
+(source_file
+  (if_expression
+    (integer_literal)
+    (block
+      (line_comment)
+      (if_expression
+        (integer_literal)
+        (block)
+        (elseif_clause
+          (integer_literal)
+          (block))
+        (block)))))
+
+==============================
 statement: for
 ==============================
 
