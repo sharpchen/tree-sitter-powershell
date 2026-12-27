@@ -238,6 +238,7 @@ unary
 -+1
 $foo++
 --$foo
+-not [int]$foo
 
 ------------------------------
 
@@ -250,7 +251,13 @@ $foo++
       (variable_name)))
   (prefix_unary_expression
     (simple_variable
-      (variable_name))))
+      (variable_name)))
+  (prefix_unary_expression
+    (cast_expression
+      (type_literal
+        (identifier))
+      (simple_variable
+        (variable_name)))))
 
 ==============================
 unary - error - invalid operand @

@@ -1385,6 +1385,7 @@ export default grammar({
           repeat(NEW_LINE),
           choice(
             $._primary_expression,
+            $.cast_expression,
             $.prefix_unary_expression,
             alias(
               $._number_conditional_access,
@@ -1435,6 +1436,7 @@ export default grammar({
                   )
                 : choice(
                     $._primary_expression,
+                    $.cast_expression,
                     $.prefix_unary_expression,
                     // @ts-ignore
                     // unary expr except +-! additionally support null-coalescing for numbers

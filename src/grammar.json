@@ -4430,6 +4430,10 @@
               },
               {
                 "type": "SYMBOL",
+                "name": "cast_expression"
+              },
+              {
+                "type": "SYMBOL",
                 "name": "prefix_unary_expression"
               },
               {
@@ -4487,6 +4491,10 @@
                   },
                   {
                     "type": "SYMBOL",
+                    "name": "cast_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
                     "name": "prefix_unary_expression"
                   },
                   {
@@ -4533,6 +4541,10 @@
                   },
                   {
                     "type": "SYMBOL",
+                    "name": "cast_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
                     "name": "prefix_unary_expression"
                   }
                 ]
@@ -4575,6 +4587,10 @@
                   {
                     "type": "SYMBOL",
                     "name": "_primary_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "cast_expression"
                   },
                   {
                     "type": "SYMBOL",
@@ -4632,6 +4648,10 @@
                   },
                   {
                     "type": "SYMBOL",
+                    "name": "cast_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
                     "name": "prefix_unary_expression"
                   }
                 ]
@@ -4666,6 +4686,10 @@
                   {
                     "type": "SYMBOL",
                     "name": "_primary_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "cast_expression"
                   },
                   {
                     "type": "SYMBOL",
@@ -4804,6 +4828,10 @@
                   },
                   {
                     "type": "SYMBOL",
+                    "name": "cast_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
                     "name": "prefix_unary_expression"
                   },
                   {
@@ -4855,6 +4883,10 @@
                   {
                     "type": "SYMBOL",
                     "name": "_primary_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "cast_expression"
                   },
                   {
                     "type": "SYMBOL",
@@ -4912,6 +4944,10 @@
                   },
                   {
                     "type": "SYMBOL",
+                    "name": "cast_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
                     "name": "prefix_unary_expression"
                   },
                   {
@@ -4963,6 +4999,10 @@
                   {
                     "type": "SYMBOL",
                     "name": "_primary_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "cast_expression"
                   },
                   {
                     "type": "SYMBOL",
