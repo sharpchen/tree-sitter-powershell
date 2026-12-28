@@ -935,6 +935,25 @@ bool tree_sitter_powershell_external_scanner_scan(
     advance(lexer);
     lexer->result_symbol = ELEMENT_ACCESSOR_LEFT_BRACKET;
     lexer->mark_end(lexer);
+
+    // we need to peek to determine whether it's a element access or potential type argument list
+    // there might contain nesting brackets
+    int depth = 1;
+    while (!lexer->eof(lexer) && depth > 0) {
+      if (lexer->lookahead == '[') depth++;
+      if (lexer->lookahead == ']') depth--;
+      if (depth > 0) advance(lexer);
+    }
+    if (depth == 0) {
+      advance(lexer);  // consume closing ]
+      // if it has a ( after closing ]
+      // we don't consider it a element access but a potential invocation_expression
+      // e.g. [array]::empty[string]()
+      // NOTE: however this presumes expression mode
+      // so it might still cause problem in command mode
+      if (lexer->lookahead == '(') return false;
+    }
+
     return true;
   }
 
