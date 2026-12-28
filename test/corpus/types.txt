@@ -129,10 +129,24 @@ generic: with `n
 ======================================
 
 [System.Collections.Generic.Dictionary`2[string, int]]
+[System.Collections.Generic.Dictionary``2[string, int]]
 
 ---
 
 (source_file
+  (type_literal
+    (qualified_type_identifier
+      (dot_qualified_path
+        (dot_qualified_path
+          (dot_qualified_path
+            (identifier)
+            (identifier))
+          (identifier))
+        (identifier))
+      (type_argument_count_specifier)
+      (type_argument_list
+        (identifier)
+        (identifier))))
   (type_literal
     (qualified_type_identifier
       (dot_qualified_path

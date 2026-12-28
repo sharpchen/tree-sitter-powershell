@@ -2560,7 +2560,9 @@ export default grammar({
       ),
 
     // `n after type name, n should greater than 0
-    type_argument_count_specifier: _ => token.immediate(seq('`', /[1-9]\d*/)),
+    // NOTE: double backtick is somehow allowed, just quirky
+    type_argument_count_specifier: _ =>
+      token.immediate(seq(/\u0060\u0060?/, /[1-9]\d*/)),
 
     // this differs from _method_type_argument_list
     // where a simple type argument can be wrapped within an extra []
