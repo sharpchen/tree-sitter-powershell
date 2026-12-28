@@ -680,11 +680,13 @@ $local:foo? [$idx]
     (variable_scope)
     (variable_name))
   (ERROR
+    (ERROR)
+    (simple_variable
+      (variable_name))
     (ERROR
-      (simple_variable
-        (variable_name))
       (UNEXPECTED 'l')
       (UNEXPECTED 'o'))
+    (ERROR)
     (simple_variable
       (variable_name))
     (ERROR)))

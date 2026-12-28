@@ -208,6 +208,7 @@ export default grammar({
     $._element_accessor_left_bracket_extern,
     $._gt_lt_command_name_start,
     $._bare_dollar_string_content_extern,
+    $._conditional_access_question_mark_extern,
   ],
 
   conflicts: $ => [
@@ -861,7 +862,7 @@ export default grammar({
         PREC.MEMBER_ACCESS,
         seq(
           field('condition', choice($.integer_literal, $.real_literal)),
-          token.immediate('?'),
+          alias($._conditional_access_question_mark_extern, '?'),
           $.member_binding_expression,
         ),
       );
@@ -872,7 +873,7 @@ export default grammar({
         PREC.MEMBER_ACCESS,
         seq(
           field('condition', choice($._indexable_expr, $.type_literal)),
-          token.immediate('?'),
+          alias($._conditional_access_question_mark_extern, '?'),
           $.member_binding_expression,
         ),
       );
@@ -883,7 +884,7 @@ export default grammar({
         PREC.MEMBER_ACCESS,
         seq(
           field('condition', $._indexable_expr),
-          token.immediate('?'),
+          alias($._conditional_access_question_mark_extern, '?'),
           alias($._indexer_argument_list, $.element_binding_expression),
         ),
       ),

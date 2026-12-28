@@ -30,6 +30,7 @@ enum TokenType {
   ELEMENT_ACCESSOR_LEFT_BRACKET,
   COMMAND_NAME_GT_LT_START,
   BARE_DOLLAR_STRING_CONTENT,
+  CONDITIONAL_ACCESS_QUESTION_MARK,
 };
 
 /**
@@ -955,6 +956,18 @@ bool tree_sitter_powershell_external_scanner_scan(
     }
 
     return true;
+  }
+
+  if (valid_symbols[CONDITIONAL_ACCESS_QUESTION_MARK] && !valid_symbols[COMMAND_PARAMETER]
+      && lexer->lookahead == '?') {
+    advance(lexer);
+    lexer->mark_end(lexer);
+
+    if (lexer->lookahead == '.' || lexer->lookahead == '[') {
+      lexer->result_symbol = CONDITIONAL_ACCESS_QUESTION_MARK;
+      return true;
+    }
+    return false;
   }
 
   // CONCAT describes adjacency and must win over tokens that consume the same
