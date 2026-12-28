@@ -30,6 +30,7 @@ jobs:
             examples/**/*.ps1
             examples/**/*.psd1
             examples/**/*.psm1
-            !examples/PowerShell/test/powershell/Language/Scripting/TestsOnWinFullOnly.ps1
-            !examples/PowerShell/test/perf/benchmarks/assets/compiler.test.ps1
             !examples/CSS-Exchange/Calendar/CalLogHelpers/Invoke-GetMailbox.ps1
+            !examples/PowerShell/test/powershell/Language/Scripting/TestsOnWinFullOnly.ps1
+            !examples/PowerShell/test/powershell/Host/ConsoleHost.Tests.ps1
+            !examples/PowerShell/test/perf/benchmarks/assets/compiler.test.ps1
