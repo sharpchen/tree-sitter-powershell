@@ -218,6 +218,7 @@ export default grammar({
     [$.background_expression, $.expression],
     [$.base_type_list],
     [$.attribute_list, $.attributed_expression],
+    [$._class_member_annotation_list, $._constructor_annotation_list],
   ],
 
   supertypes: $ => [$.expression, $.literal, $.variable],
@@ -1969,17 +1970,26 @@ export default grammar({
     _class_member_modifier: $ =>
       alias(choice(keyword('hidden'), keyword('static')), $.modifier),
 
-    _class_member_modifiers: $ =>
-      prec.left(repeat1(seq($._class_member_modifier, repeat(NEW_LINE)))),
+    _class_member_annotation_list: $ =>
+      prec.left(
+        seq(
+          choice($.attribute, $.type_literal, $._class_member_modifier),
+          repeat(
+            choice(
+              choice($.attribute, $.type_literal, $._class_member_modifier),
+              NEW_LINE,
+            ),
+          ),
+        ),
+      ),
 
-    property_declaration: $ =>
-      seq(
-        optional($.attribute_list),
-        optional($._class_member_modifiers),
-        optional(seq(field('type', $.type_literal), repeat(NEW_LINE))),
+    property_declaration: $ => {
+      return seq(
+        optional($._class_member_annotation_list),
         field('property', $.variable),
         optional(seq('=', repeat(NEW_LINE), $._function_argument)),
-      ),
+      );
+    },
 
     // no attribute allowed compare to script parameter
     method_parameter: $ =>
@@ -2030,9 +2040,7 @@ export default grammar({
       prec(
         1,
         seq(
-          optional($.attribute_list),
-          optional($._class_member_modifiers),
-          optional(seq(field('return_type', $.type_literal), repeat(NEW_LINE))),
+          optional($._class_member_annotation_list),
           field('name', $.identifier),
           field('parameters', $.method_parameter_list),
           repeat(NEW_LINE),
@@ -2052,10 +2060,20 @@ export default grammar({
         ')',
       ),
 
+    // constructor can't have type constraint
+    _constructor_annotation_list: $ =>
+      prec.left(
+        seq(
+          choice($.attribute, $._class_member_modifier),
+          repeat(
+            choice(choice($.attribute, $._class_member_modifier), NEW_LINE),
+          ),
+        ),
+      ),
+
     constructor_declaration: $ =>
       seq(
-        optional($.attribute_list),
-        optional($._class_member_modifiers),
+        optional($._constructor_annotation_list),
         field('name', $.identifier),
         repeat(NEW_LINE),
         field('parameters', $.method_parameter_list),
@@ -2083,16 +2101,15 @@ export default grammar({
         '{',
         repeat(NEW_LINE),
         optional(
-          seq(
-            sep1(
-              choice(
-                $.property_declaration,
-                $.method_declaration,
-                $.constructor_declaration,
-              ),
-              repeat1(NEW_LINE),
+          head_sep_termOpt(
+            choice(
+              $.property_declaration,
+              // method-like declarations can be in same line
+              // without any terminator
+              repeat1($.method_declaration),
+              repeat1($.constructor_declaration),
             ),
-            repeat(NEW_LINE),
+            repeat1($._terminator),
           ),
         ),
         '}',

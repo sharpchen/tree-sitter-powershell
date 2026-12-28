@@ -10613,27 +10613,59 @@
       "named": true,
       "value": "modifier"
     },
-    "_class_member_modifiers": {
+    "_class_member_annotation_list": {
       "type": "PREC_LEFT",
       "value": 0,
       "content": {
-        "type": "REPEAT1",
-        "content": {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_class_member_modifier"
-            },
-            {
-              "type": "REPEAT",
-              "content": {
-                "type": "PATTERN",
-                "value": "(\\r?\\n|\\r)"
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "attribute"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "type_literal"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_class_member_modifier"
               }
+            ]
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "attribute"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "type_literal"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_class_member_modifier"
+                    }
+                  ]
+                },
+                {
+                  "type": "PATTERN",
+                  "value": "(\\r?\\n|\\r)"
+                }
+              ]
             }
-          ]
-        }
+          }
+        ]
       }
     },
     "property_declaration": {
@@ -10644,47 +10676,7 @@
           "members": [
             {
               "type": "SYMBOL",
-              "name": "attribute_list"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_class_member_modifiers"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "FIELD",
-                  "name": "type",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "type_literal"
-                  }
-                },
-                {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "(\\r?\\n|\\r)"
-                  }
-                }
-              ]
+              "name": "_class_member_annotation_list"
             },
             {
               "type": "BLANK"
@@ -10905,47 +10897,7 @@
             "members": [
               {
                 "type": "SYMBOL",
-                "name": "attribute_list"
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "_class_member_modifiers"
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "FIELD",
-                    "name": "return_type",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "type_literal"
-                    }
-                  },
-                  {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "PATTERN",
-                      "value": "(\\r?\\n|\\r)"
-                    }
-                  }
-                ]
+                "name": "_class_member_annotation_list"
               },
               {
                 "type": "BLANK"
@@ -11045,6 +10997,53 @@
         }
       ]
     },
+    "_constructor_annotation_list": {
+      "type": "PREC_LEFT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "attribute"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_class_member_modifier"
+              }
+            ]
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "attribute"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_class_member_modifier"
+                    }
+                  ]
+                },
+                {
+                  "type": "PATTERN",
+                  "value": "(\\r?\\n|\\r)"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
     "constructor_declaration": {
       "type": "SEQ",
       "members": [
@@ -11053,19 +11052,7 @@
           "members": [
             {
               "type": "SYMBOL",
-              "name": "attribute_list"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_class_member_modifiers"
+              "name": "_constructor_annotation_list"
             },
             {
               "type": "BLANK"
@@ -11284,55 +11271,24 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "SEQ",
+                  "type": "CHOICE",
                   "members": [
                     {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "property_declaration"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "method_declaration"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "constructor_declaration"
-                        }
-                      ]
+                      "type": "SYMBOL",
+                      "name": "property_declaration"
                     },
                     {
-                      "type": "REPEAT",
+                      "type": "REPEAT1",
                       "content": {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "REPEAT1",
-                            "content": {
-                              "type": "PATTERN",
-                              "value": "(\\r?\\n|\\r)"
-                            }
-                          },
-                          {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "SYMBOL",
-                                "name": "property_declaration"
-                              },
-                              {
-                                "type": "SYMBOL",
-                                "name": "method_declaration"
-                              },
-                              {
-                                "type": "SYMBOL",
-                                "name": "constructor_declaration"
-                              }
-                            ]
-                          }
-                        ]
+                        "type": "SYMBOL",
+                        "name": "method_declaration"
+                      }
+                    },
+                    {
+                      "type": "REPEAT1",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "constructor_declaration"
                       }
                     }
                   ]
@@ -11340,9 +11296,55 @@
                 {
                   "type": "REPEAT",
                   "content": {
-                    "type": "PATTERN",
-                    "value": "(\\r?\\n|\\r)"
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "REPEAT1",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_terminator"
+                        }
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "property_declaration"
+                          },
+                          {
+                            "type": "REPEAT1",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "method_declaration"
+                            }
+                          },
+                          {
+                            "type": "REPEAT1",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "constructor_declaration"
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   }
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "REPEAT1",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_terminator"
+                      }
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
                 }
               ]
             },
@@ -13225,6 +13227,10 @@
     [
       "attribute_list",
       "attributed_expression"
+    ],
+    [
+      "_class_member_annotation_list",
+      "_constructor_annotation_list"
     ]
   ],
   "precedences": [],

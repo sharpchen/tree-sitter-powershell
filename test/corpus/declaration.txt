@@ -290,24 +290,22 @@ EmptyClass
           (identifier)
           (identifier))))
     (property_declaration
-      (attribute_list
-        (attribute
-          (identifier)
-          (attribute_argument_list)))
+      (attribute
+        (identifier)
+        (attribute_argument_list))
       (type_literal
         (identifier))
       (simple_variable
         (variable_name))
       (integer_literal))
     (property_declaration
-      (attribute_list
-        (attribute
-          (identifier)
-          (attribute_argument_list
-            (attribute_argument
-              (integer_literal))
-            (attribute_argument
-              (integer_literal)))))
+      (attribute
+        (identifier)
+        (attribute_argument_list
+          (attribute_argument
+            (integer_literal))
+          (attribute_argument
+            (integer_literal))))
       (type_literal
         (identifier))
       (simple_variable
@@ -337,7 +335,7 @@ EmptyClass
       (simple_variable
         (variable_name))
       (expandable_string))
-    (method_declaration
+    (constructor_declaration
       (identifier)
       (method_parameter_list)
       (block))
@@ -401,10 +399,9 @@ EmptyClass
               (simple_variable
                 (variable_name)))))))
     (method_declaration
-      (attribute_list
-        (attribute
-          (identifier)
-          (attribute_argument_list)))
+      (attribute
+        (identifier)
+        (attribute_argument_list))
       (type_literal
         (identifier))
       (identifier)
@@ -438,3 +435,83 @@ EmptyClass
       (block)))
   (class_declaration
     (identifier)))
+
+==============================
+class: same line methods
+==============================
+
+class foo { foo() {} bar() {} }
+
+------------------------------
+
+(source_file
+  (class_declaration
+    (identifier)
+    (method_declaration
+      (identifier)
+      (method_parameter_list)
+      (block))
+    (method_declaration
+      (identifier)
+      (method_parameter_list)
+      (block))))
+
+==============================
+class: arbitrary order of modifiers
+==============================
+
+class foo {
+    static [hashtable] $x;
+    hidden [hashtable] static $y;
+    static [Newtonsoft.Json.JsonIgnore()]hidden[string]$foo
+    static[Obsolete()] [void] hidden bar() {}
+    static foo() {}
+    foo(): base() {}
+}
+
+------------------------------
+
+(source_file
+  (class_declaration
+    (identifier)
+    (property_declaration
+      (type_literal
+        (identifier))
+      (simple_variable
+        (variable_name)))
+    (property_declaration
+      (type_literal
+        (identifier))
+      (simple_variable
+        (variable_name)))
+    (property_declaration
+      (attribute
+        (qualified_type_identifier
+          (dot_qualified_path
+            (dot_qualified_path
+              (identifier)
+              (identifier))
+            (identifier)))
+        (attribute_argument_list))
+      (type_literal
+        (identifier))
+      (simple_variable
+        (variable_name)))
+    (method_declaration
+      (attribute
+        (identifier)
+        (attribute_argument_list))
+      (type_literal
+        (identifier))
+      (identifier)
+      (method_parameter_list)
+      (block))
+    (constructor_declaration
+      (identifier)
+      (method_parameter_list)
+      (block))
+    (constructor_declaration
+      (identifier)
+      (method_parameter_list)
+      (constructor_initializer)
+      (block))))

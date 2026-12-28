@@ -2497,7 +2497,7 @@
       "required": false,
       "types": [
         {
-          "type": "attribute_list",
+          "type": "attribute",
           "named": true
         },
         {
@@ -5101,24 +5101,18 @@
             "named": true
           }
         ]
-      },
-      "return_type": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "type_literal",
-            "named": true
-          }
-        ]
       }
     },
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
         {
-          "type": "attribute_list",
+          "type": "attribute",
+          "named": true
+        },
+        {
+          "type": "type_literal",
           "named": true
         }
       ]
@@ -5868,16 +5862,6 @@
             "named": true
           }
         ]
-      },
-      "type": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "type_literal",
-            "named": true
-          }
-        ]
       }
     },
     "children": {
@@ -5889,7 +5873,7 @@
           "named": true
         },
         {
-          "type": "attribute_list",
+          "type": "attribute",
           "named": true
         },
         {
