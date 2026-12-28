@@ -180,3 +180,20 @@ $foo.bar(0, "#>")
   (verbatim_string)
   (expandable_here_string)
   (verbatim_here_string))
+
+==============================
+extra: block comment in middle of command arguments
+==============================
+
+It 'Verifies scriptblock logging with null character' -Skip <#-Skip:(!$IsSupportedEnvironment)#> {}
+
+------------------------------
+
+(source_file
+  (command
+    (command_name
+      (generic_token))
+    (verbatim_string)
+    (command_parameter)
+    (block_comment)
+    (scriptblock_literal)))

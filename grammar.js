@@ -51,10 +51,12 @@ const GENERIC_TOKEN_CHAR_U_SET_RE = new RegExp(
 
 // dedicatedly exclude > from being starter char
 // because it's interpreted as redirection immediately
+// excluded < for the same reason
+//
 // excluded # because it's interpreted as comment immediately
 // excluded @ since argument can't start with it, echo @ is a parse error
 const COMMAND_ARGUMENT_GENERIC_TOKEN_STARTER_CHAR_U_SET = new RegExp(
-  `[^${GENERIC_TOKEN_CHAR_EXCLUDED_U}>#@]`,
+  `[^${GENERIC_TOKEN_CHAR_EXCLUDED_U}>#@<]`,
   'u',
 );
 
