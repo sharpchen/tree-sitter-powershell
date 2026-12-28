@@ -1215,6 +1215,18 @@ export default grammar({
         seq($._immediate_left_curly_brace_zw_extern, $.scriptblock_literal),
       ),
 
+    _method_type_argument_list: $ =>
+      seq(
+        '[',
+        comma_sep1(
+          choice(
+            $._type_identifier,
+            seq('[', $.assembly_qualified_type_identifier, ']'),
+          ),
+        ),
+        ']',
+      ),
+
     // contextual when used as command argument
     _dot_member_invocation: $ => {
       return prec(
@@ -1224,7 +1236,7 @@ export default grammar({
             'function',
             alias($._dot_member_access_expr, $.member_access_expression),
           ),
-          optional($.type_argument_list),
+          optional(alias($._method_type_argument_list, $.type_argument_list)),
           field('arguments', $._method_invocation_argument),
         ),
       );
@@ -1245,7 +1257,7 @@ export default grammar({
               ),
             ),
           ),
-          optional($.type_argument_list),
+          optional(alias($._method_type_argument_list, $.type_argument_list)),
           field('arguments', $._method_invocation_argument),
         ),
       ),
@@ -2550,13 +2562,21 @@ export default grammar({
     // `n after type name, n should greater than 0
     type_argument_count_specifier: _ => token.immediate(seq('`', /[1-9]\d*/)),
 
+    // this differs from _method_type_argument_list
+    // where a simple type argument can be wrapped within an extra []
+    // e.g. [Func[[System.IO.FileInfo], [string], [object]]]
+    // it's equivalent to [Func[System.IO.FileInfo, string, object]]
     type_argument_list: $ =>
       seq(
         '[',
         comma_sep1(
           choice(
             $._type_identifier,
-            seq('[', $.assembly_qualified_type_identifier, ']'),
+            seq(
+              '[',
+              choice($._type_identifier, $.assembly_qualified_type_identifier),
+              ']',
+            ),
           ),
         ),
         ']',

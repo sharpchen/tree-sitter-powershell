@@ -304,3 +304,25 @@ array: nested element type
           (array_rank_specifier))
         (array_rank_specifier))
       (array_rank_specifier))))
+
+==========================
+generic: type argument with extra brackets
+==========================
+
+[Func[[System.IO.FileInfo], [string], [object]]]
+
+---
+
+(source_file
+  (type_literal
+    (qualified_type_identifier
+      (identifier)
+      (type_argument_list
+        (qualified_type_identifier
+          (dot_qualified_path
+            (dot_qualified_path
+              (identifier)
+              (identifier))
+            (identifier)))
+        (identifier)
+        (identifier)))))
