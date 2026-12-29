@@ -103,7 +103,8 @@ static bool scan_label(void* payload, TSLexer* lexer, const bool* valid_symbols)
   };
 
   const unsigned count = sizeof(keywords) / sizeof(keywords[0]);
-  bool keyword_matches[count];
+  // NOTE: MSVC doesn't support VLA, we need to inline the count here
+  bool keyword_matches[sizeof(keywords) / sizeof(keywords[0])];
   for (unsigned i = 0; i < count; i++) keyword_matches[i] = true;
 
   unsigned pos = 0;
@@ -165,7 +166,8 @@ static bool scan_variable_qualifier(
   };
 
   const unsigned scope_count = sizeof(scopes) / sizeof(scopes[0]);
-  bool scope_matches[scope_count];
+  // NOTE: MSVC doesn't support VLA, we need to inline the count here
+  bool scope_matches[sizeof(scopes) / sizeof(scopes[0])];
   for (unsigned i = 0; i < scope_count; i++) scope_matches[i] = true;
 
   unsigned pos = 0;
