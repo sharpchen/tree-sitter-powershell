@@ -406,6 +406,8 @@ $true ?
 
 2
 
+[int]1 ? [string]2 : 3
+
 ------------------------------
 
 (source_file
@@ -422,6 +424,16 @@ $true ?
     (simple_variable
       (variable_name))
     (integer_literal)
+    (integer_literal))
+  (conditional_expression
+    (cast_expression
+      (type_literal
+        (identifier))
+      (integer_literal))
+    (cast_expression
+      (type_literal
+        (identifier))
+      (integer_literal))
     (integer_literal)))
 
 ==============================

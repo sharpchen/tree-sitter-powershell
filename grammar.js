@@ -1126,6 +1126,7 @@ export default grammar({
         $.array_literal,
         $._primary_expression,
         $.prefix_unary_expression,
+        $.cast_expression,
       ];
 
       const operand = choice(...cond, $.conditional_expression);
