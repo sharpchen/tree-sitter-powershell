@@ -974,8 +974,13 @@ export default grammar({
 
     _parameter_annotation_list: $ =>
       seq(
-        choice($.attribute, $.type_literal),
-        repeat(choice(choice($.attribute, $.type_literal), NEW_LINE)),
+        choice($.attribute, alias($.type_literal, $.type_constraint)),
+        repeat(
+          choice(
+            choice($.attribute, alias($.type_literal, $.type_constraint)),
+            NEW_LINE,
+          ),
+        ),
       ),
 
     // script-parameter
@@ -1286,7 +1291,7 @@ export default grammar({
       return prec.left(
         PREC.CAST,
         seq(
-          field('type', $.type_literal),
+          field('type', alias($.type_literal, $.type_constraint)),
           field(
             'value',
             choice(
@@ -1303,7 +1308,7 @@ export default grammar({
       prec.left(
         PREC.CAST,
         seq(
-          field('type', $.type_literal),
+          field('type', alias($.type_literal, $.type_constraint)),
           field(
             'value',
             choice(
@@ -1852,7 +1857,10 @@ export default grammar({
     catch_type_list: $ =>
       prec.right(
         seq(
-          sep1($.type_literal, seq(repeat(NEW_LINE), ',', repeat(NEW_LINE))),
+          sep1(
+            alias($.type_literal, $.type_constraint),
+            seq(repeat(NEW_LINE), ',', repeat(NEW_LINE)),
+          ),
           repeat(NEW_LINE),
         ),
       ),
@@ -1912,7 +1920,9 @@ export default grammar({
     trap_statement: $ =>
       seq(
         keyword('trap'),
-        optional(seq(repeat(NEW_LINE), $.type_literal)),
+        optional(
+          seq(repeat(NEW_LINE), alias($.type_literal, $.type_constraint)),
+        ),
         repeat(NEW_LINE),
         field('body', $.block),
       ),
@@ -2006,10 +2016,18 @@ export default grammar({
     _class_member_annotation_list: $ =>
       prec.left(
         seq(
-          choice($.attribute, $.type_literal, $._class_member_modifier),
+          choice(
+            $.attribute,
+            alias($.type_literal, $.type_constraint),
+            $._class_member_modifier,
+          ),
           repeat(
             choice(
-              choice($.attribute, $.type_literal, $._class_member_modifier),
+              choice(
+                $.attribute,
+                alias($.type_literal, $.type_constraint),
+                $._class_member_modifier,
+              ),
               NEW_LINE,
             ),
           ),
@@ -2027,7 +2045,12 @@ export default grammar({
     // no attribute allowed compare to script parameter
     method_parameter: $ =>
       seq(
-        field('type', optional(seq($.type_literal, repeat(NEW_LINE)))),
+        field(
+          'type',
+          optional(
+            seq(alias($.type_literal, $.type_constraint), repeat(NEW_LINE)),
+          ),
+        ),
         $.variable,
         // This must be an external token: a parameter default may put `=` on
         // a later line, possibly after blank lines. With a normal

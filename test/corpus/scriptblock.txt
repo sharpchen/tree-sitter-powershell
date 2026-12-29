@@ -201,7 +201,7 @@ scriptblock: type literal as attribute
           (attribute
             (identifier)
             (attribute_argument_list))
-          (type_literal
+          (type_constraint
             (identifier))
           (attribute
             (identifier)
@@ -240,7 +240,7 @@ scriptblock: mixed attribute arguments
                 (identifier))
               (attribute_argument
                 (expandable_string))))
-          (type_literal
+          (type_constraint
             (identifier))
           (attribute
             (identifier)

@@ -2744,8 +2744,13 @@
               "name": "attribute"
             },
             {
-              "type": "SYMBOL",
-              "name": "type_literal"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "type_literal"
+              },
+              "named": true,
+              "value": "type_constraint"
             }
           ]
         },
@@ -2762,8 +2767,13 @@
                     "name": "attribute"
                   },
                   {
-                    "type": "SYMBOL",
-                    "name": "type_literal"
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "type_literal"
+                    },
+                    "named": true,
+                    "value": "type_constraint"
                   }
                 ]
               },
@@ -4163,8 +4173,13 @@
             "type": "FIELD",
             "name": "type",
             "content": {
-              "type": "SYMBOL",
-              "name": "type_literal"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "type_literal"
+              },
+              "named": true,
+              "value": "type_constraint"
             }
           },
           {
@@ -4206,8 +4221,13 @@
             "type": "FIELD",
             "name": "type",
             "content": {
-              "type": "SYMBOL",
-              "name": "type_literal"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "type_literal"
+              },
+              "named": true,
+              "value": "type_constraint"
             }
           },
           {
@@ -9749,8 +9769,13 @@
             "type": "SEQ",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "type_literal"
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "type_literal"
+                },
+                "named": true,
+                "value": "type_constraint"
               },
               {
                 "type": "REPEAT",
@@ -9781,8 +9806,13 @@
                       ]
                     },
                     {
-                      "type": "SYMBOL",
-                      "name": "type_literal"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "type_literal"
+                      },
+                      "named": true,
+                      "value": "type_constraint"
                     }
                   ]
                 }
@@ -10169,8 +10199,13 @@
                   }
                 },
                 {
-                  "type": "SYMBOL",
-                  "name": "type_literal"
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "type_literal"
+                  },
+                  "named": true,
+                  "value": "type_constraint"
                 }
               ]
             },
@@ -10747,8 +10782,13 @@
                 "name": "attribute"
               },
               {
-                "type": "SYMBOL",
-                "name": "type_literal"
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "type_literal"
+                },
+                "named": true,
+                "value": "type_constraint"
               },
               {
                 "type": "SYMBOL",
@@ -10769,8 +10809,13 @@
                       "name": "attribute"
                     },
                     {
-                      "type": "SYMBOL",
-                      "name": "type_literal"
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "type_literal"
+                      },
+                      "named": true,
+                      "value": "type_constraint"
                     },
                     {
                       "type": "SYMBOL",
@@ -10854,8 +10899,13 @@
                 "type": "SEQ",
                 "members": [
                   {
-                    "type": "SYMBOL",
-                    "name": "type_literal"
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "type_literal"
+                    },
+                    "named": true,
+                    "value": "type_constraint"
                   },
                   {
                     "type": "REPEAT",

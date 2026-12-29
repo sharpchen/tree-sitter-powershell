@@ -38,24 +38,24 @@ filter foo {}
       (param_block
         (parameter_list
           (parameter
-            (type_literal
+            (type_constraint
               (identifier))
             (simple_variable
               (variable_name)))
           (parameter
-            (type_literal
+            (type_constraint
               (identifier))
             (simple_variable
               (variable_name))
             (integer_literal))
           (parameter
-            (type_literal
+            (type_constraint
               (identifier))
             (simple_variable
               (variable_name))
             (integer_literal))
           (parameter
-            (type_literal
+            (type_constraint
               (identifier))
             (simple_variable
               (variable_name))
@@ -265,13 +265,13 @@ EmptyClass
       (identifier)
       (method_parameter_list
         (method_parameter
-          (type_literal
+          (type_constraint
             (identifier))
           (simple_variable
             (variable_name))
           (integer_literal))
         (method_parameter
-          (type_literal
+          (type_constraint
             (identifier))
           (simple_variable
             (variable_name))
@@ -293,7 +293,7 @@ EmptyClass
       (attribute
         (identifier)
         (attribute_argument_list))
-      (type_literal
+      (type_constraint
         (identifier))
       (simple_variable
         (variable_name))
@@ -306,7 +306,7 @@ EmptyClass
             (integer_literal))
           (attribute_argument
             (integer_literal))))
-      (type_literal
+      (type_constraint
         (identifier))
       (simple_variable
         (variable_name))
@@ -315,13 +315,13 @@ EmptyClass
           (integer_literal)
           (integer_literal))))
     (property_declaration
-      (type_literal
+      (type_constraint
         (identifier))
       (simple_variable
         (variable_name))
       (expandable_string))
     (property_declaration
-      (type_literal
+      (type_constraint
         (array_type_identifier
           (identifier)
           (array_rank_specifier)))
@@ -343,13 +343,13 @@ EmptyClass
       (identifier)
       (method_parameter_list
         (method_parameter
-          (type_literal
+          (type_constraint
             (identifier))
           (simple_variable
             (variable_name))
           (integer_literal))
         (method_parameter
-          (type_literal
+          (type_constraint
             (identifier))
           (simple_variable
             (variable_name))
@@ -368,18 +368,18 @@ EmptyClass
           (simple_variable
             (variable_name)))))
     (method_declaration
-      (type_literal
+      (type_constraint
         (identifier))
       (identifier)
       (method_parameter_list
         (method_parameter
-          (type_literal
+          (type_constraint
             (identifier))
           (simple_variable
             (variable_name))
           (integer_literal))
         (method_parameter
-          (type_literal
+          (type_constraint
             (identifier))
           (simple_variable
             (variable_name))
@@ -402,17 +402,17 @@ EmptyClass
       (attribute
         (identifier)
         (attribute_argument_list))
-      (type_literal
+      (type_constraint
         (identifier))
       (identifier)
       (method_parameter_list
         (method_parameter
-          (type_literal
+          (type_constraint
             (identifier))
           (simple_variable
             (variable_name)))
         (method_parameter
-          (type_literal
+          (type_constraint
             (identifier))
           (simple_variable
             (variable_name))))
@@ -428,7 +428,7 @@ EmptyClass
       (method_parameter_list)
       (block))
     (method_declaration
-      (type_literal
+      (type_constraint
         (identifier))
       (identifier)
       (method_parameter_list)
@@ -475,12 +475,12 @@ class foo {
   (class_declaration
     (identifier)
     (property_declaration
-      (type_literal
+      (type_constraint
         (identifier))
       (simple_variable
         (variable_name)))
     (property_declaration
-      (type_literal
+      (type_constraint
         (identifier))
       (simple_variable
         (variable_name)))
@@ -493,7 +493,7 @@ class foo {
               (identifier))
             (identifier)))
         (attribute_argument_list))
-      (type_literal
+      (type_constraint
         (identifier))
       (simple_variable
         (variable_name)))
@@ -501,7 +501,7 @@ class foo {
       (attribute
         (identifier)
         (attribute_argument_list))
-      (type_literal
+      (type_constraint
         (identifier))
       (identifier)
       (method_parameter_list)

@@ -1842,7 +1842,7 @@
         "required": true,
         "types": [
           {
-            "type": "type_literal",
+            "type": "type_constraint",
             "named": true
           }
         ]
@@ -1974,7 +1974,7 @@
       "required": true,
       "types": [
         {
-          "type": "type_literal",
+          "type": "type_constraint",
           "named": true
         }
       ]
@@ -5464,7 +5464,7 @@
           "named": true
         },
         {
-          "type": "type_literal",
+          "type": "type_constraint",
           "named": true
         }
       ]
@@ -5479,7 +5479,7 @@
         "required": false,
         "types": [
           {
-            "type": "type_literal",
+            "type": "type_constraint",
             "named": true
           }
         ]
@@ -5731,6 +5731,10 @@
         },
         {
           "type": "sub_expression",
+          "named": true
+        },
+        {
+          "type": "type_constraint",
           "named": true
         },
         {
@@ -6294,6 +6298,10 @@
         },
         {
           "type": "sub_expression",
+          "named": true
+        },
+        {
+          "type": "type_constraint",
           "named": true
         },
         {
@@ -7795,7 +7803,7 @@
       "required": false,
       "types": [
         {
-          "type": "type_literal",
+          "type": "type_constraint",
           "named": true
         }
       ]
@@ -7837,6 +7845,33 @@
     "fields": {},
     "children": {
       "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "array_type_identifier",
+          "named": true
+        },
+        {
+          "type": "assembly_qualified_type_identifier",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "qualified_type_identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "type_constraint",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
       "required": true,
       "types": [
         {

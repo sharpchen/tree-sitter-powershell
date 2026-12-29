@@ -583,16 +583,16 @@ catch
     (block)
     (catch_clause
       (catch_type_list
-        (type_literal
+        (type_constraint
           (identifier)))
       (block)))
   (try_expression
     (block)
     (catch_clause
       (catch_type_list
-        (type_literal
+        (type_constraint
           (identifier))
-        (type_literal
+        (type_constraint
           (identifier)))
       (block))
     (finally_cause
@@ -601,11 +601,11 @@ catch
     (block)
     (catch_clause
       (catch_type_list
-        (type_literal
+        (type_constraint
           (identifier))
-        (type_literal
+        (type_constraint
           (identifier))
-        (type_literal
+        (type_constraint
           (identifier)))
       (block))))
 
@@ -666,11 +666,11 @@ trap
   (trap_statement
     (block))
   (trap_statement
-    (type_literal
+    (type_constraint
       (identifier))
     (block))
   (trap_statement
-    (type_literal
+    (type_constraint
       (identifier))
     (block)))
 

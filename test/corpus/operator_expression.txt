@@ -24,7 +24,7 @@ $foo ??= 1
     (integer_literal))
   (assignment_expression
     (cast_expression
-      (type_literal
+      (type_constraint
         (identifier))
       (simple_variable
         (variable_name)))
@@ -254,7 +254,7 @@ $foo++
       (variable_name)))
   (prefix_unary_expression
     (cast_expression
-      (type_literal
+      (type_constraint
         (identifier))
       (simple_variable
         (variable_name)))))
@@ -334,38 +334,38 @@ unary - cast
 
 (source_file
   (cast_expression
-    (type_literal
+    (type_constraint
       (identifier))
     (simple_variable
       (variable_name)))
   (cast_expression
-    (type_literal
+    (type_constraint
       (identifier))
     (type_literal
       (identifier)))
   (cast_expression
-    (type_literal
+    (type_constraint
       (identifier))
     (cast_expression
-      (type_literal
+      (type_constraint
         (identifier))
       (verbatim_string)))
   (cast_expression
-    (type_literal
+    (type_constraint
       (identifier))
     (parenthesized_expression
       (binary_expression
         (integer_literal)
         (integer_literal))))
   (cast_expression
-    (type_literal
+    (type_constraint
       (identifier))
     (sub_expression
       (binary_expression
         (integer_literal)
         (integer_literal))))
   (cast_expression
-    (type_literal
+    (type_constraint
       (identifier))
     (array_expression
       (array_literal
@@ -373,12 +373,12 @@ unary - cast
         (integer_literal)
         (integer_literal))))
   (cast_expression
-    (type_literal
+    (type_constraint
       (identifier))
     (hashtable_literal))
   (assignment_expression
     (cast_expression
-      (type_literal
+      (type_constraint
         (identifier))
       (attributed_expression
         (attribute
@@ -427,11 +427,11 @@ $true ?
     (integer_literal))
   (conditional_expression
     (cast_expression
-      (type_literal
+      (type_constraint
         (identifier))
       (integer_literal))
     (cast_expression
-      (type_literal
+      (type_constraint
         (identifier))
       (integer_literal))
     (integer_literal)))
@@ -651,7 +651,7 @@ conditional access - number after unary
       (member_binding_expression
         (identifier))))
   (cast_expression
-    (type_literal
+    (type_constraint
       (identifier))
     (conditional_access_expression
       (integer_literal)
@@ -1018,7 +1018,7 @@ attributed expression
           (attribute_argument
             (integer_literal))))
       (cast_expression
-        (type_literal
+        (type_constraint
           (identifier))
         (simple_variable
           (variable_name))))
@@ -1041,7 +1041,7 @@ attributed expression
             (attribute_argument
               (integer_literal))))
         (cast_expression
-          (type_literal
+          (type_constraint
             (identifier))
           (attributed_expression
             (attribute
@@ -1052,7 +1052,7 @@ attributed expression
                 (attribute_argument
                   (integer_literal))))
             (cast_expression
-              (type_literal
+              (type_constraint
                 (identifier))
               (simple_variable
                 (variable_name)))))))
