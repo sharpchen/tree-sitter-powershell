@@ -1,0 +1,193 @@
+name: Publish Nuget
+on:
+  workflow_call:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  native:
+    name: Build native parser (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - windows-latest
+          - windows-11-arm
+          - ubuntu-latest
+          - ubuntu-24.04-arm
+          - macos-latest
+          - macos-26-intel
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Set up tree-sitter
+        uses: tree-sitter/setup-action/cli@v2
+        with:
+          tree-sitter-ref: v0.26.11
+      - name: Generate parser
+        run: tree-sitter generate
+      - name: Determine target RID
+        id: target
+        shell: pwsh
+        run: |
+          $rid = switch ("$env:RUNNER_OS-$env:RUNNER_ARCH") {
+            "Windows-X64"   { "win-x64" }
+            "Windows-ARM64" { "win-arm64" }
+            "Linux-X64"     { "linux-x64" }
+            "Linux-ARM64"   { "linux-arm64" }
+            "macOS-X64"     { "osx-x64" }
+            "macOS-ARM64"   { "osx-arm64" }
+            default {
+              throw "Unsupported runner platform: $env:RUNNER_OS-$env:RUNNER_ARCH"
+            }
+          }
+
+          $library = switch -Wildcard ($rid) {
+            "win-*"   { "tree-sitter-powershell.dll" }
+            "linux-*" { "tree-sitter-powershell.so" }
+            "osx-*"   { "tree-sitter-powershell.dylib" }
+            default   { throw "Unsupported RID: $rid" }
+          }
+
+          "rid=$rid" >> $env:GITHUB_OUTPUT
+          "library=$library" >> $env:GITHUB_OUTPUT
+      - name: Build and smoke test library
+        shell: pwsh
+        run: |
+          $rid = '${{ steps.target.outputs.rid }}'
+          $library = '${{ steps.target.outputs.library }}'
+
+          $destinationDir = Join-Path "stage" "runtimes" $rid "native"
+          $null = New-Item -ItemType Directory -Force -Path $destinationDir
+
+          $destination = Join-Path $destinationDir $library
+          tree-sitter build -o $destination
+          if ($LASTEXITCODE -ne 0) {
+            throw "tree-sitter build failed with exit code $LASTEXITCODE"
+          }
+
+          $nativePath = (Resolve-Path -LiteralPath $destination).Path
+          $handle = [System.Runtime.InteropServices.NativeLibrary]::Load($nativePath)
+          try {
+            $export = [System.Runtime.InteropServices.NativeLibrary]::GetExport(
+              $handle,
+              "tree_sitter_powershell"
+            )
+            if ($export -eq [IntPtr]::Zero) {
+              throw "Library does not export tree_sitter_powershell: $nativePath"
+            }
+          } finally {
+            [System.Runtime.InteropServices.NativeLibrary]::Free($handle)
+          }
+
+          Get-Item -LiteralPath $destination | Select-Object FullName, Length
+      - name: Upload native library
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ steps.target.outputs.rid }}
+          path: stage/runtimes
+          if-no-files-found: error
+  pack:
+    name: Pack NuGet package
+    needs: native
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Download native libraries
+        uses: actions/download-artifact@v4
+        with:
+          pattern: native-*
+          path: runtimes
+          merge-multiple: true
+      - name: Verify staged native libraries
+        run: |
+          find runtimes -type f -print | sort
+          expected=(
+            runtimes/win-x64/native/tree-sitter-powershell.dll
+            runtimes/win-arm64/native/tree-sitter-powershell.dll
+            runtimes/linux-x64/native/tree-sitter-powershell.so
+            runtimes/linux-arm64/native/tree-sitter-powershell.so
+            runtimes/osx-x64/native/tree-sitter-powershell.dylib
+            runtimes/osx-arm64/native/tree-sitter-powershell.dylib
+          )
+          for file in "${expected[@]}"; do
+            test -f "$file" || {
+              echo "Missing native library: $file"
+              exit 1
+            }
+          done
+      - name: Pack NuGet package
+        env:
+          PACKAGE_VERSION: ${{ inputs.version }}
+        run: |
+          pack_args=(tree-sitter-powershell-native-lib.csproj -c Release -o artifacts)
+          if [ -n "$PACKAGE_VERSION" ]; then
+            pack_args+=("-p:Version=$PACKAGE_VERSION")
+          fi
+          dotnet pack "${pack_args[@]}"
+      - name: Inspect package contents
+        run: |
+          python3 - <<'PY'
+          import glob
+          import zipfile
+
+          packages = glob.glob("artifacts/*.nupkg")
+          assert len(packages) == 1, packages
+
+          with zipfile.ZipFile(packages[0]) as package:
+              names = package.namelist()
+              native = sorted(name for name in names if name.startswith("runtimes/"))
+              print("\n".join(native))
+              expected = {
+                  "runtimes/win-x64/native/tree-sitter-powershell.dll",
+                  "runtimes/win-arm64/native/tree-sitter-powershell.dll",
+                  "runtimes/linux-x64/native/tree-sitter-powershell.so",
+                  "runtimes/linux-arm64/native/tree-sitter-powershell.so",
+                  "runtimes/osx-x64/native/tree-sitter-powershell.dylib",
+                  "runtimes/osx-arm64/native/tree-sitter-powershell.dylib",
+              }
+              assert set(native) == expected, (set(native), expected)
+              assert not any(name.startswith("lib/") for name in names), names
+          PY
+      - name: Upload NuGet package
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuget-package
+          path: artifacts/*.nupkg
+          if-no-files-found: error
+  publish:
+    name: Publish NuGet package
+    needs: pack
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Download NuGet package
+        uses: actions/download-artifact@v4
+        with:
+          name: nuget-package
+          path: artifacts
+      - name: NuGet login
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: sharpchen
+      - name: NuGet push
+        run: |
+          dotnet nuget push artifacts/*.nupkg \
+            --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate

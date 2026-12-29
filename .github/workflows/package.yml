@@ -1,13 +1,10 @@
 name: Publish package
-
 on:
   push:
     tags: ["*"]
-
 concurrency:
   group: ${{github.workflow}}-${{github.ref}}
   cancel-in-progress: true
-
 jobs:
   test:
     uses: ./.github/workflows/test.yml
@@ -34,3 +31,9 @@ jobs:
       generate: true
     secrets:
       PYPI_API_TOKEN: ${{secrets.PYPI_TOKEN}}
+  nuget:
+    needs: [test, fuzz]
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/publish_nuget.yml
