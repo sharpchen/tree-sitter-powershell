@@ -24,13 +24,14 @@ jobs:
       generate: true
     secrets:
       CARGO_REGISTRY_TOKEN: ${{secrets.CARGO_TOKEN}}
-  pypi:
-    needs: [test, fuzz]
-    uses: tree-sitter/workflows/.github/workflows/package-pypi.yml@main
-    with:
-      generate: true
-    secrets:
-      PYPI_API_TOKEN: ${{secrets.PYPI_TOKEN}}
+  # NOTE: pypi doesn't allow package name too similar to existing package, fuck you!
+  # pypi:
+  #   needs: [test, fuzz]
+  #   uses: tree-sitter/workflows/.github/workflows/package-pypi.yml@main
+  #   with:
+  #     generate: true
+  #   secrets:
+  #     PYPI_API_TOKEN: ${{secrets.PYPI_TOKEN}}
   nuget:
     needs: [test, fuzz]
     permissions:
