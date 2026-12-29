@@ -857,12 +857,11 @@ $foo[0]()
 (source_file
   (ERROR
     (simple_variable
-      (variable_name)))
-  (member_access_expression
-    (simple_variable
       (variable_name))
-    (identifier))
-  (ERROR))
+    (member_access_expression
+      (simple_variable
+        (variable_name))
+      (identifier))))
 
 ==============================
 invocation - argument list
@@ -941,11 +940,11 @@ $foo.foreach { $_ * 10 }
 ------------------------------
 
 (source_file
-  (ERROR
-    (member_access_expression
-      (simple_variable
-        (variable_name))
-      (identifier)))
+  (member_access_expression
+    (simple_variable
+      (variable_name))
+    (identifier))
+  (MISSING "_terminator_token1")
   (scriptblock_literal
     (binary_expression
       (simple_variable

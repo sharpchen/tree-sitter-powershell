@@ -97,3 +97,27 @@ begin {
         (command_name
           (generic_token))
         (generic_token)))))
+
+==============================
+source_file - self-terminate blocks
+==============================
+
+if (1) { 0 } 1; 2
+
+1; if (1) { 2 } 1
+
+------------------------------
+
+(source_file
+  (if_expression
+    (integer_literal)
+    (block
+      (integer_literal)))
+  (integer_literal)
+  (integer_literal)
+  (integer_literal)
+  (if_expression
+    (integer_literal)
+    (block
+      (integer_literal)))
+  (integer_literal))

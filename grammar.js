@@ -229,7 +229,7 @@ export default grammar({
     $._string_literal,
     $._indexable_expr,
     $._member_access_base,
-    $.statement,
+    $._command_like_expr,
   ],
 
   rules: {
@@ -316,21 +316,26 @@ export default grammar({
 
     // anything can appear in a condition of statements and parenthesized_expression
     // e.g. if(_pipeline) {}
-    _pipeline: $ =>
-      choice(
-        $._not_statement_expr,
-
-        $.command,
-        $.pipeline,
-        $.redirected_expression,
-        $.chain,
-        $.background_expression,
-      ),
+    _pipeline: $ => choice($._not_statement_expr, $._command_like_expr),
 
     expression: $ =>
       choice(
         $._not_statement_expr,
+        $._statement_like_expr,
+        $._command_like_expr,
+      ),
 
+    _control_flow_statement: $ =>
+      choice(
+        $.break_statement,
+        $.continue_statement,
+        $.exit_statement,
+        $.throw_statement,
+        $.return_statement,
+      ),
+
+    _statement_like_expr: $ =>
+      choice(
         $.if_expression,
         $.for_expression,
         $.foreach_expression,
@@ -341,7 +346,20 @@ export default grammar({
         $.labeled_expression,
 
         $.data_expression,
+      ),
 
+    _script_element_with_block: $ =>
+      choice(
+        $._statement_like_expr,
+        $.trap_statement,
+
+        $.function_declaration,
+        $.enum_declaration,
+        $.class_declaration,
+      ),
+
+    _command_like_expr: $ =>
+      choice(
         $.command,
         $.pipeline,
         $.redirected_expression,
@@ -349,25 +367,11 @@ export default grammar({
         $.background_expression,
       ),
 
-    statement: $ =>
+    _script_element_without_block: $ =>
       choice(
-        $.break_statement,
-        $.continue_statement,
-        $.exit_statement,
-        $.throw_statement,
-        $.return_statement,
-
-        $.trap_statement,
-      ),
-
-    // things can appear in statement block or script(source_file, scriptblock etc.)
-    _script_element: $ =>
-      choice(
-        $.expression,
-        $.statement,
-        $.function_declaration,
-        $.enum_declaration,
-        $.class_declaration,
+        $._not_statement_expr,
+        $._command_like_expr,
+        $._control_flow_statement,
       ),
 
     // NOTE: recursive rule must not be hidden otherwise nodes are flattened.
@@ -902,14 +906,16 @@ export default grammar({
     parenthesized_expression: $ =>
       seq('(', seq(repeat(NEW_LINE), $._pipeline, repeat(NEW_LINE)), ')'),
 
+    // NOTE: yes, you may have declaration constructs within sub blocks
+    // e.g. $(class foo {})
     sub_expression: $ =>
-      seq('$(', sep_tailOpt($.expression, $._terminator), ')'),
-
+      seq('$(', repeat($._terminator), optional($._script_element_list), ')'),
     array_expression: $ =>
-      seq('@(', sep_tailOpt($.expression, $._terminator), ')'),
+      seq('@(', repeat($._terminator), optional($._script_element_list), ')'),
 
     // statement-block
-    block: $ => seq('{', sep_tailOpt($._script_element, $._terminator), '}'),
+    block: $ =>
+      seq('{', repeat($._terminator), optional($._script_element_list), '}'),
 
     _function_argument: $ =>
       choice(
@@ -1026,14 +1032,27 @@ export default grammar({
         ),
       ),
 
-    _script_element_list: $ =>
-      prec.left(
-        seq(
-          $._script_element,
-          repeat(seq(repeat1($._terminator), $._script_element)),
-          repeat($._terminator),
-        ),
-      ),
+    _script_element_list: $ => {
+      // expression of head or in middle must have terminators
+      // expression of tail can have optional terminators
+      // block can self-terminate or with optional terminators
+      // there's only two directions, one is head or middle, another is the tail
+      const head = choice(
+        seq($._script_element_with_block, repeat($._terminator)),
+        seq($._script_element_without_block, repeat1($._terminator)),
+      );
+
+      const single_element = seq(
+        choice($._script_element_without_block, $._script_element_with_block),
+        repeat($._terminator),
+      );
+
+      const tail = single_element;
+
+      const multiple_element = seq(repeat1(head), tail);
+
+      return choice(single_element, multiple_element);
+    },
 
     _script_block_body: $ =>
       choice($._named_block_list, $._script_element_list),
