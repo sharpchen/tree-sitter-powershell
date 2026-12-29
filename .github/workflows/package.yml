@@ -19,7 +19,7 @@ jobs:
       NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}}
   crates:
     needs: [test, fuzz]
-    uses: tree-sitter/workflows/.github/workflows/package-crates.yml@main
+    uses: sharpchen/treesitter-workflows/.github/workflows/package-crates.yml@main
     with:
       generate: true
     secrets:
