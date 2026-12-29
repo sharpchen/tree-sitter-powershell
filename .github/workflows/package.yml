@@ -12,7 +12,7 @@ jobs:
     uses: ./.github/workflows/fuzz.yml
   npm:
     needs: [test, fuzz]
-    uses: tree-sitter/workflows/.github/workflows/package-npm.yml@main
+    uses: sharpchen/treesitter-workflows/.github/workflows/package-npm.yml@main
     with:
       generate: true
     secrets:
