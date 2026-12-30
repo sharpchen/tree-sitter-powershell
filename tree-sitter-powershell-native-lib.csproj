@@ -3,7 +3,7 @@
     <TargetFramework>netstandard2.0</TargetFramework>
     <PackageId>tree-sitter-powershell-native-lib</PackageId>
     <Description>Tree-sitter native parser library for PowerShell.</Description>
-    <Version>0.3.0</Version>
+    <Version>0.3.1</Version>
     <Authors>sharpchen</Authors>
     <PackageTags>powershell tree-sitter parser incremental</PackageTags>
     <RepositoryUrl>https://github.com/sharpchen/tree-sitter-powershell</RepositoryUrl>
