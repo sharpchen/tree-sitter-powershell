@@ -51,6 +51,36 @@ $y
             (variable_name)))))))
 
 ==============================
+scriptblock: multiline parameter list with comma on separate line
+==============================
+
+{ param(
+    [string]
+    $a
+    ,
+
+    [string]
+    $b
+) }
+
+------------------------------
+
+(source_file
+  (scriptblock_literal
+    (param_block
+      (parameter_list
+        (parameter
+          (type_constraint
+            (identifier))
+          (simple_variable
+            (variable_name)))
+        (parameter
+          (type_constraint
+            (identifier))
+          (simple_variable
+            (variable_name)))))))
+
+==============================
 scriptblock: numeric attribute argument
 ==============================
 

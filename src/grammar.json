@@ -2840,59 +2840,55 @@
       ]
     },
     "parameter_list": {
-      "type": "PREC_LEFT",
-      "value": 0,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "SYMBOL",
-            "name": "parameter"
-          },
-          {
-            "type": "REPEAT",
-            "content": {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "REPEAT",
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "parameter"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n|\\r)"
+                    }
+                  },
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PREC",
+                      "value": 17,
                       "content": {
-                        "type": "PATTERN",
-                        "value": "(\\r?\\n|\\r)"
-                      }
-                    },
-                    {
-                      "type": "TOKEN",
-                      "content": {
-                        "type": "PREC",
-                        "value": 17,
-                        "content": {
-                          "type": "STRING",
-                          "value": ","
-                        }
-                      }
-                    },
-                    {
-                      "type": "REPEAT",
-                      "content": {
-                        "type": "PATTERN",
-                        "value": "(\\r?\\n|\\r)"
+                        "type": "STRING",
+                        "value": ","
                       }
                     }
-                  ]
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "parameter"
-                }
-              ]
-            }
+                  },
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n|\\r)"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "SYMBOL",
+                "name": "parameter"
+              }
+            ]
           }
-        ]
-      }
+        }
+      ]
     },
     "param_block": {
       "type": "SEQ",
@@ -13423,6 +13419,9 @@
     [
       "_class_member_annotation_list",
       "_constructor_annotation_list"
+    ],
+    [
+      "parameter_list"
     ]
   ],
   "precedences": [],

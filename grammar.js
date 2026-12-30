@@ -220,6 +220,7 @@ export default grammar({
     [$.base_type_list],
     [$.attribute_list, $.attributed_expression],
     [$._class_member_annotation_list, $._constructor_annotation_list],
+    [$.parameter_list],
   ],
 
   supertypes: $ => [$.expression, $.literal, $.variable],
@@ -993,14 +994,12 @@ export default grammar({
       ),
 
     parameter_list: $ =>
-      prec.left(
-        sep1(
-          $.parameter,
-          seq(
-            repeat(NEW_LINE),
-            token(prec(PREC.COMMA_BINARY + 1, ',')),
-            repeat(NEW_LINE),
-          ),
+      sep1(
+        $.parameter,
+        seq(
+          repeat(NEW_LINE),
+          token(prec(PREC.COMMA_BINARY + 1, ',')),
+          repeat(NEW_LINE),
         ),
       ),
 
