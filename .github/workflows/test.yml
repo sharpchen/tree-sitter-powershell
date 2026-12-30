@@ -20,6 +20,8 @@ jobs:
           git clone --single-branch --depth=1 --filter=blob:none https://github.com/microsoft/CSS-Exchange.git examples/CSS-Exchange
           git clone --single-branch --depth=1 --filter=blob:none https://github.com/PowerShell/PowerShell.git examples/PowerShell
           git clone --single-branch --depth=1 --filter=blob:none https://github.com/ChrisTitusTech/winutil.git examples/winutil
+          git clone --single-branch --depth=1 --filter=blob:none https://github.com/dataplat/dbatools.git examples/dbatools
+          git clone --single-branch --depth=1 --filter=blob:none https://github.com/jhochwald/PowerShell-collection.git examples/PowerShell-collection
       - name: Run tests
         uses: tree-sitter/parser-test-action@v3
       - name: Parse examples

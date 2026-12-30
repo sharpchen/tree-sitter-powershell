@@ -11,6 +11,8 @@ on:
       - bindings/**
       - binding.gyp
       - .github/workflows/ci.yml
+      - .github/workflows/test.yml
+      - .github/workflows/fuzz.yml
   pull_request:
     paths:
       - grammar.js
@@ -21,6 +23,8 @@ on:
       - bindings/**
       - binding.gyp
       - .github/workflows/ci.yml
+      - .github/workflows/test.yml
+      - .github/workflows/fuzz.yml
 jobs:
   test:
     uses: ./.github/workflows/test.yml
