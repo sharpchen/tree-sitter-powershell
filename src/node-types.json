@@ -627,6 +627,10 @@
             "named": true
           },
           {
+            "type": "invocation_expression",
+            "named": true
+          },
+          {
             "type": "member_access_expression",
             "named": true
           },

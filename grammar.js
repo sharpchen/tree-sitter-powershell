@@ -823,6 +823,7 @@ export default grammar({
         $.element_access_expression,
         $.cast_expression,
         $.attributed_expression,
+        $.invocation_expression,
       ),
 
     // $a, $b = ...

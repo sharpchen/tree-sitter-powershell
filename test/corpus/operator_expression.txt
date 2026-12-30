@@ -7,6 +7,8 @@ $foo += 1
 $foo ??= 1
 [string]$foo = 1
 
+$datarow.Item($property.Name) = 1
+
 ------------------------------
 
 (source_file
@@ -28,6 +30,18 @@ $foo ??= 1
         (identifier))
       (simple_variable
         (variable_name)))
+    (integer_literal))
+  (assignment_expression
+    (invocation_expression
+      (member_access_expression
+        (simple_variable
+          (variable_name))
+        (identifier))
+      (method_argument_list
+        (member_access_expression
+          (simple_variable
+            (variable_name))
+          (identifier))))
     (integer_literal)))
 
 ==============================

@@ -2114,6 +2114,10 @@
         {
           "type": "SYMBOL",
           "name": "attributed_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "invocation_expression"
         }
       ]
     },
