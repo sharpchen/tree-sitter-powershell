@@ -1,10 +1,13 @@
 {
-  "name": "treesitter-powershell",
+  "name": "@sharpchen/treesitter-powershell",
   "version": "0.3.0",
   "description": "Powershell grammar for tree-sitter",
   "type": "module",
   "repository": "https://github.com/sharpchen/tree-sitter-powershell",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "author": {
     "name": "sharpchen",
     "email": "rui.chen.sharp@gmail.com"
