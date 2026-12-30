@@ -897,10 +897,6 @@
           "named": true
         },
         {
-          "type": "assignment_expression",
-          "named": true
-        },
-        {
           "type": "attributed_expression",
           "named": true
         },
@@ -1998,10 +1994,6 @@
         },
         {
           "type": "array_literal",
-          "named": true
-        },
-        {
-          "type": "assignment_expression",
           "named": true
         },
         {
@@ -5923,10 +5915,6 @@
           "named": true
         },
         {
-          "type": "assignment_expression",
-          "named": true
-        },
-        {
           "type": "attributed_expression",
           "named": true
         },
@@ -6377,10 +6365,6 @@
           },
           {
             "type": "array_literal",
-            "named": true
-          },
-          {
-            "type": "assignment_expression",
             "named": true
           },
           {

@@ -216,7 +216,6 @@ export default grammar({
     [$.qualified_type_identifier],
     [$.if_expression],
     [$.try_expression],
-    [$.background_expression, $.expression],
     [$.base_type_list],
     [$.attribute_list, $.attributed_expression],
     [$._class_member_annotation_list, $._constructor_annotation_list],
@@ -296,16 +295,12 @@ export default grammar({
     _value: $ =>
       choice($._value_except_number, $.integer_literal, $.real_literal),
 
-    // expressions that are not a statement
-    // things like parenthesized_expression can't contain statement expressions
-    // hence this helper rule is needed
-    _not_statement_expr: $ =>
+    _not_statement_expr_except_assignment: $ =>
       choice(
         $._primary_expression,
 
         $.binary_expression,
         $.prefix_unary_expression,
-        $.assignment_expression,
 
         $.cast_expression,
         $.attributed_expression,
@@ -314,6 +309,12 @@ export default grammar({
 
         $.array_literal,
       ),
+
+    // expressions that are not a statement
+    // things like parenthesized_expression can't contain statement expressions
+    // hence this helper rule is needed
+    _not_statement_expr: $ =>
+      choice($.assignment_expression, $._not_statement_expr_except_assignment),
 
     // anything can appear in a condition of statements and parenthesized_expression
     // e.g. if(_pipeline) {}
@@ -2376,7 +2377,11 @@ export default grammar({
       prec.right(
         PREC.PIPE,
         seq(
-          choice($._not_statement_expr, $.command, $.redirected_expression),
+          choice(
+            $._not_statement_expr_except_assignment,
+            $.command,
+            $.redirected_expression,
+          ),
           repeat1(
             seq(
               choice(
@@ -2385,7 +2390,7 @@ export default grammar({
                 // leading pipe
                 seq(alias($._leading_pipe_continuation, '|'), repeat(NEW_LINE)),
               ),
-              choice($._not_statement_expr, $.command),
+              $.command,
             ),
           ),
         ),
@@ -2459,7 +2464,14 @@ export default grammar({
       prec.right(
         PREC.REDIRECT,
         seq(
-          field('body', choice($._not_statement_expr, $.command, $.pipeline)),
+          field(
+            'body',
+            choice(
+              $._not_statement_expr_except_assignment,
+              $.command,
+              $.pipeline,
+            ),
+          ),
           repeat1(
             field(
               'redirection',
@@ -2530,7 +2542,7 @@ export default grammar({
     chain: $ => {
       // background_expression can't appear in as operand
       const operand = choice(
-        $._not_statement_expr,
+        $._not_statement_expr_except_assignment,
 
         $.command,
         $.pipeline,
@@ -2548,7 +2560,7 @@ export default grammar({
       seq(
         // background_expression can't nest
         choice(
-          $._not_statement_expr,
+          $._not_statement_expr_except_assignment,
           $.command,
           $.pipeline,
           $.redirected_expression,

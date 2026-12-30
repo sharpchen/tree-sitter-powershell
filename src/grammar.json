@@ -226,7 +226,7 @@
         }
       ]
     },
-    "_not_statement_expr": {
+    "_not_statement_expr_except_assignment": {
       "type": "CHOICE",
       "members": [
         {
@@ -243,10 +243,6 @@
         },
         {
           "type": "SYMBOL",
-          "name": "assignment_expression"
-        },
-        {
-          "type": "SYMBOL",
           "name": "cast_expression"
         },
         {
@@ -260,6 +256,19 @@
         {
           "type": "SYMBOL",
           "name": "array_literal"
+        }
+      ]
+    },
+    "_not_statement_expr": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "assignment_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_not_statement_expr_except_assignment"
         }
       ]
     },
@@ -12219,7 +12228,7 @@
             "members": [
               {
                 "type": "SYMBOL",
-                "name": "_not_statement_expr"
+                "name": "_not_statement_expr_except_assignment"
               },
               {
                 "type": "SYMBOL",
@@ -12279,17 +12288,8 @@
                   ]
                 },
                 {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_not_statement_expr"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "command"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "command"
                 }
               ]
             }
@@ -12558,7 +12558,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_not_statement_expr"
+                  "name": "_not_statement_expr_except_assignment"
                 },
                 {
                   "type": "SYMBOL",
@@ -12736,7 +12736,7 @@
             "members": [
               {
                 "type": "SYMBOL",
-                "name": "_not_statement_expr"
+                "name": "_not_statement_expr_except_assignment"
               },
               {
                 "type": "SYMBOL",
@@ -12781,7 +12781,7 @@
             "members": [
               {
                 "type": "SYMBOL",
-                "name": "_not_statement_expr"
+                "name": "_not_statement_expr_except_assignment"
               },
               {
                 "type": "SYMBOL",
@@ -12812,7 +12812,7 @@
           "members": [
             {
               "type": "SYMBOL",
-              "name": "_not_statement_expr"
+              "name": "_not_statement_expr_except_assignment"
             },
             {
               "type": "SYMBOL",
@@ -13404,10 +13404,6 @@
     ],
     [
       "try_expression"
-    ],
-    [
-      "background_expression",
-      "expression"
     ],
     [
       "base_type_list"

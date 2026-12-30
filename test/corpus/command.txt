@@ -771,6 +771,24 @@ foo & || bar &
     (UNEXPECTED 'r')))
 
 ==============================
+command: chained - error - invalid component
+==============================
+
+foo | 1 | bar
+
+------------------------------
+
+(source_file
+  (pipeline
+    (command
+      (command_name
+        (generic_token)))
+    (ERROR)
+    (command
+      (command_name
+        (generic_token)))))
+
+==============================
 command: background
 ==============================
 
